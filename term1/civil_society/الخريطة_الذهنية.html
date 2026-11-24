@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الخدمة الاجتماعية والمجتمع المدني - الخريطة الذهنية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link rel="stylesheet" href="shared/styles.css">
+    <style>
+        /* Controls */
+        .controls-bar {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .expand-controls {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .expand-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.4rem 0.7rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            transition: all 0.3s ease;
+        }
+
+        .expand-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Network Cards Grid */
+        .network-view {
+            padding: 1rem;
+        }
+
+        .network-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Central Card */
+        .network-center {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 1.5rem 2rem;
+            text-align: center;
+            color: white;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .network-center h2 {
+            font-size: 1.5rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .network-center p {
+            margin: 0.5rem 0 0;
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        /* Branch Card */
+        .network-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .network-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .network-card-header {
+            padding: 1rem 1.2rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .network-card-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .network-card-header i.toggle-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .network-card.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        /* Card Colors */
+        .network-card[data-branch="1"] .network-card-header {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+        }
+
+        .network-card[data-branch="2"] .network-card-header {
+            background: linear-gradient(135deg, #ee0979, #ff6a00);
+        }
+
+        .network-card[data-branch="3"] .network-card-header {
+            background: linear-gradient(135deg, #00b4db, #0083b0);
+        }
+
+        .network-card[data-branch="4"] .network-card-header {
+            background: linear-gradient(135deg, #f12711, #f5af19);
+        }
+
+        .network-card[data-branch="5"] .network-card-header {
+            background: linear-gradient(135deg, #8e2de2, #4a00e0);
+        }
+
+        .network-card[data-branch="6"] .network-card-header {
+            background: linear-gradient(135deg, #fc4a1a, #f7b733);
+        }
+
+        .network-card-body {
+            padding: 1rem 1.2rem;
+            max-height: 1000px;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+        }
+
+        .network-card.collapsed .network-card-body {
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+
+        /* Sub-section in card */
+        .network-subsection {
+            margin-bottom: 1rem;
+        }
+
+        .network-subsection-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.3rem;
+            border-bottom: 1px dashed var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+        }
+
+        .network-subsection-title i {
+            font-size: 0.6rem;
+            transition: transform 0.3s;
+        }
+
+        .network-subsection.collapsed .network-subsection-title i {
+            transform: rotate(-90deg);
+        }
+
+        .network-subsection-items {
+            padding-right: 0.5rem;
+        }
+
+        .network-subsection.collapsed .network-subsection-items {
+            display: none;
+        }
+
+        .network-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            padding: 0.5rem 0.6rem;
+            margin: 0.3rem 0;
+            background: var(--bg-color);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .network-item:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateX(-3px);
+        }
+
+        .network-item i {
+            color: var(--primary-color);
+            font-size: 0.4rem;
+            margin-top: 0.4rem;
+        }
+
+        .network-item:hover i {
+            color: white;
+        }
+
+        .network-item b {
+            color: var(--secondary-color);
+        }
+
+        .network-item:hover b {
+            color: #ffd700;
+        }
+
+        /* Summary Card Special */
+        .network-card.summary-card {
+            grid-column: 1 / -1;
+        }
+
+        .network-card.summary-card .network-card-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .network-card.summary-card .network-card-body {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.5rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .mindmap-page-header {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                padding: 0.8rem;
+            }
+
+            .mindmap-page-header h1 {
+                font-size: 0.85rem;
+                order: 3;
+                width: 100%;
+                text-align: center;
+                margin-top: 0.5rem;
+            }
+
+            .controls-bar {
+                order: 2;
+            }
+
+            .expand-btn {
+                padding: 0.35rem 0.5rem;
+                font-size: 0.7rem;
+            }
+
+            .network-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                padding: 0 0.5rem;
+            }
+
+            .network-center {
+                padding: 1rem;
+            }
+
+            .network-center h2 {
+                font-size: 1.2rem;
+            }
+
+            .network-card-header h3 {
+                font-size: 0.9rem;
+            }
+
+            .network-item {
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .mindmap-page-header h1 {
+                font-size: 0.75rem;
+            }
+
+            .network-center h2 {
+                font-size: 1rem;
+            }
+        }
+
+        /* Comparison Tables */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.5rem 0 1rem;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.8rem 0.6rem;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .comparison-table td {
+            padding: 0.7rem 0.6rem;
+            font-size: 0.82rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .comparison-table tr:nth-child(even) td {
+            background: rgba(102, 126, 234, 0.08);
+        }
+
+        .comparison-table tr:nth-child(odd) td {
+            background: var(--card-bg);
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(102, 126, 234, 0.2);
+        }
+
+        .comparison-table .row-header {
+            background: linear-gradient(135deg, #11998e, #38ef7d) !important;
+            color: white;
+            font-weight: 700;
+        }
+
+        .comparison-table .cell-green {
+            background: linear-gradient(135deg, rgba(17, 153, 142, 0.2), rgba(56, 239, 125, 0.15)) !important;
+            color: #38ef7d;
+            font-weight: 600;
+        }
+
+        .comparison-table .cell-orange {
+            background: linear-gradient(135deg, rgba(238, 9, 121, 0.15), rgba(255, 106, 0, 0.15)) !important;
+            color: #ff6a00;
+            font-weight: 600;
+        }
+
+        .comparison-table .cell-blue {
+            background: linear-gradient(135deg, rgba(0, 180, 219, 0.15), rgba(0, 131, 176, 0.15)) !important;
+            color: #00b4db;
+            font-weight: 600;
+        }
+
+        .comparison-table .cell-purple {
+            background: linear-gradient(135deg, rgba(142, 45, 226, 0.15), rgba(74, 0, 224, 0.15)) !important;
+            color: #8e2de2;
+            font-weight: 600;
+        }
+
+        .comparison-table b {
+            color: var(--secondary-color);
+        }
+
+        @media (max-width: 768px) {
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: 0.5rem 0.4rem;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loading-screen">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <h2>جاري التحميل...</h2>
+        </div>
+    </div>
+
+    <div class="bg-animation">
+        <div class="shape circle shape-1"></div>
+        <div class="shape square shape-2"></div>
+        <div class="shape circle shape-3"></div>
+        <div class="shape square shape-4"></div>
+    </div>
+
+    <div id="mindmap-page" style="display: block;">
+        <div class="mindmap-page-header">
+            <button class="back-btn" onclick="window.location.href='index.html'" title="العودة"><i
+                    class="fas fa-arrow-right"></i></button>
+            <h1><i class="fas fa-brain"></i> الخريطة الذهنية - الخدمة الاجتماعية و المجتمع المدني</h1>
+
+            <div class="controls-bar">
+                <div class="expand-controls">
+                    <button class="expand-btn" onclick="expandAll()">
+                        <i class="fas fa-expand"></i> توسيع الكل
+                    </button>
+                    <button class="expand-btn" onclick="collapseAll()">
+                        <i class="fas fa-compress"></i> طي الكل
+                    </button>
+                </div>
+            </div>
+
+            <div class="theme-dropdown">
+                <button type="button" id="theme-toggle-btn" title="المظهر"><i class="fas fa-palette"></i></button>
+                <div class="theme-menu">
+                    <button onclick="setTheme('')"><i class="fas fa-moon"></i> داكن</button>
+                    <button onclick="setTheme('light-mode')"><i class="fas fa-sun"></i> فاتح</button>
+                    <button onclick="setTheme('pro-mode')"><i class="fas fa-gem"></i> Pro</button>
+                    <button onclick="setTheme('contrast-mode')"><i class="fas fa-adjust"></i> تباين</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Network/Card View -->
+        <div class="network-view">
+            <div class="network-grid">
+                <!-- Central Card -->
+                <div class="network-center">
+                    <h2>🌳 الخدمة الاجتماعية والمجتمع المدني</h2>
+                    <p>الخريطة الذهنية الشاملة (النسخة الكاملة والنهائية)</p>
+                </div>
+
+                <!-- Card 1: النظريات والفلاسفة -->
+                <div class="network-card" data-branch="1">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>📚 1️⃣ النظريات والفلاسفة (الجذور الفكرية)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> جون لوك & روسو (العقد الاجتماعي)
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> نتاج <b>عقد اجتماعي</b> لحماية
+                                    الحقوق الطبيعية (الملكية، الحياة).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> يقترن <b>بالمجال الدنيوي</b>
+                                    بعيداً عن الحق الإلهي.</div>
+                            </div>
+                        </div>
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> هيجل (Hegel) - (الدولة هي الحل)
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>انتقد</b> العقد الاجتماعي.
+                                    المجتمع المدني هو "مجال المصالح والحاجات والأنانية".</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>الدولة ضرورية</b> لأنها تمثل
+                                    "العقلاني" الذي يضبط فوضى المجتمع المدني.</div>
+                            </div>
+                        </div>
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> كارل ماركس (Marx) - (الصراع الاقتصادي)
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> الموقع: <b>البنية التحتية</b>
+                                    (الأساس الاقتصادي).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> الرؤية: مجتمع برجوازي = <b>ساحة
+                                        صراع طبقي</b>.</div>
+                            </div>
+                        </div>
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> أنطونيو غرامشي (Gramsci) - (الهيمنة الثقافية)
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> الموقع: <b>البنية الفوقية</b>
+                                    (ثقافة، نقابات، أيديولوجيا).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> الرؤية: ساحة <b>للتنافس
+                                        الأيديولوجي</b> والهيمنة.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> الهدف: النضال ضد الفاشية (<b>حرب
+                                        المواقع</b>).</div>
+                            </div>
+                        </div>
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> ألكسيس دو توكفيل (Tocqueville)
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> كتاب: "الديمقراطية في أمريكا".
+                                </div>
+                                <div class="network-item"><i class="fas fa-circle"></i> الجمعيات هي <b>"العين
+                                        الفاحصة"</b> والحصن ضد استبداد الدولة.</div>
+                            </div>
+                        </div>
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> تعريفات أخرى
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>مايكل والزر:</b> الحب
+                                    الاجتماعي والظروف الكاملة.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>كينيث:</b> مؤسسات لا تخضع
+                                    للدولة.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>كيفين كوزمان:</b> الحيز
+                                    الاجتماعي والأخلاقي (مجتمع الخصوصية).</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: التطور التاريخي -->
+                <div class="network-card" data-branch="2">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>📜 2️⃣ التطور التاريخي في مصر (جدول التواريخ)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> البدايات (القرن 19)
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>1826:</b> أول جمعية أهلية
+                                    (الجمعية اليونانية بالإسكندرية).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>1876:</b> أول نقابة مهنية
+                                    (المحامين المختلطة).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>1900:</b> أول نقابة عمالية
+                                    (عمال السجائر).</div>
+                            </div>
+                        </div>
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> مرحلة الانطلاق (العصر الذهبي)
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>1923:</b> صدور دستور 23
+                                    (الإطار القانوني للحريات).</div>
+                            </div>
+                        </div>
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> مرحلة الانكسار (الجمود)
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>1952:</b> قيام الثورة وحل
+                                    الأحزاب.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>1964:</b> صدور قانون 32
+                                    (قانون التأميم والسيطرة الحكومية).</div>
+                            </div>
+                        </div>
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> المرحلة الحالية (التنظيم والتمكين)
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>2014:</b> الدستور (المادة 75:
+                                    التأسيس بالإخطار).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>2019:</b> قانون 149 (القانون
+                                    الساري حالياً).</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: القانون 149 -->
+                <div class="network-card" data-branch="3">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>⚖️ 3️⃣ القانون 149 لسنة 2019 (الإطار التشريعي)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> قواعد وأرقام
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>التأسيس:</b> بالإخطار (يكتسب
+                                    الشخصية الاعتبارية فوراً).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>الحد الأدنى للأعضاء
+                                        (للجمعية):</b> 10 أعضاء.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>الحد الأدنى لرأس المال
+                                        (للمؤسسة):</b> 20 ألف جنيه (أو 50 ألف حسب اللائحة).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>مجلس الإدارة:</b> عدد فردي
+                                    (5-15)، مدة الدورة 4 سنوات.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>التمويل الأجنبي:</b> مسموح
+                                    بشرط إخطار الجهة الإدارية.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>مهلة الرد:</b> 60 يوماً (عدم
+                                    الرد = موافقة).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>المحظورات:</b> السياسة
+                                    الحزبية، التمييز، الميليشيات.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>العقوبات:</b> غرامات مالية
+                                    فقط (إلغاء الحبس).</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4: الإدارة وفرق العمل -->
+                <div class="network-card" data-branch="4">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>🏢 4️⃣ الإدارة وفرق العمل (الفنيات)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> نظريات الإدارة
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>ماكس فيبر (البيروقراطية):</b>
+                                    التسلسل الهرمي، القواعد، العقلانية.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>تلكوت بارسونز (AGIL):</b>
+                                    (التكيف، تحقيق الهدف، التكامل، الكمون).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>ديفيد ماكليلاند
+                                        (الحاجات):</b> (الإنجاز، القوة، الانتماء).</div>
+                            </div>
+                        </div>
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> مراحل بناء الفريق (Tuckman)
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>1. التكوين (Forming):</b>
+                                    مجاملات، قلق، استكشاف.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>2. العصف (Storming):</b> ⚡
+                                    أخطر مرحلة (صراع، نزاع).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>3. المعيارية (Norming):</b>
+                                    هدوء، وضع قواعد، اتفاق.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>4. الأداء (Performing):</b>
+                                    إنتاجية عالية، نضج.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>5. الإنهاء (Adjourning):</b>
+                                    حل الفريق.</div>
+                            </div>
+                        </div>
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> إدارة المنظمات
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>أسباب الفشل:</b> داخلية
+                                    (إدارة سيئة) وخارجية.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>إعادة الهيكلة:</b> عملية
+                                    شاملة (مالية، إدارية، بشرية).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>الحوكمة:</b> الشفافية +
+                                    المساءلة.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 5: العدالة الاجتماعية والمبادرات -->
+                <div class="network-card" data-branch="5">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>🌟 5️⃣ العدالة الاجتماعية والمبادرات القومية</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> مفاهيم جوهرية
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>الولاية على الذات
+                                        (Agency):</b> قدرة الإنسان على الاختيار.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>رأس المال الاجتماعي:</b>
+                                    شبكات العلاقات والثقة.</div>
+                            </div>
+                        </div>
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> برامج الحماية
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>تكافل:</b> للأسر الفقيرة
+                                    (مشروط بتعليم وصحة).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>كرامة:</b> لكبار السن
+                                    والمعاقين (غير مشروط).</div>
+                            </div>
+                        </div>
+                        <div class="network-subsection">
+                            <div class="network-subsection-title" onclick="toggleSubsection(this.parentElement)">
+                                <i class="fas fa-chevron-down"></i> المشروعات والمبادرات
+                            </div>
+                            <div class="network-subsection-items">
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>حياة كريمة:</b> تطوير الريف
+                                    (سكن، بنية تحتية).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>بشاير الخير:</b> القضاء على
+                                    العشوائيات (مثل الإسكندرية).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>مبادرة "بداية":</b> بناء
+                                    الإنسان (100 يوم).</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>التحالف الوطني:</b> مظلة
+                                    تنسيقية للجمعيات الكبرى.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>محور القناة:</b> مركز لوجيستي
+                                    وصناعي.</div>
+                                <div class="network-item"><i class="fas fa-circle"></i> <b>المثلث الذهبي:</b> تنمية
+                                    تعدينية (سفاجا - القصير - قنا).</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 6: مقارنات حاسمة -->
+                <div class="network-card" data-branch="6" style="border-top: 4px solid #2196F3; grid-column: 1 / -1;">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)"
+                        style="background: linear-gradient(135deg, #2196F3, #21CBF3);">
+                        <h3>🆚 6️⃣ مقارنات حاسمة (لا تخلط بينها)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <!-- جدول الجمعية vs المؤسسة -->
+                        <h4 style="color: var(--primary-color); margin: 0 0 0.5rem; font-size: 0.95rem;">📊 الجمعية vs
+                            المؤسسة</h4>
+                        <table class="comparison-table">
+                            <thead>
+                                <tr>
+                                    <th>وجه المقارنة</th>
+                                    <th style="background: linear-gradient(135deg, #11998e, #38ef7d);">الجمعية الأهلية
+                                    </th>
+                                    <th style="background: linear-gradient(135deg, #ee0979, #ff6a00);">المؤسسة الأهلية
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="row-header">عنصر التكوين</td>
+                                    <td class="cell-green">اتحاد أشخاص (بشر)</td>
+                                    <td class="cell-orange">تخصيص مال (تمويل)</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-header">الحد الأدنى</td>
+                                    <td class="cell-green">10 أعضاء</td>
+                                    <td class="cell-orange">20-50 ألف جنيه</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-header">طريقة الإدارة</td>
+                                    <td class="cell-green">مجلس إدارة منتخب</td>
+                                    <td class="cell-orange">مجلس أمناء معيّن</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- جدول القطاعات -->
+                        <h4 style="color: var(--primary-color); margin: 1.5rem 0 0.5rem; font-size: 0.95rem;">🏛️ الفرق
+                            بين القطاعات الثلاثة</h4>
+                        <table class="comparison-table">
+                            <thead>
+                                <tr>
+                                    <th>القطاع</th>
+                                    <th>الهدف الرئيسي</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="row-header"
+                                        style="background: linear-gradient(135deg, #667eea, #764ba2) !important;">القطاع
+                                        الأول (الدولة)</td>
+                                    <td class="cell-purple">النظام والخدمة العامة</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-header"
+                                        style="background: linear-gradient(135deg, #f12711, #f5af19) !important;">القطاع
+                                        الثاني (السوق)</td>
+                                    <td class="cell-orange">الربح 💰</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-header"
+                                        style="background: linear-gradient(135deg, #11998e, #38ef7d) !important;">القطاع
+                                        الثالث (المجتمع المدني)</td>
+                                    <td class="cell-green">التطوع والقيم ❤️ (غير هادف للربح)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- جدول تكافل vs كرامة -->
+                        <h4 style="color: var(--primary-color); margin: 1.5rem 0 0.5rem; font-size: 0.95rem;">🤝 برنامج
+                            تكافل vs برنامج كرامة</h4>
+                        <table class="comparison-table">
+                            <thead>
+                                <tr>
+                                    <th>البرنامج</th>
+                                    <th>الفئة المستهدفة</th>
+                                    <th>الشرط</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="row-header"
+                                        style="background: linear-gradient(135deg, #00b4db, #0083b0) !important;">تكافل
+                                    </td>
+                                    <td class="cell-blue">الأسر الفقيرة (لديها أطفال)</td>
+                                    <td class="cell-orange">مشروط ✅ (تعليم + صحة)</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-header"
+                                        style="background: linear-gradient(135deg, #8e2de2, #4a00e0) !important;">كرامة
+                                    </td>
+                                    <td class="cell-purple">كبار السن والمعاقين</td>
+                                    <td class="cell-green">غير مشروط ❌</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- جدول ماركس vs غرامشي -->
+                        <h4 style="color: var(--primary-color); margin: 1.5rem 0 0.5rem; font-size: 0.95rem;">📚 ماركس
+                            vs غرامشي</h4>
+                        <table class="comparison-table">
+                            <thead>
+                                <tr>
+                                    <th>المفكر</th>
+                                    <th>موقع المجتمع المدني</th>
+                                    <th>الرؤية</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="row-header"
+                                        style="background: linear-gradient(135deg, #f12711, #f5af19) !important;">كارل
+                                        ماركس</td>
+                                    <td class="cell-orange">البنية التحتية (الاقتصاد)</td>
+                                    <td>صراع طبقي</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-header"
+                                        style="background: linear-gradient(135deg, #8e2de2, #4a00e0) !important;">
+                                        أنطونيو غرامشي</td>
+                                    <td class="cell-purple">البنية الفوقية (الثقافة)</td>
+                                    <td>هيمنة فكرية</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Card 7: تنبيهات (مصائد الامتحانات) -->
+                <div class="network-card" data-branch="7" style="border-top: 4px solid #F44336;">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)"
+                        style="background: linear-gradient(135deg, #FF512F, #DD2476);">
+                        <h3>⚠️ 7️⃣ تنبيهات (مصائد الامتحانات)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="network-item"><i class="fas fa-exclamation-triangle"></i> <b>السياسة:</b> الجمعيات
+                            ممنوعة من "السياسة الحزبية" فقط، مسموح بـ "السياسة العامة".</div>
+                        <div class="network-item"><i class="fas fa-exclamation-triangle"></i> <b>الأجانب:</b> مسموح لهم
+                            بالتطوع والعضوية (وليس ممنوعاً).</div>
+                        <div class="network-item"><i class="fas fa-exclamation-triangle"></i> <b>العقوبات:</b> لا يوجد
+                            حبس، غرامات مالية فقط.</div>
+                        <div class="network-item"><i class="fas fa-exclamation-triangle"></i> <b>النقابات:</b> هي منظمات
+                            مجتمع مدني، وليست تابعة للحكومة.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme Management
+        const THEME_KEY = 'exam_theme';
+
+        function setTheme(name) {
+            document.body.classList.remove('light-mode', 'pro-mode', 'contrast-mode');
+            if (name) document.body.classList.add(name);
+            localStorage.setItem(THEME_KEY, name);
+        }
+        function loadTheme() {
+            const saved = localStorage.getItem(THEME_KEY);
+            if (saved) setTheme(saved);
+        }
+
+        // Expand/Collapse All
+        function expandAll() {
+            document.querySelectorAll('.network-card.collapsed').forEach(card => {
+                card.classList.remove('collapsed');
+            });
+            document.querySelectorAll('.network-subsection.collapsed').forEach(sub => {
+                sub.classList.remove('collapsed');
+            });
+        }
+
+        function collapseAll() {
+            document.querySelectorAll('.network-card').forEach(card => {
+                card.classList.add('collapsed');
+            });
+        }
+
+        // Network Card Toggle
+        function toggleNetworkCard(card) {
+            card.classList.toggle('collapsed');
+        }
+
+        // Subsection Toggle
+        function toggleSubsection(subsection) {
+            subsection.classList.toggle('collapsed');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            setTimeout(() => document.getElementById('loading-screen').classList.add('hidden'), 600);
+        });
+
+        window.setTheme = setTheme;
+        window.expandAll = expandAll;
+        window.collapseAll = collapseAll;
+        window.toggleNetworkCard = toggleNetworkCard;
+        window.toggleSubsection = toggleSubsection;
+    </script>
+
+</body>
+
+</html>

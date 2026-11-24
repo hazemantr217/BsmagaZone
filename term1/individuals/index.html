@@ -1,0 +1,2710 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>العمليات المهنية للعمل مع الافراد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+        :root {
+            --primary-color: #e67e22;
+            --primary-hover: #d35400;
+            --bg-gradient-1: #0f1115;
+            --bg-gradient-2: #1e1220;
+            --surface-color: rgba(30, 33, 38, 0.95);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-color: #f8f9fa;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --transition-fast: 0.2s ease;
+            --transition-smooth: 0.4s ease;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --warning-color: #f1c40f;
+            --info-color: #3498db;
+            --border-radius: 14px;
+        }
+
+        body.light-mode {
+            --primary-color: #f39c12;
+            --primary-hover: #e67e22;
+            --bg-gradient-1: #ffffff;
+            --bg-gradient-2: #f0f4f8;
+            --surface-color: rgba(255, 255, 255, 0.98);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --text-color: #1a202c;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.06);
+        }
+
+        body.light-mode .bg-animation .shape {
+            opacity: 0.08;
+        }
+
+        body.light-mode header,
+        body.light-mode footer {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 250, 0.95));
+        }
+
+        body.light-mode .question-card,
+        body.light-mode #question-navigator {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        body.light-mode .option-label {
+            background: #f8f9fa;
+        }
+
+        body.light-mode .mm-node,
+        body.light-mode .mm-leaf {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        body.pro-mode {
+            --primary-color: #e67e22;
+            --primary-hover: #ff9f43;
+            --bg-gradient-1: #0f2027;
+            --bg-gradient-2: #203a43;
+            --surface-color: rgba(255, 255, 255, 0.05);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-color: #ecf0f1;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            background: linear-gradient(45deg, #0f2027, #203a43, #2c5364);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        body.pro-mode header h1,
+        body.pro-mode header h1 span {
+            background: linear-gradient(to right, #e67e22, #f1c40f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        body.contrast-mode {
+            --primary-color: #f1c40f;
+            --primary-hover: #f39c12;
+            --bg-gradient-1: #000000;
+            --bg-gradient-2: #111111;
+            --surface-color: #1a1a1a;
+            --border-color: #333333;
+            --text-color: #ffffff;
+            --glass-bg: rgba(20, 20, 20, 0.95);
+        }
+
+        body.contrast-mode header h1 {
+            color: #f1c40f;
+        }
+
+        body.contrast-mode header h1 span {
+            color: #ffffff;
+        }
+
+        body.contrast-mode #submit-btn {
+            background: #f1c40f;
+            color: #000;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background 0.4s ease, color 0.3s ease;
+        }
+
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        .loader-content {
+            text-align: center;
+        }
+
+        .loader-content h2 {
+            color: var(--text-color);
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .loader-content p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        #confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3000;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(0) rotate(0);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            opacity: 0.05;
+        }
+
+        .shape.circle {
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), #3498db);
+        }
+
+        .shape.square {
+            background: linear-gradient(135deg, #e74c3c, var(--primary-color));
+        }
+
+        .shape-1 {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape-2 {
+            width: 100px;
+            height: 100px;
+            top: 60%;
+            right: 15%;
+            animation: float-alt 8s ease-in-out infinite;
+        }
+
+        .shape-3 {
+            width: 60px;
+            height: 60px;
+            top: 40%;
+            right: 30%;
+            animation: float 7s ease-in-out infinite 1s;
+        }
+
+        .shape-4 {
+            width: 90px;
+            height: 90px;
+            bottom: 20%;
+            left: 20%;
+            animation: float 10s ease-in-out infinite 1.5s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0);
+            }
+
+            50% {
+                transform: translateY(-15px) rotate(5deg);
+            }
+        }
+
+        @keyframes float-alt {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0);
+            }
+
+            50% {
+                transform: translateY(15px) rotate(-5deg);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes correctPulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.01);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        #landing-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            /* Safe centering for scrollable content */
+            z-index: 500;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .landing-container {
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+            margin: auto;
+            /* Centers content when it fits, allows scroll when it doesn't */
+        }
+
+        .landing-header {
+            margin-bottom: 25px;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .landing-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .landing-header h1 i {
+            color: var(--primary-color);
+            margin-left: 8px;
+        }
+
+        .landing-header p {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .mode-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .mode-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 25px 18px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            animation: scaleIn 0.4s ease-out backwards;
+        }
+
+        .mode-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .mode-card:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .mode-card:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .practice-card:hover {
+            border-color: var(--info-color);
+        }
+
+        .exam-card:hover {
+            border-color: var(--primary-color);
+        }
+
+        .mindmap-card:hover {
+            border-color: var(--success-color);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 15px;
+            background: var(--surface-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: var(--transition-fast);
+        }
+
+        .practice-card .card-icon {
+            color: var(--info-color);
+            background: rgba(52, 152, 219, 0.15);
+        }
+
+        .exam-card .card-icon {
+            color: var(--primary-color);
+            background: rgba(230, 126, 34, 0.15);
+        }
+
+        .mindmap-card .card-icon {
+            color: var(--success-color);
+            background: rgba(46, 204, 113, 0.15);
+        }
+
+        .mode-card:hover .card-icon {
+            transform: scale(1.1);
+        }
+
+        .mode-card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .mode-card>p {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-bottom: 12px;
+            min-height: 40px;
+        }
+
+        .card-features {
+            list-style: none;
+            text-align: right;
+            margin-bottom: 15px;
+        }
+
+        .card-features li {
+            padding: 5px 0;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-features li i {
+            width: 16px;
+            color: var(--success-color);
+            font-size: 0.7rem;
+        }
+
+        .exam-card .card-features li i {
+            color: var(--primary-color);
+        }
+
+        .card-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .practice-btn {
+            background: linear-gradient(135deg, var(--info-color), #2980b9);
+            color: white;
+        }
+
+        .exam-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+        }
+
+        .mindmap-btn {
+            background: linear-gradient(135deg, var(--success-color), #27ae60);
+            color: white;
+        }
+
+        .card-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .landing-theme-switcher {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            animation: slideUp 0.6s ease-out 0.3s backwards;
+        }
+
+        .landing-theme-switcher span {
+            opacity: 0.7;
+            font-size: 0.85rem;
+        }
+
+        .landing-theme-switcher button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: var(--glass-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .landing-theme-switcher button:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        #mindmap-page {
+            min-height: 100vh;
+            padding: 15px;
+            padding-top: 80px;
+        }
+
+        .mindmap-page-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 15px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .mindmap-page-header h1 {
+            font-size: 1.1rem;
+            flex: 1;
+        }
+
+        .mindmap-page-header h1 i {
+            color: var(--primary-color);
+            margin-left: 8px;
+        }
+
+        .mindmap-tabs-header {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            padding: 8px 14px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: var(--transition-fast);
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary-color);
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .mindmap-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .mindmap-tab-content {
+            display: none;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .mindmap-tab-content.active {
+            display: block;
+        }
+
+        .mindmap-tree {
+            padding: 10px 0;
+        }
+
+        .mm-root {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+            padding: 15px 25px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            box-shadow: 0 5px 20px rgba(230, 126, 34, 0.3);
+        }
+
+        .mm-branches {
+            padding-right: 15px;
+        }
+
+        .mm-branch {
+            margin-bottom: 12px;
+        }
+
+        .mm-node {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .mm-node:hover {
+            border-color: var(--primary-color);
+            background: rgba(230, 126, 34, 0.1);
+        }
+
+        .mm-node i {
+            transition: transform 0.3s ease;
+            color: var(--primary-color);
+            font-size: 0.8rem;
+        }
+
+        .mm-node.collapsed i {
+            transform: rotate(-90deg);
+        }
+
+        .mm-level1 {
+            border-right: 3px solid var(--primary-color);
+        }
+
+        .mm-level2 {
+            border-right: 3px solid var(--info-color);
+            margin-right: 20px;
+        }
+
+        .mm-children {
+            padding-right: 25px;
+            margin-top: 8px;
+            border-right: 2px dashed var(--border-color);
+            margin-right: 10px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .mm-node.collapsed+.mm-children {
+            max-height: 0 !important;
+            margin-top: 0;
+        }
+
+        .mm-sub-branch {
+            margin-bottom: 10px;
+        }
+
+        .mm-leaf {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 10px 14px;
+            margin: 6px 0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid transparent;
+            transition: var(--transition-fast);
+        }
+
+        .mm-leaf:hover {
+            background: rgba(230, 126, 34, 0.08);
+            border-color: var(--border-color);
+        }
+
+        .mm-leaf i {
+            color: var(--success-color);
+            font-size: 0.4rem;
+        }
+
+        #exam-interface {
+            padding-top: 75px;
+            padding-bottom: 80px;
+        }
+
+        #progress-bar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--error-color), var(--warning-color), var(--success-color));
+            transition: width 0.3s ease;
+            border-radius: 0 3px 3px 0;
+        }
+
+        #progress-text {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 8px;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.7);
+            background: var(--surface-color);
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        header {
+            position: fixed;
+            top: 5px;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 12px;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .back-btn:hover {
+            background: var(--error-color);
+            border-color: var(--error-color);
+            color: white;
+        }
+
+        .theme-dropdown {
+            position: relative;
+        }
+
+        #theme-toggle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #theme-toggle-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .theme-menu {
+            position: absolute;
+            top: 110%;
+            right: 0;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 6px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-8px);
+            transition: 0.3s ease;
+            box-shadow: var(--shadow-lg);
+            min-width: 130px;
+            backdrop-filter: blur(15px);
+            z-index: 200;
+        }
+
+        .theme-dropdown:hover .theme-menu {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateY(0);
+        }
+
+        .theme-menu button {
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            width: 100%;
+            transition: var(--transition-fast);
+            font-size: 0.85rem;
+        }
+
+        .theme-menu button:hover {
+            background: rgba(230, 126, 34, 0.2);
+        }
+
+        .theme-menu button i {
+            width: 16px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        header h1 {
+            flex: 1;
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        header h1 span {
+            color: var(--primary-color);
+        }
+
+        #timer-container {
+            background: var(--surface-color);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: 1px solid var(--border-color);
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        #timer-container i {
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        #timer {
+            font-variant-numeric: tabular-nums;
+        }
+
+        #timer.warning {
+            color: var(--warning-color);
+        }
+
+        #timer.danger {
+            color: var(--error-color);
+            animation: blink 0.5s infinite;
+        }
+
+        #question-navigator {
+            position: fixed;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            max-height: 65vh;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 12px 8px;
+            z-index: 100;
+            overflow-y: auto;
+            display: none;
+
+        }
+
+        .nav-header {
+            text-align: center;
+            font-size: 0.6rem;
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-header i {
+            display: block;
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+
+        #nav-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            aspect-ratio: 1;
+            border: none;
+            background: var(--surface-color);
+            color: var(--text-color);
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .nav-btn:hover {
+            background: var(--primary-color);
+        }
+
+        .nav-btn.correct {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .nav-btn.wrong {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .nav-btn.answered {
+            background: var(--info-color);
+            color: white;
+        }
+
+        .nav-btn.current {
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+
+        #question-navigator::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        #question-navigator::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        .exam-instructions {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            padding: 18px;
+            border-radius: var(--border-radius);
+            margin-bottom: 18px;
+            border: 1px solid var(--border-color);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .exam-instructions h2 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .exam-instructions ul {
+            list-style: none;
+        }
+
+        .exam-instructions li {
+            padding: 5px 0;
+            padding-right: 20px;
+            position: relative;
+            font-size: 0.9rem;
+        }
+
+        .exam-instructions li::before {
+            content: '✓';
+            position: absolute;
+            right: 0;
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .question-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: var(--border-radius);
+            border: 2px solid var(--border-color);
+            transition: var(--transition-smooth);
+            animation: slideUp 0.4s ease-out;
+            display: none;
+        }
+
+        .question-card.visible {
+            display: block;
+        }
+
+        .question-card.correct {
+            border-color: var(--success-color);
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.12), rgba(46, 204, 113, 0.05));
+            animation: correctPulse 0.4s ease;
+        }
+
+        .question-card.wrong {
+            border-color: var(--error-color);
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.12), rgba(231, 76, 60, 0.05));
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .question-text {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+            line-height: 1.7;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            background: var(--surface-color);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .option-label:hover:not(.disabled) {
+            background: rgba(230, 126, 34, 0.1);
+            border-color: rgba(230, 126, 34, 0.4);
+        }
+
+        .option-label.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        input[type="radio"] {
+            margin-left: 12px;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        input[type="radio"]:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-label.selected {
+            border-color: var(--primary-color);
+            background: rgba(230, 126, 34, 0.15);
+        }
+
+        .option-label.correct-answer {
+            border-color: var(--success-color) !important;
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.2), rgba(46, 204, 113, 0.1)) !important;
+            color: var(--success-color);
+        }
+
+        .option-label.correct-answer::before {
+            content: '✓';
+            margin-left: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .option-label.wrong-answer {
+            border-color: var(--error-color) !important;
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.2), rgba(231, 76, 60, 0.1)) !important;
+        }
+
+        .option-label.wrong-answer::before {
+            content: '✗';
+            margin-left: 8px;
+            font-size: 1.1rem;
+            color: var(--error-color);
+            font-weight: bold;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.12), rgba(52, 152, 219, 0.05));
+            border-right: 3px solid var(--info-color);
+            border-radius: 10px;
+            display: none;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .explanation.correct-exp {
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.12), rgba(46, 204, 113, 0.05));
+            border-right-color: var(--success-color);
+        }
+
+        .explanation.wrong-exp {
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.12), rgba(231, 76, 60, 0.05));
+            border-right-color: var(--error-color);
+        }
+
+        .explanation strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .explanation .correct-text-answer {
+            color: var(--success-color);
+            font-weight: 700;
+        }
+
+        #pagination-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--glass-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .pagination-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        #page-indicator {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            background: var(--surface-color);
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: 10px 15px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .score-live {
+            background: var(--surface-color);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .score-live strong {
+            color: var(--success-color);
+        }
+
+        #submit-btn {
+            background: linear-gradient(135deg, var(--primary-color), #d35400);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 0.95rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            transition: var(--transition-fast);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .modal-content {
+            background: var(--surface-color);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            width: 100%;
+            max-width: 380px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            animation: scaleIn 0.4s ease;
+        }
+
+        .finish-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .modal-content h2 {
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+        }
+
+        .final-score-preview {
+            margin: 15px 0;
+        }
+
+        .score-big {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--success-color);
+            line-height: 1;
+        }
+
+        .score-big.failed {
+            color: var(--error-color);
+        }
+
+        .modal-content p {
+            font-size: 0.9rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-cancel,
+        .btn-confirm {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, var(--success-color), #27ae60);
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-gradient-1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-hover);
+        }
+
+        @media (min-width: 768px) {
+            .landing-header h1 {
+                font-size: 2.2rem;
+            }
+
+            .mode-cards {
+                gap: 20px;
+            }
+
+            .mode-card {
+                padding: 30px 25px;
+            }
+
+            .card-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 1.8rem;
+            }
+
+            #exam-interface {
+                padding-left: 85px;
+            }
+
+            #question-navigator {
+                display: block;
+            }
+
+            header h1 {
+                font-size: 1.2rem;
+            }
+
+            .container {
+                max-width: 800px;
+                padding: 20px;
+            }
+
+            .question-card {
+                padding: 22px;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .option-label {
+                padding: 14px 18px;
+            }
+
+            .mm-root {
+                font-size: 1.4rem;
+                padding: 18px 30px;
+            }
+
+            .mm-node {
+                font-size: 1rem;
+                padding: 14px 18px;
+            }
+
+            .mm-children {
+                padding-right: 30px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .landing-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .mode-card {
+                padding: 20px 15px;
+            }
+
+            .card-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.3rem;
+            }
+
+            .mode-card h2 {
+                font-size: 1.1rem;
+            }
+
+            .mode-card>p {
+                font-size: 0.8rem;
+                min-height: 35px;
+            }
+
+            .mindmap-tabs-header {
+                width: 100%;
+                justify-content: center;
+                margin-top: 8px;
+            }
+
+            .tab-btn {
+                padding: 6px 10px;
+                font-size: 0.75rem;
+            }
+
+            header h1 {
+                font-size: 0.9rem;
+            }
+
+            #timer-container {
+                padding: 6px 10px;
+                font-size: 0.85rem;
+            }
+
+            .question-text {
+                font-size: 0.95rem;
+            }
+
+            .option-label {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+
+            footer {
+                gap: 10px;
+                padding: 8px 12px;
+            }
+
+            .score-live {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+            }
+
+            #submit-btn {
+                padding: 8px 18px;
+                font-size: 0.85rem;
+            }
+
+            .modal-content {
+                padding: 25px 20px;
+            }
+
+            .score-big {
+                font-size: 2.5rem;
+            }
+        }
+
+        .submenu {
+            display: none;
+            margin-top: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 10px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .submenu-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 8px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: white;
+            transition: 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .submenu-btn:last-child {
+            margin-bottom: 0;
+        }
+
+        .btn-practice {
+            background: linear-gradient(135deg, var(--info-color), #2980b9);
+        }
+
+        .btn-exam {
+            background: linear-gradient(135deg, var(--primary-color), #d35400);
+        }
+
+        .submenu-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            filter: brightness(1.1);
+        }
+
+        .section-header {
+            margin: 40px 0 20px;
+            padding: 15px;
+            background: var(--surface-color);
+            border-radius: 12px;
+            border-right: 4px solid var(--primary-color);
+            box-shadow: var(--shadow-md);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .section-header h3 {
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .section-header i {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+        }
+
+        @media (max-width: 480px) {
+            .landing-header h1 {
+                font-size: 1.4rem;
+                line-height: 1.4;
+            }
+
+            .mode-card h2 {
+                font-size: 1.1rem;
+            }
+
+            .submenu-btn {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loading-screen">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <h2>جاري تحميل الامتحان...</h2>
+            <p>إعداد 70 سؤالاً</p>
+        </div>
+    </div>
+
+    <div id="confetti-container"></div>
+
+    <div class="bg-animation">
+        <div class="shape circle shape-1"></div>
+        <div class="shape square shape-2"></div>
+        <div class="shape circle shape-3"></div>
+        <div class="shape square shape-4"></div>
+    </div>
+
+    <div id="landing-page">
+        <div class="landing-container">
+            <div class="landing-header">
+                <h1><i class="fas fa-graduation-cap"></i> العمليات المهنية للعمل مع الافراد</h1>
+                <p>اختر الوضع المناسب للدراسة</p>
+            </div>
+
+            <div class="mode-cards">
+
+                <div class="mode-card exam-card">
+                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                    <h2>الامتحان الأول</h2>
+
+                    <div class="card-buttons">
+                        <button class="card-btn btn-practice" onclick="startMode('practice', 1)">
+                            <i class="fas fa-book-reader"></i> وضع التدريب
+                        </button>
+                        <button class="card-btn btn-exam" onclick="startMode('exam', 1)">
+                            <i class="fas fa-stopwatch"></i> وضع الامتحان
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mode-card exam-card">
+                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                    <h2>الامتحان الثاني</h2>
+
+                    <div class="card-buttons">
+                        <button class="card-btn btn-practice" onclick="startMode('practice', 2)">
+                            <i class="fas fa-book-reader"></i> وضع التدريب
+                        </button>
+                        <button class="card-btn btn-exam" onclick="startMode('exam', 2)">
+                            <i class="fas fa-stopwatch"></i> وضع الامتحان
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mode-card exam-card">
+                    <div class="card-icon"><i class="fas fa-file-signature"></i></div>
+                    <h2>الامتحان الثالث</h2>
+
+                    <div class="card-buttons">
+                        <button class="card-btn btn-practice" onclick="startMode('practice', 3)">
+                            <i class="fas fa-book-reader"></i> وضع التدريب
+                        </button>
+                        <button class="card-btn btn-exam" onclick="startMode('exam', 3)">
+                            <i class="fas fa-stopwatch"></i> وضع الامتحان
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mode-card mindmap-card" onclick="openMindMap()">
+                    <div class="card-icon"><i class="fas fa-sitemap"></i></div>
+                    <h2>الخريطة الذهنية</h2>
+                    <p>استعراض المحتوى بشكل منظم</p>
+                    <button class="card-btn mindmap-btn"><i class="fas fa-map"></i> عرض الخريطة</button>
+                </div>
+            </div>
+
+            <div class="landing-theme-switcher">
+                <span>المظهر:</span>
+                <button onclick="setTheme('')" title="داكن"><i class="fas fa-moon"></i></button>
+                <button onclick="setTheme('light-mode')" title="فاتح"><i class="fas fa-sun"></i></button>
+                <button onclick="setTheme('pro-mode')" title="Pro"><i class="fas fa-gem"></i></button>
+                <button onclick="setTheme('contrast-mode')" title="تباين"><i class="fas fa-adjust"></i></button>
+            </div>
+            <div style="margin-top: 2rem; opacity: 0.7; font-size: 0.9rem; direction: ltr; font-family: sans-serif;">
+                Created by Hazem Anter
+            </div>
+        </div>
+    </div>
+
+    <div id="mindmap-page" style="display: none;">
+        <div class="mindmap-page-header">
+            <button class="back-btn" onclick="closeMindMap()"><i class="fas fa-arrow-right"></i></button>
+            <h1><i class="fas fa-sitemap"></i> الخريطة الذهنية</h1>
+        </div>
+
+        <div class="mindmap-content">
+            <div id="mindmap-tab-1" class="mindmap-tab-content active" style="display: block;">
+                <div class="mindmap-tree">
+
+                    <div class="mm-root">
+                        <span class="mm-root-text">مراجعة مادة خدمة الفرد</span>
+                    </div>
+
+                    <div class="mm-branches">
+
+                        <!-- Chapter 1 -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>1️⃣ الفصل التمهيدي: تطور خدمة الفرد</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> المرحلة الذاتية: (الصدقة والإحسان)
+                                </div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> مرحلة الخدمات المدرسية: (زائرة
+                                    المدرسة)</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> مرحلة الخدمات المهنية: (ماري ريتشموند
+                                    1917)</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> خصائص عملية خدمة الفرد</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> مستويات أهداف خدمة الفرد</div>
+                            </div>
+                        </div>
+
+                        <!-- Chapter 2 -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>2️⃣ الفصل الثاني: الدراسة الاجتماعية</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> تعريف الدراسة: عملية مشتركة لجمع
+                                    البيانات</div>
+                                <div class="mm-sub-branch">
+                                    <div class="mm-node mm-level2" onclick="toggleNode(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span>مناطق الدراسة</span>
+                                    </div>
+                                    <div class="mm-children">
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> العميل</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> المشكلة</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> البيئة</div>
+                                    </div>
+                                </div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> أدوات الدراسة: المقابلة، الزيارة
+                                    المنزلية، الوثائق</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> مصادر الدراسة: مصادر بشرية وغير بشرية
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chapter 3 -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>3️⃣ الفصل الثالث: التشخيص النفسي والاجتماعي</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> تعريف التشخيص: الرأي المهني المفسر
+                                    للمشكلة</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> عناصر التشخيص: تحليل العوامل وتقييمها
+                                </div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> الأسس النظرية: العلاقة السببية،
+                                    السبية النسبية</div>
+                                <div class="mm-sub-branch">
+                                    <div class="mm-node mm-level2" onclick="toggleNode(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span>أنواع التشخيص</span>
+                                    </div>
+                                    <div class="mm-children">
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> الدينامي</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> الإكلينيكي</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> المتكامل</div>
+                                    </div>
+                                </div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> خطوات العملية التشخيصية</div>
+                            </div>
+                        </div>
+
+                        <!-- Chapter 4 -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>4️⃣ الفصل الرابع: العلاج (الذاتي والبيئي)</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-sub-branch">
+                                    <div class="mm-node mm-level2" onclick="toggleNode(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span>أ) العلاج الذاتي</span>
+                                    </div>
+                                    <div class="mm-children">
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> المعونة النفسية: (تأييد،
+                                            إفراغ وجداني)</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> تعديل الاستجابات: (إيحاء،
+                                            نصح، سلطة)</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> تعديل السمات: (تكوين البصيرة)
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mm-sub-branch">
+                                    <div class="mm-node mm-level2" onclick="toggleNode(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span>ب) العلاج البيئي</span>
+                                    </div>
+                                    <div class="mm-children">
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> خدمات مباشرة: (إعانات مالية،
+                                            تأهيل)</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> خدمات غير مباشرة: (تعديل
+                                            اتجاهات المحيطين)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chapter 5 -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>5️⃣ الفصل الخامس: التقويم والإنهاء والمتابعة</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> أغراض التقويم: قياس النجاح والفشل
+                                </div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> أنواع التقويم: كمي، كيفي، تتبعي</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> عملية الإنهاء: إنهاء مخطط أو غير مخطط
+                                </div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> المتابعة: التأكد من استمرارية التحسن
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Professional Tools -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>6️⃣ أدوات التفاعل المهني</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> المقابلة: أنواعها (فردية، مشتركة،
+                                    جماعية)</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> الزيارة المنزلية: أهدافها واعتباراتها
+                                </div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> الاتصالات التليفونية والمكاتبات</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="exam-interface" style="display: none;">
+
+        <div id="progress-bar-container">
+            <div id="progress-bar"></div>
+            <span id="progress-text">0 / 70</span>
+        </div>
+
+        <header>
+            <div class="header-content">
+                <button class="back-btn" onclick="backToMenu()" title="العودة"><i
+                        class="fas fa-arrow-right"></i></button>
+                <div class="theme-dropdown">
+                    <button type="button" id="theme-toggle-btn" title="المظهر"><i class="fas fa-palette"></i></button>
+                    <div class="theme-menu">
+                        <button onclick="setTheme('')"><i class="fas fa-moon"></i> داكن</button>
+                        <button onclick="setTheme('light-mode')"><i class="fas fa-sun"></i> فاتح</button>
+                        <button onclick="setTheme('pro-mode')"><i class="fas fa-gem"></i> Pro</button>
+                        <button onclick="setTheme('contrast-mode')"><i class="fas fa-adjust"></i> تباين</button>
+                    </div>
+                </div>
+                <h1>العمليات المهنية للعمل مع الافراد</h1>
+                <div id="timer-container">
+                    <i class="fas fa-clock"></i>
+                    <span id="timer">02:00:00</span>
+                </div>
+            </div>
+        </header>
+
+        <div id="question-navigator">
+            <div class="nav-header"><i class="fas fa-list-ol"></i> الأسئلة</div>
+            <div id="nav-buttons"></div>
+        </div>
+
+        <main class="container">
+            <div class="exam-instructions" id="exam-instructions">
+                <h2><i class="fas fa-info-circle"></i> <span id="mode-title">وضع التدريب</span></h2>
+                <ul id="mode-instructions"></ul>
+            </div>
+
+            <form id="exam-form">
+                <div id="questions-container"></div>
+            </form>
+
+
+        </main>
+
+        <footer>
+            <div class="score-live" id="score-live-container">
+                <span>النتيجة: </span>
+                <strong id="live-score">0</strong>/<strong id="live-total">70</strong>
+                (<span id="live-percentage">0</span>%)
+            </div>
+            <button id="submit-btn" onclick="confirmSubmit()">
+                <i class="fas fa-flag-checkered"></i> إنهاء
+            </button>
+        </footer>
+    </div>
+
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content confirm-modal-content">
+            <i class="fas fa-flag-checkered finish-icon"></i>
+            <h2>إنهاء الامتحان</h2>
+            <div class="final-score-preview">
+                <div class="score-big" id="final-score-preview">0%</div>
+            </div>
+            <p>إجاباتك الصحيحة: <strong><span id="answered-count">0</span></strong> من 70</p>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeConfirmModal()"><i class="fas fa-arrow-right"></i>
+                    العودة</button>
+                <button class="btn-confirm" onclick="finishExam()"><i class="fas fa-check"></i> إنهاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions1 = [
+            // === صح وخطأ (1-30) ===
+            { id: 1, type: "tf", text: "مرت الخدمة الاجتماعية بأربع مراحل تطورية هي (التلقائية، الرسمية، المهنية، التكنولوجية).", correctAnswer: "false", explanation: "(الفصل التمهيدي) ذكرت المراجعة أن الخدمة الاجتماعية مرت بثلاث مراحل فقط: المرحلة التلقائية، المرحلة الرسمية، والمرحلة المهنية." },
+            { id: 2, type: "tf", text: "في مرحلة الخدمات التلقائية، كانت الخدمات تُقدم عبر مؤسسات متخصصة.", correctAnswer: "false", explanation: "(المرحلة التلقائية) لم تكن هناك مؤسسات متخصصة، بل كانت تمارس في البيوت والمساجد والكنائس بصورة عشوائية وتطوعية." },
+            { id: 3, type: "tf", text: "ظهرت قوانين الفقر في إنجلترا وأمريكا خلال 'المرحلة الرسمية'.", correctAnswer: "true", explanation: "(المرحلة الرسمية) تميزت هذه المرحلة بظهور الشكل الرسمي وصدور قوانين الفقر (Poor Laws) لتنظيم المساعدة." },
+            { id: 4, type: "tf", text: "بدأت مرحلة الخدمات المهنية بظهور كتاب 'التشخيص الاجتماعي' لماري ريتشموند عام 1917.", correctAnswer: "true", explanation: "(المرحلة المهنية) يُعد هذا الكتاب نقطة الانطلاق العلمية والمهنية لخدمة الفرد وتحديد خطواتها." },
+            { id: 5, type: "tf", text: "عملية 'الدراسة' في خدمة الفرد تهدف فقط إلى جمع المعلومات وتدوينها.", correctAnswer: "false", explanation: "(تعريف الدراسة) الدراسة عملية نفسية اجتماعية مشتركة تهدف ليس فقط للجمع، بل لوضع العميل والأخصائي على علاقة إيجابية بالحقائق لتشخيص المشكلة." },
+            { id: 6, type: "tf", text: "العميل هو المصدر الوحيد للمعلومات في عملية الدراسة.", correctAnswer: "false", explanation: "(مصادر الدراسة) العميل هو المصدر 'الأساسي'، لكن هناك مصادر بشرية أخرى (الأسرة، الخبراء) ومصادر غير بشرية (الوثائق والسجلات)." },
+            { id: 7, type: "tf", text: "المقابلة هي لقاء مهني هادف بين الأخصائي والعميل، وتعتبر الوسيط الذي يتم فيه التفاعل.", correctAnswer: "true", explanation: "(تعريف المقابلة) هي الأداة الرئيسية والوسيط الذي يجمع الممارس والعميل لتحقيق الأهداف العلاجية." },
+            { id: 8, type: "tf", text: "الأهداف العلاجية للمقابلة تشمل تخفيف التوتر وتنفيس المشاعر السلبية للعميل.", correctAnswer: "true", explanation: "(أهداف المقابلة) التنفيس الوجداني وإزالة القلق يعتبران من أهم الأهداف العلاجية للمقابلة." },
+            { id: 9, type: "tf", text: "المقابلة 'التمهيدية' تهدف أساساً إلى حل المشكلة بشكل نهائي من الجلسة الأولى.", correctAnswer: "false", explanation: "(المقابلة الأولى) تهدف للتعارف، بناء العلاقة المهنية، إزالة المخاوف، وتحديد طبيعة المشكلة مبدئياً، وليس حلها فوراً." },
+            { id: 10, type: "tf", text: "المقابلة المشتركة هي التي تتم مع مجموعة من العملاء لا يعرفون بعضهم البعض.", correctAnswer: "false", explanation: "(أنواع المقابلات) المقابلة المشتركة تتم مع أفراد 'مشتركين في الموقف الإشكالي' (مثل الزوجين)، أما التي تتم مع عملاء مختلفين فهي 'جماعية'." },
+            { id: 11, type: "tf", text: "الملاحظة في خدمة الفرد نشاط يقتصر على حاسة البصر فقط.", correctAnswer: "false", explanation: "(تعريف الملاحظة) هي نشاط عقلي وحسي يشمل البصر، السمع، والربط الذهني لإدراك الحقائق." },
+            { id: 12, type: "tf", text: "'المعرفة الصريحة' هي المعرفة المخزنة في أذهان الموظفين ويصعب نقلها.", correctAnswer: "false", explanation: "(أنواع المعرفة) هذا تعريف 'المعرفة الضمنية'. المعرفة الصريحة هي التي يمكن تدوينها ونقلها بلغة رسمية." },
+            { id: 13, type: "tf", text: "يُعرف 'التدخل المهني' بأنه نظام متناسق من النشاط يهدف لتحقيق هدف معين.", correctAnswer: "true", explanation: "(تعريف التدخل المهني) هو الجهود المخططة التي يقوم بها الأخصائي لإحداث تغيير." },
+            { id: 14, type: "tf", text: "حاجات 'تحقيق الذات' تقع في قاعدة هرم ماسلو للحاجات.", correctAnswer: "false", explanation: "(هرم ماسلو) تقع الحاجات الفسيولوجية في القاعدة، بينما 'تحقيق الذات' يقع في قمة الهرم." },
+            { id: 15, type: "tf", text: "التعاقد هو اتفاق بين الأخصائي والعميل يحدد الأهداف والمهام والمدة الزمنية.", correctAnswer: "true", explanation: "(أدوات الممارسة) التعاقد ينظم العمل ويمنع العشوائية ويحدد التزامات كل طرف." },
+            { id: 16, type: "tf", text: "من شروط السؤال الجيد في المقابلة أن يكون 'إيحائياً' يوجه العميل لإجابة محددة.", correctAnswer: "false", explanation: "(توجيه الأسئلة) الأسئلة الإيحائية مرفوضة لأنها تملي على العميل الإجابة ولا تعكس حقيقة مشاعره." },
+            { id: 17, type: "tf", text: "الصمت في المقابلة دائماً ما يكون موقفاً سلبياً يجب أن يقطعه الأخصائي فوراً.", correctAnswer: "false", explanation: "(فنيات المقابلة) هناك 'صمت وظيفي' يحتاجه العميل لتنظيم أفكاره أو استعادة توازنه، ويجب احترامه." },
+            { id: 18, type: "tf", text: "'التسجيل' يهدف لحفظ المعلومات وللمراجعة والإشراف والتعليم.", correctAnswer: "true", explanation: "(أهمية التسجيل) التسجيل يحفظ حق العميل ويساعد الأخصائي في تتبع الحالة وتقييم أدائه." },
+            { id: 19, type: "tf", text: "تتسم خدمة الفرد بأنها تمارس في مؤسسات اجتماعية ويقوم بها ممارس غير متخصص.", correctAnswer: "false", explanation: "(خصائص خدمة الفرد) يجب أن يمارسها 'أخصائي اجتماعي معد مهنياً' وفي إطار مؤسسي." },
+            { id: 20, type: "tf", text: "التكافل الاجتماعي ظهر بوضوح في 'المرحلة التلقائية' بدافع ديني وإنساني.", correctAnswer: "true", explanation: "(تطور الخدمة) كانت الدوافع دينية وإنسانية بحتة قبل ظهور التنظيم الرسمي." },
+            { id: 21, type: "tf", text: "التشخيص في خدمة الفرد يعني فقط تحديد نوع المرض النفسي.", correctAnswer: "false", explanation: "(تعريف التشخيص) هو تحديد طبيعة المشكلة الاجتماعية والعوامل المسببة لها (ذاتية وبيئية) وتفاعلها." },
+            { id: 22, type: "tf", text: "مناطق الدراسة تشمل: البيانات الأولية، التاريخ الاجتماعي، وطبيعة المشكلة.", correctAnswer: "true", explanation: "(مناطق الدراسة) هذه هي المحاور الأساسية التي يجمع الأخصائي المعلومات حولها." },
+            { id: 23, type: "tf", text: "من خصائص المعرفة 'الضمنية' القدرة على التنظيم وتقديم صورة واضحة للمفاهيم.", correctAnswer: "false", explanation: "(مقارنة المعرفة) المعرفة الضمنية شخصية وتعتمد على الخبرة والحدس، وتفتقر للتنظيم المنهجي الموجود في الصريحة." },
+            { id: 24, type: "tf", text: "تحديد 'ميعاد سابق' للمقابلة يحقق احتراماً للعميل ويهيئه نفسياً.", correctAnswer: "true", explanation: "(القواعد التنظيمية) الموعد المسبق يزيل القلق ويدل على جدية المؤسسة واحترام وقت العميل." },
+            { id: 25, type: "tf", text: "الزيارة المنزلية هي المقابلة التي تتم دائماً داخل مكتب الأخصائي.", correctAnswer: "false", explanation: "(أنواع المقابلات من حيث المكان) الزيارة المنزلية تتم في 'موطن العميل' (منزله) لملاحظة البيئة الطبيعية." },
+            { id: 26, type: "tf", text: "الإنصات الجيد يتطلب سماع الكلمات وفهم المشاعر وملاحظة لغة الجسد.", correctAnswer: "true", explanation: "(مهارة الإنصات) هو عملية واعية تتجاوز مجرد السمع الفيزيائي للأصوات." },
+            { id: 27, type: "tf", text: "العلاقة المهنية في خدمة الفرد هي علاقة شخصية تستمر مدى الحياة.", correctAnswer: "false", explanation: "(خصائص العلاقة المهنية) هي علاقة 'مؤقتة' و'هادفة' تنتهي بانتهاء الغرض المهني منها." },
+            { id: 28, type: "tf", text: "تعتبر 'الحاجة' حالة من عدم التوازن يشعر بها الفرد نتيجة نقص معين.", correctAnswer: "true", explanation: "(مفهوم الحاجة) النقص يولد توتراً يدفع الفرد للسلوك لإشباع الحاجة واستعادة التوازن." },
+            { id: 29, type: "tf", text: "المهارة في خدمة الفرد تعتمد فقط على الموهبة الفطرية.", correctAnswer: "false", explanation: "(تعريف المهارة) المهارة تتطلب استعداداً فطرياً ينمو بالدراسة والتدريب والممارسة." },
+            { id: 30, type: "tf", text: "'التقويم' هو عملية قياس عائد التدخل المهني والنتائج التي تم التوصل إليها.", correctAnswer: "true", explanation: "(معايير التقويم) يهدف لمعرفة مدى نجاح الخطة وما تحقق من أهداف." },
+
+            // === اختيار من متعدد (31-70) ===
+            { id: 31, type: "mcq", text: "المرحلة التي ظهرت فيها مهنة الخدمة الاجتماعية بشكل علمي وتأسست المعاهد المتخصصة هي:", options: ["المرحلة التلقائية", "المرحلة الرسمية", "المرحلة المهنية", "المرحلة القديمة"], correctAnswer: 2, explanation: "تميزت هذه المرحلة بظهور المدارس المتخصصة (مثل مدرسة نيويورك 1898) واعتماد الأسس العلمية." },
+            { id: 32, type: "mcq", text: "أول كتاب وضع أسس عملية لخدمة الفرد هو كتاب 'التشخيص الاجتماعي' لـ:", options: ["سيجموند فرويد", "ماري ريتشموند", "أوتو رانك", "جان بياجيه"], correctAnswer: 1, explanation: "ماري ريتشموند هي رائدة خدمة الفرد وكتابها عام 1917 هو المرجع الأول للطريقة." },
+            { id: 33, type: "mcq", text: "المصدر الأساسي للمعلومات في دراسة الحالة هو:", options: ["السجلات والوثائق", "الخبراء", "العميل", "الأسرة"], correctAnswer: 2, explanation: "العميل هو صاحب المشكلة والأقدر على التعبير عنها، وهو محور العملية العلاجية." },
+            { id: 34, type: "mcq", text: "نوع من المقابلات يتم بين الأخصائي وأفراد يشتركون في نفس الموقف الإشكالي (مثل الزوجين):", options: ["المقابلة الفردية", "المقابلة المشتركة", "المقابلة الجماعية", "المقابلة الإدارية"], correctAnswer: 1, explanation: "تُستخدم لتقريب وجهات النظر وعلاج المشكلات التفاعلية بين الأطراف المرتبطة." },
+            { id: 35, type: "mcq", text: "المعرفة التي يمكن تدوينها ونقلها بلغة رسمية ومنهجية تسمى:", options: ["المعرفة الضمنية", "المعرفة الصريحة", "المعرفة الفطرية", "المعرفة العشوائية"], correctAnswer: 1, explanation: "هي المعرفة الموثقة في الكتب والمستندات والقابلة للنشر والمشاركة بسهولة." },
+            { id: 36, type: "mcq", text: "أي مما يلي ليس من مصادر الدراسة البشرية؟", options: ["العميل", "الأسرة", "الوثائق والمستندات", "الخبراء والمدرسين"], correctAnswer: 2, explanation: "لأنها مصادر مادية (غير بشرية)، بينما الباقي هم أشخاص." },
+            { id: 37, type: "mcq", text: "المهارة التي تتطلب من الأخصائي الانتباه لكل ما يصدر عن العميل (لفظياً وغير لفظي) تسمى:", options: ["مهارة التسجيل", "مهارة الملاحظة", "مهارة التحويل", "مهارة التعاقد"], correctAnswer: 1, explanation: "الملاحظة تعني التقاط الإشارات اللفظية وتعبيرات الوجه ولغة الجسد." },
+            { id: 38, type: "mcq", text: "وفقاً لهرم ماسلو، الحاجة إلى الطعام والشراب والمسكن تصنف ضمن:", options: ["الحاجات الاجتماعية", "حاجات التقدير", "الحاجات الفسيولوجية (الأولية)", "حاجات تحقيق الذات"], correctAnswer: 2, explanation: "هي قاعدة الهرم وهي الحاجات اللازمة لبقاء الإنسان على قيد الحياة." },
+            { id: 39, type: "mcq", text: "عملية مشتركة تهدف إلى تحديد طبيعة المشكلة والعوامل المسببة لها تسمى:", options: ["الدراسة", "التشخيص", "العلاج", "المتابعة"], correctAnswer: 1, explanation: "التشخيص هو 'التفسير' وفهم الأسباب، بينما الدراسة هي 'الجمع'، والعلاج هو 'التدخل'." },
+            { id: 40, type: "mcq", text: "المقابلة التي تهدف إلى إعطاء العميل فرصة للتعبير عن مشاعره السلبية تسمى مقابلة ذات هدف:", options: ["تشخيصي", "علاجي (تنفيسي)", "إداري", "استطلاعي"], correctAnswer: 1, explanation: "التنفيس الوجداني يُعد علاجاً يخفف من ضغط المشاعر السلبية على العميل." },
+            { id: 41, type: "mcq", text: "تعتبر 'الزيارة المنزلية' وسيلة هامة للوقوف على:", options: ["العوامل الذاتية للعميل فقط", "العوامل البيئية والظروف المعيشية", "قدرات الأخصائي", "سياسة المؤسسة"], correctAnswer: 1, explanation: "رؤية المنزل تعطي صورة واقعية عن مستوى المعيشة والعلاقات الأسرية (البيئة)." },
+            { id: 42, type: "mcq", text: "الأسئلة التي تبدأ بـ 'ماذا' أو 'كيف' وتسمح للعميل بالشرح تسمى:", options: ["أسئلة مغلقة", "أسئلة مفتوحة", "أسئلة إيحائية", "أسئلة نعم/لا"], correctAnswer: 1, explanation: "لأنها لا تقيد العميل بإجابة قصيرة، بل تفتح المجال للسرد والتفصيل." },
+            { id: 43, type: "mcq", text: "من شروط المكان الجيد للمقابلة:", options: ["أن يكون صاخباً", "أن يوفر الخصوصية والراحة والهدوء", "أن يكون مفتوحاً للعامة", "أن يكون مظلماً"], correctAnswer: 1, explanation: "لضمان سرية المعلومات وشعور العميل بالأمان للحديث بحرية." },
+            { id: 44, type: "mcq", text: "'إعادة صياغة عبارات العميل بأسلوب الأخصائي للتأكد من الفهم' هو تعريف لـ:", options: ["الصمت", "التعليقات والاستيضاح", "الملاحظة", "المقاومة"], correctAnswer: 1, explanation: "تُستخدم لتأكيد المعنى ولتشجيع العميل على الاستمرار." },
+            { id: 45, type: "mcq", text: "أحد أهم التطورات التي شكلت خدمة الفرد هو تحول الاهتمام من 'الإحسان' إلى:", options: ["المساعدة المهنية", "الشفقة", "العقاب", "التجاهل"], correctAnswer: 0, explanation: "تطورت الخدمة من دافع الشفقة العشوائي إلى مهنة لها أصول وقواعد علمية (حق المساعدة)." },
+            { id: 46, type: "mcq", text: "المعرفة 'الضمنية' تتميز بأنها:", options: ["سهلة النقل والتدوين", "تعتمد على الخبرة الشخصية وتوجد في عقول الأفراد", "لا قيمة لها في العمل", "تدرس في الكتب فقط"], correctAnswer: 1, explanation: "هي معرفة 'كامنة' يصعب فصلها عن صاحبها (مثل مهارة الحرفي أو خبرة الأخصائي الطويلة)." },
+            { id: 47, type: "mcq", text: "'التعليقات' التي يقوم بها الأخصائي أثناء المقابلة تهدف إلى:", options: ["مقاطعة العميل", "تشجيع العميل على الاسترسال وتوضيح النقاط", "إظهار براعة الأخصائي", "إنهاء المقابلة بسرعة"], correctAnswer: 1, explanation: "هي تدخلات بسيطة (لفظية أو إيمائية) لضمان تدفق المعلومات وفهمها." },
+            { id: 48, type: "mcq", text: "'مرحلة الخدمات التلقائية' تميزت بأن الدافع للمساعدة كان:", options: ["قانونياً", "مهنياً", "دينياً وإنسانياً وتطوعياً", "سياسياً"], correctAnswer: 2, explanation: "كانت المساعدة بدافع فعل الخير والواجب الديني قبل وجود القوانين." },
+            { id: 49, type: "mcq", text: "العوامل التي ساعدت على ارتقاء خدمة الفرد تشمل التأثر بـ:", options: ["العلوم النفسية والاجتماعية", "العلوم الهندسية", "العلوم الزراعية", "العلوم الفلكية"], correctAnswer: 0, explanation: "استفادت خدمة الفرد من علم النفس (التحليل النفسي) وعلم الاجتماع لفهم السلوك الإنساني." },
+            { id: 50, type: "mcq", text: "أسلوب 'توجيه الأسئلة' يجب أن يراعي:", options: ["استخدام مصطلحات معقدة", "التدرج من العام إلى الخاص ومراعاة التوقيت", "توجيه أسئلة كثيرة دفعة واحدة", "إحراج العميل"], correctAnswer: 1, explanation: "التدرج يقلل من توتر العميل، واختيار التوقيت المناسب يضمن الحصول على إجابة صادقة." },
+            { id: 51, type: "mcq", text: "'الإنصات الواعي' يختلف عن 'الاستماع' في أنه:", options: ["عملية سلبية", "يتطلب جهداً عقلياً وتفاعلاً وجدانياً", "مجرد سماع أصوات", "لا يحتاج لتركيز"], correctAnswer: 1, explanation: "الإنصات هو استماع 'نشط' يهدف للفهم العميق والتحليل." },
+            { id: 52, type: "mcq", text: "أي مما يلي يعتبر من 'الأهداف العلاجية' للمقابلة؟", options: ["جمع البيانات فقط", "تعديل اتجاهات الأفراد المحيطين بالعميل", "تحديد موعد المقابلة القادمة", "تسجيل الحضور"], correctAnswer: 1, explanation: "هذا يعتبر علاجاً بيئياً لتخفيف الضغوط الخارجية على العميل." },
+            { id: 53, type: "mcq", text: "من اعتبارات 'التعاقد' (Contracting) في الخدمة الاجتماعية:", options: ["أن يكون شفهياً فقط دائماً", "أن يحدد الأهداف والأدوار والمدة الزمنية", "أن يفرض الأخصائي رأيه", "ألا يلتزم العميل بشيء"], correctAnswer: 1, explanation: "الوضوح في الأهداف والأدوار هو جوهر التعاقد لضمان التزام الطرفين." },
+            { id: 54, type: "mcq", text: "'الحاجة إلى الانتماء' (الحب والمودة) تأتي في هرم ماسلو بعد:", options: ["حاجات تحقيق الذات", "حاجات الأمن والحاجات الفسيولوجية", "حاجات التقدير", "الحاجات الجمالية"], correctAnswer: 1, explanation: "ترتيب الهرم: فسيولوجية -> أمن -> حب وانتماء -> تقدير -> تحقيق ذات." },
+            { id: 55, type: "mcq", text: "'المقاومة' في المقابلة قد تظهر في صورة:", options: ["التعاون التام", "الصمت المتعمد، التهرب، أو الغياب", "الحضور المبكر", "وضوح الإجابات"], correctAnswer: 1, explanation: "هذه سلوكيات دفاعية يلجأ إليها العميل عندما يشعر بالخطر أو عدم الرغبة في التغيير." },
+            { id: 56, type: "mcq", text: "أفضل وقت لإنهاء المقابلة هو:", options: ["عندما يمل الأخصائي", "عندما يتحقق هدف المقابلة أو ينتهي الوقت المحدد", "عندما يبكي العميل", "فجأة دون مقدمات"], correctAnswer: 1, explanation: "الإنهاء يجب أن يكون مهنياً ومخططاً له، وليس عشوائياً." },
+            { id: 57, type: "mcq", text: "يقصد بـ 'مناطق الدراسة':", options: ["المكان الجغرافي للمؤسسة", "البيانات النوعية التي يجب أن يهتم بها الممارس", "عدد المكاتب في المؤسسة", "الكتب الدراسية"], correctAnswer: 1, explanation: "هي المجالات التي يغطيها الأخصائي بالبحث (مثل تاريخ المشكلة، وسمات العميل)." },
+            { id: 58, type: "mcq", text: "تتأثر 'خدمة الفرد' بالقيم:", options: ["الاقتصادية فقط", "الدينية والإنسانية والديمقراطية", "التجارية", "العشوائية"], correctAnswer: 1, explanation: "تقوم الخدمة على احترام كرامة الإنسان وحقه في تقرير المصير (قيم ديمقراطية وإنسانية)." },
+            { id: 59, type: "mcq", text: "من شروط الملاحظة الجيدة:", options: ["سلامة الحواس واليقظة", "الحكم السريع على العميل", "تجاهل لغة الجسد", "التركيز على الملابس فقط"], correctAnswer: 0, explanation: "الحواس السليمة والعقل اليقظ هما أدوات الأخصائي لالتقاط الملاحظات الدقيقة." },
+            { id: 60, type: "mcq", text: "'تحليل الموقف الإشكالي' يتطلب الربط بين:", options: ["الحقائق الذاتية والبيئية", "رغبات الأخصائي فقط", "إمكانيات المؤسسة فقط", "رأي الجيران فقط"], correctAnswer: 0, explanation: "المشكلة هي نتاج تفاعل بين شخصية العميل (ذاتي) وظروفه (بيئي)." },
+            { id: 61, type: "mcq", text: "المقابلة 'التتبعية' تهدف إلى:", options: ["بداية العلاقة المهنية", "متابعة خطة العمل وتنفيذها وتقويم التغيرات", "تحويل العميل لمؤسسة أخرى فوراً", "جمع المعلومات الأولية"], correctAnswer: 1, explanation: "هي المقابلات التي تتم بعد مرحلة التشخيص لتنفيذ العلاج ومتابعة التقدم." },
+            { id: 62, type: "mcq", text: "'المهارة' في خدمة الفرد تُعرف بأنها:", options: ["القدرة على القيام بالعمل بسرعة ودقة بأقل جهد", "حفظ الكتب والمراجع", "الحصول على شهادة جامعية فقط", "التحدث كثيراً"], correctAnswer: 0, explanation: "المهارة هي الجانب التطبيقي المتقن للعلم." },
+            { id: 63, type: "mcq", text: "عند تحويل العميل لأخصائي آخر، يجب:", options: ["التخلص من ملفه", "تهيئة العميل نفسياً وكتابة تقرير تحويل شامل", "إجبار العميل على القبول", "عدم إخبار العميل"], correctAnswer: 1, explanation: "لضمان استمرار المساعدة وعدم شعور العميل بالتخلي عنه، وتزويد الأخصائي الجديد بالمعلومات." },
+            { id: 64, type: "mcq", text: "يُقصد بـ 'التشخيص الطائفي':", options: ["تصنيف المشكلة ضمن فئة معينة (مثل: إهمال أسري)", "الحكم على دين العميل", "معرفة وظيفة العميل", "تحديد عمر العميل"], correctAnswer: 0, explanation: "يعني وضع المشكلة في 'طائفة' أو نوع محدد لتسهيل فهمها وعلاجها." },
+            { id: 65, type: "mcq", text: "الهدف النهائي لخدمة الفرد هو:", options: ["كتابة التقارير", "مساعدة الفرد على مواجهة مشكلاته وتحسين أدائه الاجتماعي", "زيادة أرباح المؤسسة", "تنفيذ الأوامر الإدارية"], correctAnswer: 1, explanation: "(تعريف خدمة الفرد) الهدف هو تنمية شخصية العميل ومساعدته على التكيف." },
+            { id: 66, type: "mcq", text: "من سمات العميل 'الجسمية' التي تلاحظ أثناء المقابلة:", options: ["الذكاء", "القلق", "العاهات الظاهرة، الطول، والوزن", "الانطواء"], correctAnswer: 2, explanation: "هذه سمات مادية تدرك بالبصر، أما الذكاء والقلق فهي سمات عقلية ونفسية." },
+            { id: 67, type: "mcq", text: "المستوى 'الرابع' من أهداف خدمة الفرد يركز على:", options: ["تعديل جذري للشخصية", "تعديل كلي أو نسبي في الظروف البيئية", "الاستبصار", "تقديم معونة مالية فقط"], correctAnswer: 1, explanation: "(مستويات الأهداف) المستوى الرابع يهتم بالبيئة المحيطة (مثل تحسين السكن أو العمل) لتخفيف الضغط عن العميل." },
+            { id: 68, type: "mcq", text: "الأسئلة المغلقة (نعم/لا) تكون مفيدة عندما نريد:", options: ["معرفة مشاعر العميل العميقة", "الحصول على حقائق محددة والتأكد منها", "جعل العميل يتحدث لمدة طويلة", "بناء علاقة دافئة"], correctAnswer: 1, explanation: "تستخدم للتدقيق والبيانات الكمية، لكن كثرتها قد تعيق التعبير عن المشاعر." },
+            { id: 69, type: "mcq", text: "'السرية' في خدمة الفرد تعني:", options: ["إخفاء المعلومات عن الجميع بما فيهم الأخصائي", "صيانة أسرار العميل وعدم إفشائها إلا لضرورة مهنية", "نشر مشكلة العميل في الصحف", "التحدث عن العميل مع الأصدقاء"], correctAnswer: 1, explanation: "السرية مبدأ أخلاقي أساسي لبناء الثقة وحماية خصوصية العميل." },
+            { id: 70, type: "mcq", text: "واحدة من 'أدوات' الممارسة المهنية لخدمة الفرد:", options: ["المقابلة", "التنبؤ", "الارتجال", "الحكم الأخلاقي"], correctAnswer: 0, explanation: "المقابلة، الزيارة المنزلية، والملاحظة هي الأدوات الرئيسية التي يستخدمها الأخصائي." }
+        ];
+
+        const questions2 = [
+            // === صح وخطأ (1-30) ===
+            { id: 1, type: "tf", text: "يرى 'شولتز' أن خدمة الفرد تقتصر فقط على تقديم المساعدات المالية.", correctAnswer: "false", explanation: "(بيانات العلماء) شولتز ذكر أنها تتضمن مساعدات 'مالية' و'شخصية' أيضاً." },
+            { id: 2, type: "tf", text: "أكدت 'ماري ريتشموند' في تعريفها على فكرة 'عمل أشياء مختلفة' مع أشخاص مختلفين.", correctAnswer: "true", explanation: "(بيانات العلماء) تعريفها يركز على 'عمل أشياء مختلفة' و'تعديلات واعية' بين الإنسان وبيئته." },
+            { id: 3, type: "tf", text: "تعتبر 'هيلين بيرلمان' أن خدمة الفرد عملية تمارس في أي مكان دون شروط.", correctAnswer: "false", explanation: "(بيانات العلماء) بيرلمان ركزت بشدة على أن الخدمة تمارس داخل 'مؤسسة اجتماعية' لها وظيفة محددة." },
+            { id: 4, type: "tf", text: "تعريف 'عبد الفتاح عثمان' يربط بوضوح بين العلم والمهارة.", correctAnswer: "true", explanation: "(بيانات العلماء) ركز على أنها مزيج من 'علوم ومهارات' لمساعدة الشخص على استخدام كامل طاقته." },
+            { id: 5, type: "tf", text: "في نظرية 'هوليس'، الهدف الأساسي هو تحقيق التكيف والعلاج النفسي فقط.", correctAnswer: "false", explanation: "(بيانات العلماء) هوليس ركزت على الجانب 'النفسي والاجتماعي' معاً (Psychosocial) لتحقيق الانسجام." },
+            { id: 6, type: "tf", text: "'إقبال بشير' ربطت خدمة الفرد بحدود فلسفة المؤسسة.", correctAnswer: "true", explanation: "(بيانات العلماء) أكدت على تقديم خدمات لمن يحتاجون في إطار 'حدود فلسفة المؤسسة'." },
+            { id: 7, type: "tf", text: "الملاحظة هي عملية 'ميكانيكية' تعتمد فقط على رؤية الأشياء كما هي.", correctAnswer: "false", explanation: "(فصل المهارات) الملاحظة عملية 'عقلية' وليست ميكانيكية، تتطلب الربط والاستنتاج وليس مجرد النظر." },
+            { id: 8, type: "tf", text: "الأسئلة 'التفسيرية' في المقابلة تهدف إلى الحصول على إجابات تقود إلى حقائق معينة.", correctAnswer: "false", explanation: "(أنواع الأسئلة) هذه 'الأسئلة القائدة' أو الموجهة. الأسئلة التفسيرية تطلب من العميل شرح أسباب تصرفاته." },
+            { id: 9, type: "tf", text: "التشخيص 'الكيفي' يهتم بتصنيف المشكلة في فئة محددة.", correctAnswer: "false", explanation: "(أنواع التشخيص) هذا هو 'التشخيص التصنيفي'. التشخيص الكيفي يهتم بنوعية المشكلة ودينامياتها." },
+            { id: 10, type: "tf", text: "العميل المتردد هو الذي يرفض الكلام تماماً منذ بداية المقابلة.", correctAnswer: "false", explanation: "(أنماط العملاء) العميل المتردد هو المتذبذب بين الرغبة في المساعدة والخوف منها، أما الصامت تماماً فهو 'المقاوم' أو 'الصامت'." },
+            { id: 11, type: "tf", text: "يرى 'محمد سلامة غباري' أن خدمة الفرد هي عمليات اجتماعية 'انكماشية' تركز على الفرد فقط.", correctAnswer: "false", explanation: "(بيانات العلماء) وصفها بأنها عمليات اجتماعية 'توسعية' تهدف لتنمية الشخصية." },
+            { id: 12, type: "tf", text: "التسجيل 'القصصي' يسرد تفاصيل المقابلة كما حدثت خطوة بخطوة.", correctAnswer: "true", explanation: "(أنواع التسجيل) يعتمد على السرد الزمني المتسلسل للأحداث والحوار." },
+            { id: 13, type: "tf", text: "من عيوب الأسئلة 'المفتوحة' أنها قد تؤدي إلى الخروج عن موضوع المقابلة إذا لم يسيطر الأخصائي.", correctAnswer: "true", explanation: "(فنيات الأسئلة) لأنها تترك الحرية الكاملة للعميل، فقد يتشعب الحديث." },
+            { id: 14, type: "tf", text: "المقابلة 'الروتينية' هي التي تعقد عند طلب العميل المساعدة لأول مرة.", correctAnswer: "false", explanation: "(أنواع المقابلات) المقابلة الأولى تسمى 'التمهيدية' أو 'الاستقبال'." },
+            { id: 15, type: "tf", text: "مبدأ 'حق تقرير المصير' يعني أن يفعل العميل ما يشاء حتى لو كان ضد القانون.", correctAnswer: "false", explanation: "(المبادئ) حق تقرير المصير مقيد بـ 'عدم الإضرار بالغير' و'القوانين السارية' و'وظيفة المؤسسة'." },
+            { id: 16, type: "tf", text: "البيئة في خدمة الفرد تشمل فقط البيئة المادية (السكن والدخل).", correctAnswer: "false", explanation: "(مكونات البيئة) تشمل البيئة الاجتماعية (الأسرة، الأصدقاء) والثقافية (القيم) والمادية." },
+            { id: 17, type: "tf", text: "التشخيص هو مرحلة منتهية تتوقف بمجرد البدء في العلاج.", correctAnswer: "false", explanation: "(خصائص التشخيص) التشخيص عملية مستمرة وقابلة للتعديل بظهور حقائق جديدة أثناء العلاج." },
+            { id: 18, type: "tf", text: "'التقبل' يعني الموافقة على كل سلوكيات العميل الخاطئة.", correctAnswer: "false", explanation: "(مبدأ التقبل) التقبل هو قبول العميل 'كإنسان' مع عدم الموافقة على 'سلوكه' المنحرف." },
+            { id: 19, type: "tf", text: "تعتبر 'الزيارة الميدانية' لمدرسة العميل (الطفل) نوعاً من المقابلات البيئية.", correctAnswer: "true", explanation: "(أنواع المقابلات) لأنها تتم خارج المؤسسة ومع أشخاص محيطين بالعميل (المدرسين)." },
+            { id: 20, type: "tf", text: "الإنصات هو وظيفة 'الأذن' فقط.", correctAnswer: "false", explanation: "(مهارة الإنصات) الإنصات وظيفة العقل والأذن والعين (لملاحظة غير اللفظي) والقلب (للتعاطف)." },
+            { id: 21, type: "tf", text: "مرحلة 'التنفيذ' في التدخل المهني تأتي قبل مرحلة 'التقدير/التشخيص'.", correctAnswer: "false", explanation: "(خطوات التدخل) الترتيب هو: الارتباط -> التقدير -> التخطيط -> التنفيذ." },
+            { id: 22, type: "tf", text: "المعرفة المهنية هي معرفة ثابتة لا تتغير بتطور الزمن.", correctAnswer: "false", explanation: "(خصائص المعرفة) المعرفة متطورة ومتجددة باستمرار نتيجة الأبحاث والممارسات الجديدة." },
+            { id: 23, type: "tf", text: "'فاطمة الحاروني' ركزت في تعريفها على مفهوم 'التكيف السوي' في مجالات الحياة.", correctAnswer: "true", explanation: "(بيانات العلماء) ربطت المساعدة بتحقيق التكيف السوي." },
+            { id: 24, type: "tf", text: "المسكن والمأكل يعتبران من الحاجات 'الثانوية' للإنسان.", correctAnswer: "false", explanation: "(هرم ماسلو) هي حاجات 'أولية/فسيولوجية' لا غنى عنها للبقاء." },
+            { id: 25, type: "tf", text: "المهارة هي القدرة على تحويل المعلومات النظرية إلى أداء فعلي.", correctAnswer: "true", explanation: "(تعريف المهارة) هي الجانب التطبيقي للمعرفة." },
+            { id: 26, type: "tf", text: "المقابلة هي الأداة الوحيدة في خدمة الفرد.", correctAnswer: "false", explanation: "(الأدوات) توجد أدوات أخرى مثل: الزيارة المنزلية، الملاحظة، المحادثات الهاتفية، والمكاتبات." },
+            { id: 27, type: "tf", text: "من سمات الأخصائي الناجح 'الجمود' والتمسك برأيه.", correctAnswer: "false", explanation: "(سمات الأخصائي) يجب أن يتسم بـ 'المرونة' وسعة الصدر." },
+            { id: 28, type: "tf", text: "'فيليب كلاين' يرى أن الهدف هو التوافق مع المشكلات الشخصية.", correctAnswer: "true", explanation: "(بيانات العلماء) ركز تعريفه على التوافق وحل المشكلات الشخصية." },
+            { id: 29, type: "tf", text: "التسجيل 'الموضوعي' يعني تدوين رأي الأخصائي الشخصي ومشاعره فقط.", correctAnswer: "false", explanation: "(أنواع التسجيل) التسجيل الموضوعي يهتم بتدوين الحقائق كما هي في استمارات محددة (مثل استمارة البحث الاجتماعي)." },
+            { id: 30, type: "tf", text: "العلاقة المهنية تنمو وتتطور عبر الزمن ولا تنشأ فجأة.", correctAnswer: "true", explanation: "(خصائص العلاقة) تحتاج وقتاً لبناء الثقة المتبادلة." },
+
+            // === اختيار من متعدد (31-70) ===
+            { id: 31, type: "mcq", text: "العالم الذي عرّف خدمة الفرد بأنها 'تعديلات واعية' بين الإنسان وبيئته هو:", options: ["هوليس", "ماري ريتشموند", "شولتز", "فيليب كلاين"], correctAnswer: 1, explanation: "(مفاتيح الكلمات: تعديلات واعية = ماري ريتشموند)." },
+            { id: 32, type: "mcq", text: "صاحب تعريف 'عمليات اجتماعية توسعية تهدف لتنمية وتغيير الشخصية':", options: ["عبد الفتاح عثمان", "محمد سلامة غباري", "إقبال بشير", "هيلين بيرلمان"], correctAnswer: 1, explanation: "(مفاتيح الكلمات: عمليات توسعية/تنمية = غباري)." },
+            { id: 33, type: "mcq", text: "العالمة التي ركزت على 'المؤسسة الاجتماعية' كعنصر أساسي في التعريف:", options: ["ماري ريتشموند", "هيلين بيرلمان", "فاطمة الحاروني", "هوليس"], correctAnswer: 1, explanation: "(مفاتيح الكلمات: مؤسسة اجتماعية = بيرلمان)." },
+            { id: 34, type: "mcq", text: "'مساعدة الشخص على استخدام كامل طاقته' هو جوهر تعريف:", options: ["شولتز", "عبد الفتاح عثمان", "فيليب كلاين", "إقبال بشير"], correctAnswer: 1, explanation: "(مفاتيح الكلمات: أقصى درجة للقدرة/كامل طاقته = عبد الفتاح عثمان)." },
+            { id: 35, type: "mcq", text: "ركزت 'هوليس' في تعريفها على:", options: ["الجانب المادي فقط", "التفاعل بين الفرد والبيئة (الجانب النفسي والاجتماعي)", "الإجراءات الإدارية", "الإصلاح القانوني"], correctAnswer: 1, explanation: "(مفاتيح الكلمات: تفاعل/انسجام/نفسي اجتماعي = هوليس)." },
+            { id: 36, type: "mcq", text: "أحد أهداف المقابلة الذي يركز على جمع المعلومات وفهم المشكلة يسمى:", options: ["الهدف العلاجي", "الهدف التشخيصي", "الهدف التنفيسي", "الهدف المؤسسي"], correctAnswer: 1, explanation: "التشخيص يتطلب جمع الحقائق وفهم الأسباب." },
+            { id: 37, type: "mcq", text: "عندما يوجه الأخصائي سؤالاً: 'لماذا تصرفت بهذا الشكل؟' فهو سؤال:", options: ["استهلالي", "تفسيري", "مغلق", "إيحائي"], correctAnswer: 1, explanation: "لأنه يطلب 'تفسيراً' وسبباً للسلوك." },
+            { id: 38, type: "mcq", text: "'القدرة على ملاحظة الأشياء التي لا يلاحظها الشخص العادي' تندرج تحت:", options: ["مهارة الاتصال", "مهارة الملاحظة", "مهارة التسجيل", "مهارة التقويم"], correctAnswer: 1, explanation: "هي المهارة المعنية بالالتقاط الدقيق للتفاصيل." },
+            { id: 39, type: "mcq", text: "الأسئلة التي تعطي العميل ثقة وتشعره بالاهتمام في بداية المقابلة تسمى:", options: ["الأسئلة الاستهلالية", "الأسئلة المحرجة", "الأسئلة الاختبارية", "الأسئلة المعقدة"], correctAnswer: 0, explanation: "تستخدم لكسر الجليد وبدء الحديث بود." },
+            { id: 40, type: "mcq", text: "'التكيف السوي في مجالات الحياة' هو مفتاح تعريف:", options: ["فاطمة الحاروني", "ماري ريتشموند", "شولتز", "بيرلمان"], correctAnswer: 0, explanation: "(مفاتيح الكلمات: تكيف سوي = فاطمة الحاروني)." },
+            { id: 41, type: "mcq", text: "أهم ما يميز 'التدخل المهني' في خدمة الفرد أنه:", options: ["عشوائي وتلقائي", "مخطط وهادف", "يعتمد على الصدفة", "جامد لا يتغير"], correctAnswer: 1, explanation: "التدخل المهني يقوم على خطة مدروسة لتحقيق أهداف محددة." },
+            { id: 42, type: "mcq", text: "نوع من المقابلات يتم 'بناءً على دعوة' من الأخصائي لولي أمر الطالب أو زوجة العميل:", options: ["مقابلة مفاجئة", "استدعاء (مقابلة بيئية)", "زيارة منزلية", "مقابلة جماعية"], correctAnswer: 1, explanation: "لأنها تتم مع طرف خارجي (البيئة) داخل المؤسسة بطلب من الأخصائي." },
+            { id: 43, type: "mcq", text: "الامتناع عن إصدار أحكام أخلاقية (إدانة العميل) يسمى مبدأ:", options: ["السرية", "عدم الإدانة (الموقف اللالومي)", "المشاركة", "الخصوصية"], correctAnswer: 1, explanation: "الأخصائي دوره الفهم والمساعدة وليس القضاء والحكم." },
+            { id: 44, type: "mcq", text: "في هرم ماسلو، تأتي 'الحاجة للأمن' مباشرة بعد:", options: ["الحاجات الاجتماعية", "الحاجات الفسيولوجية", "تحقيق الذات", "التقدير"], correctAnswer: 1, explanation: "بمجرد إشباع الجوع والعطش (الفسيولوجية)، يبحث الإنسان عن الأمان." },
+            { id: 45, type: "mcq", text: "'المساعدات المالية والشخصية' هي محور تعريف:", options: ["شولتز", "هوليس", "غباري", "ريتشموند"], correctAnswer: 0, explanation: "(مفاتيح الكلمات: مساعدات مالية وشخصية = شولتز)." },
+            { id: 46, type: "mcq", text: "أي مما يلي يعتبر من 'المصادر غير البشرية' للدراسة؟", options: ["الجيران", "السجلات الطبية والتقارير المدرسية", "أصدقاء العميل", "الأقارب"], correctAnswer: 1, explanation: "لأنها وثائق مادية وليست أشخاصاً." },
+            { id: 47, type: "mcq", text: "الوسيلة التي يستخدمها الأخصائي للتعبير عن اهتمامه وتشجيعه للعميل بإيماءات الرأس أو كلمات قصيرة تسمى:", options: ["المقاطعة", "المجاراة (الاستجابات المشجعة)", "التجاهل", "الرفض"], correctAnswer: 1, explanation: "تشجع العميل على الاستمرار دون قطع سياق حديثه." },
+            { id: 48, type: "mcq", text: "'التشخيص السببي' (Etiological) يركز على:", options: ["تصنيف المشكلة", "تحديد العوامل والأسباب التي أدت للمشكلة", "وصف أعراض المشكلة", "تحديد تكلفة العلاج"], correctAnswer: 1, explanation: "كلمة Etiology تعني علم الأسباب." },
+            { id: 49, type: "mcq", text: "'حدود فلسفة المؤسسة وخدمات لمن يحتاجون' ترتبط بتعريف:", options: ["إقبال بشير", "فاطمة الحاروني", "عبد الفتاح عثمان", "شولتز"], correctAnswer: 0, explanation: "(مفاتيح الكلمات: فلسفة المؤسسة/لمن يحتاجون = إقبال بشير)." },
+            { id: 50, type: "mcq", text: "المهارة في 'إدارة الوقت' أثناء المقابلة تعني:", options: ["إنهاء المقابلة في 5 دقائق", "ترك المقابلة مفتوحة لساعات", "الاستفادة القصوى من وقت المقابلة لتحقيق هدفها", "النظر للساعة باستمرار"], correctAnswer: 2, explanation: "التوازن بين الوقت المتاح والأهداف المطلوبة." },
+            { id: 51, type: "mcq", text: "عندما يواجه الأخصائي 'صمتاً' من العميل، فإن أفضل تصرف هو:", options: ["إنهاء المقابلة فوراً", "إجبار العميل على الكلام", "احترام الصمت وفهم دلالته (هل هو تفكير أم مقاومة)", "الصراخ في وجه العميل"], correctAnswer: 2, explanation: "الصمت لغة، ويجب التعامل معه بمهارة وصبر." },
+            { id: 52, type: "mcq", text: "الهدف من 'التسجيل' بالنسبة للمؤسسة هو:", options: ["التجسس على العملاء", "الإحصاء وحفظ البيانات والرجوع إليها عند الحاجة", "زيادة الأوراق", "إضاعة الوقت"], correctAnswer: 1, explanation: "التسجيل ذاكرة المؤسسة وضمان لاستمرارية الخدمة." },
+            { id: 53, type: "mcq", text: "'التوافق مع مشكلات شخصية' هو تعريف:", options: ["فيليب كلاين", "بيرلمان", "غباري", "هوليس"], correctAnswer: 0, explanation: "(مفاتيح الكلمات: توافق/مشكلات شخصية = فيليب كلاين)." },
+            { id: 54, type: "mcq", text: "عملية 'التقويم' تأتي عادة:", options: ["قبل الدراسة", "في نهاية التدخل المهني أو مراحله", "قبل المقابلة الأولى", "لا وجود لها"], correctAnswer: 1, explanation: "لقياس النتائج ومعرفة ما تحقق من أهداف." },
+            { id: 55, type: "mcq", text: "من العوامل التي تساعد على نجاح المقابلة:", options: ["وجود مقاطعات كثيرة", "الجو النفسي الآمن والمكان المناسب", "تعالي الأخصائي على العميل", "استخدام لغة غامضة"], correctAnswer: 1, explanation: "البيئة المريحة هي أساس التواصل الفعال." },
+            { id: 56, type: "mcq", text: "'عمليات اجتماعية' في تعريف محمد سلامة غباري تشير إلى أن الخدمة:", options: ["عملية فردية منعزلة", "سلسلة من التفاعلات المستمرة والمترابطة", "حدث يقع مرة واحدة", "أمر نظري فقط"], correctAnswer: 1, explanation: "العملية (Process) تعني الاستمرارية والديناميكية." },
+            { id: 57, type: "mcq", text: "عند استخدام 'أسئلة مغلقة' بكثرة، قد يؤدي ذلك إلى:", options: ["شعور العميل بأنه في تحقيق", "استرسال العميل في الحديث", "بناء علاقة قوية", "ظهور مشاعر العميل بوضوح"], correctAnswer: 0, explanation: "لأنها تتطلب إجابات قصيرة وسريعة (نعم/لا) مما يشبه الاستجواب." },
+            { id: 58, type: "mcq", text: "من خصائص 'الحاجات الإنسانية' أنها:", options: ["ثابتة لا تتغير", "متزايدة ومتنوعة ومستمرة", "محدودة جداً", "يمكن إشباعها مرة واحدة للأبد"], correctAnswer: 1, explanation: "بمجرد إشباع حاجة تظهر أخرى، وهي تختلف من شخص لآخر." },
+            { id: 59, type: "mcq", text: "'السرية' لا تعني الكتمان المطلق، بل يجوز إفشاء السر في حالة:", options: ["الفضول الشخصي للأخصائي", "وجود خطورة مؤكدة على حياة العميل أو الغير (الإيذاء)", "طلب الجيران", "الدردشة مع الزملاء"], correctAnswer: 1, explanation: "هذا هو الاستثناء الأخلاقي والقانوني الرئيسي للسرية (مبدأ الضرر)." },
+            { id: 60, type: "mcq", text: "الهدف من 'المقابلة الختامية' هو:", options: ["بدء العلاج", "إنهاء العلاقة المهنية وتلخيص ما تم إنجازه", "التعرف على العميل", "جمع المعلومات الأولية"], correctAnswer: 1, explanation: "هي آخر مرحلة لغلق الملف والتأكد من استقرار الحالة." },
+            { id: 61, type: "mcq", text: "يركز عبد الفتاح عثمان في تعريفه على 'العلم والمهارة'، وهذا يعني أن الممارسة تتطلب:", options: ["المعرفة النظرية فقط", "الخبرة العملية فقط", "المزج بين المعرفة النظرية والتطبيق العملي المتقن", "الشهادات الأكاديمية فقط"], correctAnswer: 2, explanation: "العلم يوفر الأساس، والمهارة هي طريقة تنفيذ هذا الأساس." },
+            { id: 62, type: "mcq", text: "التشخيص الذي يصف تفاعل العوامل الحالية (الشخصية والبيئية) يسمى:", options: ["التشخيص التاريخي", "التشخيص الدينامي", "التشخيص التصنيفي", "التشخيص الطبي"], correctAnswer: 1, explanation: "الدينامي يعني 'الحركي' أو التفاعلي في الوقت الحاضر." },
+            { id: 63, type: "mcq", text: "أي من العلماء التاليين لم يذكر صراحة كلمة 'مؤسسة' في مفاتيح كلماته المذكورة؟", options: ["هيلين بيرلمان (ذكرت مؤسسة)", "إقبال بشير (ذكرت فلسفة المؤسسة)", "ماري ريتشموند", "أ وب معاً"], correctAnswer: 2, explanation: "ركزت ريتشموند على التعديلات والبيئة، ولم تركز في تعريفها الموجز على 'المؤسسة' كشرط مثل بيرلمان." },
+            { id: 64, type: "mcq", text: "تتضمن 'الدراسة' جمع معلومات عن:", options: ["التاريخ التطوري للمشكلة", "البناء الأسري والعلاقات", "سمات شخصية العميل", "كل ما سبق"], correctAnswer: 3, explanation: "الدراسة شاملة لكل جوانب الموقف (تاريخي، بيئي، شخصي)." },
+            { id: 65, type: "mcq", text: "أسلوب 'التعميم' كشكل من أشكال الدعم النفسي يعني:", options: ["إخبار العميل أن مشكلته عامة وتحدث لآخرين لتقليل شعوره بالذنب", "تجاهل المشكلة", "تعميم الحكم على العميل", "نشر أسرار العميل"], correctAnswer: 0, explanation: "هذا يزيل شعور العميل بالوحدة أو 'الوصمة' (أنا لست وحدي من يعاني)." },
+            { id: 66, type: "mcq", text: "من معوقات الاتصال في المقابلة:", options: ["وضوح اللغة", "اختلاف اللغة أو اللهجة بين الأخصائي والعميل", "الإنصات الجيد", "الاهتمام المتبادل"], correctAnswer: 1, explanation: "الاختلاف اللغوي يسبب سوء الفهم (تشويش دلالي)." },
+            { id: 67, type: "mcq", text: "يعتبر 'التسجيل الصوتي' للمقابلة:", options: ["ممنوعاً تماماً", "مسموحاً به بشرط استئذان العميل وموافقته", "إجبارياً في كل الحالات", "يتم سراً"], correctAnswer: 1, explanation: "أخلاقيات المهنة تمنع التسجيل السري، لكنه مفيد للبحث والتدريب بموافقة العميل." },
+            { id: 68, type: "mcq", text: "'الانسجام والتكيف' كلمات مفتاحية ترتبط بـ:", options: ["هوليس", "ريتشموند", "بيرلمان", "غباري"], correctAnswer: 0, explanation: "(بيانات العلماء: انسجام/تكيف = هوليس)." },
+            { id: 69, type: "mcq", text: "المقابلة التي تتم فجأة دون تخطيط مسبق لظرف طارئ تسمى:", options: ["المقابلة المجدولة", "المقابلة الطارئة", "المقابلة الروتينية", "المقابلة الختامية"], correctAnswer: 1, explanation: "تمليها ظروف الأزمات التي لا تحتمل التأجيل." },
+            { id: 70, type: "mcq", text: "في نظرية الدور، فشل العميل في أداء دوره الاجتماعي قد يرجع إلى:", options: ["غموض الدور (عدم معرفة المطلوب)", "صراع الأدوار (تضارب المسؤوليات)", "نقص المهارات اللازمة للدور", "كل ما سبق"], correctAnswer: 3, explanation: "هذه كلها أسباب رئيسية للمشكلات الاجتماعية من منظور نظرية الدور." }
+        ];
+        const questions3 = [
+            // === صح وخطأ (1-30) ===
+            { id: 1, type: "tf", text: "استفادت خدمة الفرد من قاعدة 'نيوتن' (لكل فعل رد فعل) في فهم مبدأ السببية والعلاقة بين المشكلة وأسبابها.", correctAnswer: "true", explanation: "(المعلومات الجديدة) تم توظيف قانون نيوتن الفيزيائي لفهم الديناميات الاجتماعية (السبب والنتيجة)." },
+            { id: 2, type: "tf", text: "يعتمد التشخيص 'الإكلينيكي' عند أرسطو على العاطفة والحدس فقط.", correctAnswer: "false", explanation: "(المعلومات الجديدة) أرسطو ربط التشخيص الإكلينيكي بـ 'المنطق' والمقدمات التي تؤدي إلى نتائج يقينية." },
+            { id: 3, type: "tf", text: "حدد 'جون ديوي' خطوات التفكير العلمي في ثلاث خطوات فقط.", correctAnswer: "false", explanation: "(المعلومات الجديدة) حددها في 5 خطوات، ويستند إليها المذهب العقلي في التشخيص." },
+            { id: 4, type: "tf", text: "مراحل النمو الثمانية التي وضعها 'إيريكسون' (مثل الثقة مقابل عدم الثقة) تُستخدم لتقييم ذات العميل.", correctAnswer: "true", explanation: "(المعلومات الجديدة) إيريكسون هو صاحب نظرية المراحل النفسية الاجتماعية التي تساعد في فهم تطور شخصية العميل." },
+            { id: 5, type: "tf", text: "بدأت الدراسة النظرية لتأهيل المشرفين في مدرسة نيويورك عام 1917.", correctAnswer: "false", explanation: "(المعلومات الجديدة/التواريخ) بدأت الدراسة عام 1898م، أما 1917 فهو تاريخ صدور كتاب التشخيص الاجتماعي." },
+            { id: 6, type: "tf", text: "حدد 'بير وفيدريكو' المهارات الأساسية للتدخل المهني في: جمع البيانات، التخطيط، التنفيذ، والتقويم.", correctAnswer: "true", explanation: "(المعلومات الجديدة) هما من حددا هذه المهارات الأربع بدقة كإطار للتدخل." },
+            { id: 7, type: "tf", text: "صنف 'ماكس نيف' مطالب الإنسان إلى حاجات فسيولوجية فقط.", correctAnswer: "false", explanation: "(المعلومات الجديدة) ماكس نيف صنفها لفئات مثل: الوجود، الحماية، المودة، الإبداع، والهوية (تصنيف مختلف عن ماسلو)." },
+            { id: 8, type: "tf", text: "ارتبط اسم 'هاميلتون' مع ماري ريتشموند في تعريف التشخيص 'الدينامي الوصفي'.", correctAnswer: "true", explanation: "(المعلومات الجديدة) كلاهما ساهم في بلورة هذا النوع الذي يربط الفرد ببيئته." },
+            { id: 9, type: "tf", text: "'الاستبصار' هو مساعدة العميل على فهم نفسه وتصرفاته، ويشترط أن يقوم الأخصائي بتأويل كل شيء له.", correctAnswer: "false", explanation: "(المعلومات الجديدة) الاستبصار يهدف لفهم النفس دون تأويل خارجي، ليكون العميل قادراً ذاتياً على تعديل اتجاهاته." },
+            { id: 10, type: "tf", text: "يرى 'أوتو رانك' أن التدخل المهني يجب أن يركز على الماضي السحيق للعميل (الطفولة).", correctAnswer: "false", explanation: "(العلماء) أوتو رانك ارتبط بالاتجاه 'الوظيفي' الذي يركز على 'الإرادة' والحاضر ووظيفة المؤسسة، عكس فرويد الذي ركز على الماضي." },
+            { id: 11, type: "tf", text: "الهدف من العلاج 'البيئي' هو تعديل أفكار العميل ومشاعره الداخلية.", correctAnswer: "false", explanation: "(أنواع العلاج) العلاج البيئي يستهدف 'الظروف المحيطة' والموارد، أما تعديل الأفكار فهو علاج 'ذاتي'." },
+            { id: 12, type: "tf", text: "التشخيص 'الوصفي' يهتم بسرد قصة حياة العميل بالتفصيل الممل دون رابط.", correctAnswer: "false", explanation: "(أنواع التشخيص) التشخيص الوصفي يصف 'تفاعل العميل مع بيئته' ومعاناته في الوقت الحاضر بشكل منظم." },
+            { id: 13, type: "tf", text: "يعتبر 'التقويم' الخطوة الأخيرة التي يتم فيها قياس فاعلية التدخل المهني.", correctAnswer: "true", explanation: "التقويم هو الحكم على النتائج ومقارنة الأهداف بما تحقق." },
+            { id: 14, type: "tf", text: "من مهارات المقابلة 'الملاحظة'، وهي نشاط يقتصر على رؤية الملامح الخارجية.", correctAnswer: "false", explanation: "الملاحظة نشاط عقلي وحسي يسبق الإدراك ويربط الدلالات ببعضها." },
+            { id: 15, type: "tf", text: "مرحلة 'الإنهاء' قد تحدث بسبب عدم توافق العميل والأخصائي.", correctAnswer: "true", explanation: "(مراحل العمل) الإنهاء قد يكون إيجابياً (تحقق الهدف) أو سلبياً (عدم التوافق أو انتقال العميل)." },
+            { id: 16, type: "tf", text: "يرى 'ماسلو' أن الإنسان لا يفكر في حاجات التقدير إلا بعد إشباع الحاجات الفسيولوجية والأمن.", correctAnswer: "true", explanation: "(تدرج الحاجات) الحاجات العليا لا تظهر إلا بعد إشباع الحاجات الدنيا." },
+            { id: 17, type: "tf", text: "التسجيل 'التلخيصي' يهتم بتلخيص المقابلات الدورية في تقرير موجز.", correctAnswer: "true", explanation: "يستخدم لتوفير الوقت والتركيز على النقاط الجوهرية." },
+            { id: 18, type: "tf", text: "'السرية' حق مطلق للعميل لا يسقط أبداً تحت أي ظرف.", correctAnswer: "false", explanation: "تسقط السرية في حالات محددة قانونياً ومهنياً (مثل خطر القتل أو الإيذاء أو الأمراض المعدية)." },
+            { id: 19, type: "tf", text: "الأسئلة 'المفتوحة' تبدأ عادة بـ 'هل' وتتطلب إجابة بنعم أو لا.", correctAnswer: "false", explanation: "هذه الأسئلة 'المغلقة'. الأسئلة المفتوحة تبدأ بـ 'كيف' أو 'ماذا'." },
+            { id: 20, type: "tf", text: "خدمة الفرد الحديثة تعتمد على 'التخمين' في التشخيص.", correctAnswer: "false", explanation: "تعتمد على المنهج العلمي وجمع الحقائق." },
+            { id: 21, type: "tf", text: "العلاقة المهنية علاقة 'تبادلية' في المشاعر الشخصية (حب وكراهية).", correctAnswer: "false", explanation: "هي علاقة 'موضوعية' وليست شخصية، تقوم على الاحترام والتقبل وليس المشاعر العاطفية الخاصة." },
+            { id: 22, type: "tf", text: "التدخل المهني يشمل فقط التخطيط والتنفيذ دون الحاجة لجمع بيانات.", correctAnswer: "false", explanation: "جمع البيانات (الدراسة) هو الخطوة الأولى والأساسية." },
+            { id: 23, type: "tf", text: "'التحويل' (Transfer) يعني نقل العميل من مؤسسة لأخرى لعدم الاختصاص.", correctAnswer: "true", explanation: "إجراء مهني يتم عندما لا تستطيع المؤسسة تلبية حاجات العميل." },
+            { id: 24, type: "tf", text: "التشخيص 'السببي' هو أصعب أنواع التشخيص وأكثرها تعقيداً.", correctAnswer: "true", explanation: "لأنه يتطلب تحديد السبب الرئيسي الدقيق وسط شبكة معقدة من العوامل." },
+            { id: 25, type: "tf", text: "مبدأ 'المشاركة' يعني أن يقوم الأخصائي بكل العمل نيابة عن العميل.", correctAnswer: "false", explanation: "المشاركة تعني اشتراك العميل في كل الخطوات (الدراسة، التشخيص، العلاج) لتحمل المسؤولية." },
+            { id: 26, type: "tf", text: "المقابلة هي تفاعل لفظي فقط.", correctAnswer: "false", explanation: "تفاعل لفظي وغير لفظي (إيماءات، صمت، لغة جسد)." },
+            { id: 27, type: "tf", text: "من حقوق العميل رفض الخدمة أو إنهاء التعامل مع المؤسسة.", correctAnswer: "true", explanation: "هذا جزء من 'حق تقرير المصير'." },
+            { id: 28, type: "tf", text: "الوثائق والسجلات تعتبر مصدراً ثانوياً يمكن الاستغناء عنه دائماً.", correctAnswer: "false", explanation: "هي مصادر هامة جداً للتأكد من البيانات (مثل شهادات الميلاد، التقارير الطبية)." },
+            { id: 29, type: "tf", text: "الأخصائي الاجتماعي قاضٍ يصدر أحكاماً على سلوكيات العميل.", correctAnswer: "false", explanation: "الأخصائي لا يدين ولا يحكم، بل يفهم ويساعد." },
+            { id: 30, type: "tf", text: "التسجيل الفوري عقب المقابلة يقلل من احتمالات النسيان وتحريف المعلومات.", correctAnswer: "true", explanation: "الذاكرة البشرية تنسى التفاصيل بسرعة، فالتسجيل المباشر أدق." },
+
+            // === اختيار من متعدد (31-70) ===
+            { id: 31, type: "mcq", text: "من هو العالم الذي اعتمد التشخيص الإكلينيكي لديه على 'المنطق' (مقدمات ونتائج)؟", options: ["ماري ريتشموند", "أرسطو", "فرويد", "نيوتن"], correctAnswer: 1, explanation: "(المعلومات الجديدة) ربط التشخيص بالمنطق الصوري." },
+            { id: 32, type: "mcq", text: "صاحب نظرية مراحل النمو الثمانية (النفسية والاجتماعية) هو:", options: ["إيريكسون", "جون ديوي", "ماسلو", "أوتو رانك"], correctAnswer: 0, explanation: "(المعلومات الجديدة) استخدمت نظريته لتقييم الذات ومراحل النمو." },
+            { id: 33, type: "mcq", text: "حدد خطوات التفكير العلمي في 5 خطوات يستند إليها المذهب العقلي:", options: ["نيوتن", "جون ديوي", "ماكس نيف", "هاميلتون"], correctAnswer: 1, explanation: "(المعلومات الجديدة) هو رائد المنهج العلمي في التفكير وحل المشكلات." },
+            { id: 34, type: "mcq", text: "قاعدة 'لكل فعل رد فعل' التي استخدمت في فهم السببية تنسب لـ:", options: ["أرسطو", "نيوتن", "فرويد", "بيرلمان"], correctAnswer: 1, explanation: "(المعلومات الجديدة) قانون فيزيائي طبق في العلوم الاجتماعية." },
+            { id: 35, type: "mcq", text: "العالمان اللذان حددا مهارات التدخل المهني في (جمع البيانات، التخطيط، التنفيذ، التقويم) هما:", options: ["ماري ريتشموند وهاميلتون", "بير وفيدريكو", "فرويد ورانك", "ماسلو وماكس نيف"], correctAnswer: 1, explanation: "(المعلومات الجديدة) وضعا هذا الإطار الرباعي للمهارات." },
+            { id: 36, type: "mcq", text: "صنف حاجات الإنسان إلى (الوجود، الحماية، المودة، الإبداع..):", options: ["إبراهام ماسلو", "ماكس نيف", "إيريكسون", "شولتز"], correctAnswer: 1, explanation: "(المعلومات الجديدة) هذا تصنيفه للحاجات الإنسانية (يختلف عن هرم ماسلو)." },
+            { id: 37, type: "mcq", text: "بدأت الدراسة النظرية والعلمية للخدمة الاجتماعية في مدرسة نيويورك عام:", options: ["1917", "1898", "1930", "1950"], correctAnswer: 1, explanation: "(المعلومات الجديدة/تواريخ) تاريخ تأسيس أول مدرسة، وهو سابق لكتاب ماري ريتشموند." },
+            { id: 38, type: "mcq", text: "'التشخيص الدينامي الوصفي' ارتبط باسم ماري ريتشموند و...:", options: ["فرويد", "هاميلتون", "رانك", "بيرلمان"], correctAnswer: 1, explanation: "(المعلومات الجديدة) هاميلتون وريتشموند طورا هذا المفهوم سوياً." },
+            { id: 39, type: "mcq", text: "مساعدة العميل على فهم نفسه وتصرفاته 'دون تأويل' يسمى:", options: ["التنفيس الوجداني", "الاستبصار", "التعاقد", "التحويل"], correctAnswer: 1, explanation: "(المعلومات الجديدة) هو وعي داخلي يصل إليه العميل بنفسه بمساعدة الأخصائي." },
+            { id: 40, type: "mcq", text: "العالم الذي ارتبط اسمه بالاتجاه 'الوظيفي' في خدمة الفرد:", options: ["أوتو رانك", "سيجموند فرويد", "إيريكسون", "نيوتن"], correctAnswer: 0, explanation: "(العلماء) هو مؤسس المدرسة الوظيفية التي تركز على 'الإرادة'." },
+            { id: 41, type: "mcq", text: "أشار 'عبد الفتاح عثمان' إلى أن المقابلة 'الاستهلالية' يجب أن تقوم على:", options: ["الحزم والشدة", "المودة والصدق وبشاشة الاستقبال", "السرعة في الإنجاز", "تجاهل المشاعر"], correctAnswer: 1, explanation: "(المعلومات الجديدة) لترك انطباع أول جيد وبناء الثقة." },
+            { id: 42, type: "mcq", text: "التشخيص الذي يركز على 'تصنيف المشكلة' ضمن فئات محددة (مثل: انحراف، إدمان) هو:", options: ["التشخيص الإكلينيكي", "التشخيص السببي", "التشخيص الدينامي", "التشخيص الوصفي"], correctAnswer: 0, explanation: "الإكلينيكي يعتمد على التصنيف (Taxonomy)." },
+            { id: 43, type: "mcq", text: "'العلاج الذاتي' يستهدف إحداث تعديل في:", options: ["بيئة العميل", "شخصية العميل واتجاهاته", "قوانين المؤسسة", "دخل الأسرة"], correctAnswer: 1, explanation: "يركز على الداخل (الذات)، مثل الإفراغ الوجداني والتأكيد." },
+            { id: 44, type: "mcq", text: "أداة رئيسية تحدد 'الأدوار والمسؤوليات والمدة الزمنية' بين الطرفين:", options: ["الملاحظة", "التعاقد", "التسجيل", "التقويم"], correctAnswer: 1, explanation: "هو الاتفاق الملزم الذي ينظم العمل." },
+            { id: 45, type: "mcq", text: "الحاجات 'الثانوية' عند الإنسان تشمل:", options: ["الغذاء والماء", "الحاجات الاجتماعية والنفسية", "المسكن", "النوم"], correctAnswer: 1, explanation: "الحاجات الأولية بيولوجية، والثانوية نفسية واجتماعية." },
+            { id: 46, type: "mcq", text: "أي مما يلي يعتبر من أهداف 'المقابلة الأولى'؟", options: ["حل المشكلة نهائياً", "التعارف وتحديد طبيعة المشكلة", "إصدار حكم على العميل", "إجبار العميل على الاعتراف"], correctAnswer: 1, explanation: "هي مقابلة استكشافية وبناء علاقة." },
+            { id: 47, type: "mcq", text: "مفهوم 'لكل فعل رد فعل' يساعد الأخصائي في فهم:", options: ["تاريخ الميلاد", "التفاعل بين السلوك ونتائجه (الديناميكية)", "الحالة المادية", "الاسم"], correctAnswer: 1, explanation: "تطبيق لقاعدة نيوتن في السلوك الاجتماعي." },
+            { id: 48, type: "mcq", text: "العالم الذي تأثرت به خدمة الفرد في 'التحليل النفسي' هو:", options: ["ماسلو", "سيجموند فرويد", "جون ديوي", "أرسطو"], correctAnswer: 1, explanation: "فرويد هو مؤسس التحليل النفسي." },
+            { id: 49, type: "mcq", text: "إحدى خطوات التدخل المهني تعني 'وضع الخطة المناسبة للعلاج':", options: ["جمع البيانات", "التخطيط", "التنفيذ", "التقويم"], correctAnswer: 1, explanation: "التخطيط هو رسم المسار قبل التنفيذ." },
+            { id: 50, type: "mcq", text: "'الإفراغ الوجداني' يعتبر أسلوباً من أساليب:", options: ["العلاج البيئي", "العلاج الذاتي", "البحث العلمي", "الإدارة"], correctAnswer: 1, explanation: "لأنه يتعامل مع مشاعر العميل الداخلية." },
+            { id: 51, type: "mcq", text: "تعتمد خدمة الفرد في مرحلة 'المهنية' على:", options: ["العشوائية", "العلوم النفسية والاجتماعية والأسس العلمية", "الاجتهاد الشخصي فقط", "التقاليد القديمة"], correctAnswer: 1, explanation: "هذا ما يميز المرحلة المهنية عن التلقائية." },
+            { id: 52, type: "mcq", text: "من مصادر الدراسة التي تعطي صورة واقعية عن 'البيئة المنزلية':", options: ["المقابلة المكتبية", "الزيارة المنزلية", "الاتصال الهاتفي", "المراسلات"], correctAnswer: 1, explanation: "تتيح الملاحظة المباشرة للظروف المعيشية." },
+            { id: 53, type: "mcq", text: "عملية 'تحليل العوامل للوصول لنتائج وتفسير أسباب المشكلة' هي:", options: ["الدراسة", "التشخيص", "العلاج", "المتابعة"], correctAnswer: 1, explanation: "التشخيص هو التفسير والتحليل." },
+            { id: 54, type: "mcq", text: "عندما يرفض العميل المساعدة، فإن هذا السلوك يسمى:", options: ["تعاون", "مقاومة", "استبصار", "تكيف"], correctAnswer: 1, explanation: "المقاومة هي رد فعل دفاعي ضد التغيير أو التدخل." },
+            { id: 55, type: "mcq", text: "'القبول' (Acceptance) كأحد مبادئ خدمة الفرد يعني:", options: ["قبول الهدايا من العميل", "قبول العميل كما هو بضعفه وقوته", "الموافقة على انحراف العميل", "قبول الدعوات للعشاء"], correctAnswer: 1, explanation: "احترام كرامة الإنسان بغض النظر عن سلوكه." },
+            { id: 56, type: "mcq", text: "المقابلة التي تتم بين الأخصائي وطبيب العميل تسمى:", options: ["مقابلة فردية", "مقابلة مع الخبراء (بيئية)", "مقابلة جماعية", "مقابلة ذاتية"], correctAnswer: 1, explanation: "الطبيب يعتبر خبيراً ومصدراً بيئياً للمعلومات." },
+            { id: 57, type: "mcq", text: "التشخيص الذي يوضح 'التفاعل بين العوامل الذاتية والبيئية' يسمى:", options: ["التشخيص التصنيفي", "التشخيص الدينامي", "التشخيص الطبي", "التشخيص الإحصائي"], correctAnswer: 1, explanation: "يركز على الحركة والتفاعل (Dynamics) بين الفرد ومحيطه." },
+            { id: 58, type: "mcq", text: "من خصائص 'العميل' في خدمة الفرد أنه:", options: ["حالة فردية ومستقلة", "نسخة مكررة من الآخرين", "رقم في ملف", "لا يملك مشاعر"], correctAnswer: 0, explanation: "(الفردية) هي جوهر طريقة خدمة الفرد." },
+            { id: 59, type: "mcq", text: "'المهنية' في العلاقة تعني:", options: ["الجمود والرسمية المفرطة", "التوازن بين التعاطف والموضوعية", "التورط العاطفي", "استغلال العميل"], correctAnswer: 1, explanation: "(Controlled Emotional Involvement) التفاعل الوجداني المتزن." },
+            { id: 60, type: "mcq", text: "الإنصات الجيد يساعد الأخصائي على:", options: ["السيطرة على العميل", "فهم ما وراء الكلمات (المعنى الضمني)", "أخذ قسط من الراحة", "إنهاء المقابلة بسرعة"], correctAnswer: 1, explanation: "الإنصات يكشف المشاعر والأفكار غير المنطوقة." },
+            { id: 61, type: "mcq", text: "التسجيل الموضوعي يعتمد غالباً على:", options: ["القصص والروايات", "الاستمارات والنماذج المحددة", "الذاكرة فقط", "آراء الأخصائي الشخصية"], correctAnswer: 1, explanation: "لضمان الدقة وتوحيد البيانات." },
+            { id: 62, type: "mcq", text: "مبدأ 'حق تقرير المصير' يعزز لدى العميل:", options: ["الاتكالية", "الاستقلالية وتحمل المسؤولية", "الضعف", "التمرد"], correctAnswer: 1, explanation: "عندما يقرر العميل بنفسه، يتحمل مسؤولية قراره." },
+            { id: 63, type: "mcq", text: "أي مما يلي يعتبر 'علاجاً بيئياً'؟", options: ["توفير وظيفة للعميل", "جلسة استبصار", "تفريغ شحنة الغضب", "تشجيع العميل لفظياً"], correctAnswer: 0, explanation: "تقديم 'خدمة مادية' أو تغيير في الظروف الخارجية." },
+            { id: 64, type: "mcq", text: "تتسم 'المرحلة التلقائية' في خدمة الفرد بـ:", options: ["وجود أخصائيين مدربين", "العشوائية والدافع الديني/الإنساني", "وجود نظريات علمية", "وجود مدارس خدمة اجتماعية"], correctAnswer: 1, explanation: "كانت مساعدات أهلية غير منظمة." },
+            { id: 65, type: "mcq", text: "يستهدف التدخل المهني تحسين أداء الفرد لـ:", options: ["وظائفه الاجتماعية", "وظائفه الفسيولوجية فقط", "وظائفه الحركية", "لا شيء مما سبق"], correctAnswer: 0, explanation: "(تعريف خدمة الفرد) تحسين الأداء الاجتماعي (Social Functioning)." },
+            { id: 66, type: "mcq", text: "من مهارات الأخصائي 'القدرة على ملاحظة' التناقض بين:", options: ["أقوال العميل وأفعاله (لغة الجسد)", "ملابس العميل", "أثاث المكتب", "صوت الشارع"], correctAnswer: 0, explanation: "هذا التناقض مؤشر هام للتشخيص." },
+            { id: 67, type: "mcq", text: "يعتبر كتاب 'التشخيص الاجتماعي' بداية:", options: ["المرحلة التلقائية", "المرحلة المهنية", "المرحلة الرسمية", "العصور الوسطى"], correctAnswer: 1, explanation: "لأنه وضع الأساس العلمي للمهنة (1917)." },
+            { id: 68, type: "mcq", text: "التقويم الذي يتم 'أثناء' مراحل التدخل لتصحيح المسار يسمى:", options: ["تقويم نهائي", "تقويم مرحلي (تتبعي)", "تقويم قبلي", "تقويم شامل"], correctAnswer: 1, explanation: "يتم دورياً للتأكد من سير الخطة بشكل صحيح." },
+            { id: 69, type: "mcq", text: "'السرية' تساعد العميل على:", options: ["الكذب", "الشعور بالأمان والإفصاح عن المعلومات الحساسة", "الخوف من الأخصائي", "التهرب من المقابلة"], correctAnswer: 1, explanation: "الثقة في حفظ السر هي مفتاح الصراحة." },
+            { id: 70, type: "mcq", text: "في نظرية الدور، 'صراع الأدوار' يعني:", options: ["عدم معرفة الدور", "تضارب المسؤوليات والمتطلبات بين أدوار مختلفة يؤديها العميل", "رفض الدور", "إتقان الدور"], correctAnswer: 1, explanation: "مثل الموظفة التي تعاني من التوفيق بين دورها كأم ودورها كعاملة." }
+        ];
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function createConfetti() {
+            const container = document.getElementById('confetti-container');
+            const colors = ['#e67e22', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6', '#e74c3c'];
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    if (Math.random() > 0.5) confetti.style.borderRadius = '50%';
+                    container.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 15);
+            }
+        }
+
+        // ============================================
+        // THEME MANAGEMENT
+        // ============================================
+        const THEME_KEY = 'exam_theme';
+        function setTheme(name) {
+            document.body.classList.remove('light-mode', 'pro-mode', 'contrast-mode');
+            if (name) document.body.classList.add(name);
+            localStorage.setItem(THEME_KEY, name);
+        }
+        function loadTheme() {
+            const saved = localStorage.getItem(THEME_KEY);
+            if (saved) setTheme(saved);
+        }
+
+        // ============================================
+        // MIND MAP
+        // ============================================
+        function openMindMap() {
+            document.getElementById('landing-page').style.display = 'none';
+            document.getElementById('mindmap-page').style.display = 'block';
+        }
+
+        function closeMindMap() {
+            document.getElementById('mindmap-page').style.display = 'none';
+            document.getElementById('landing-page').style.display = 'flex';
+        }
+
+        function toggleNode(node) {
+            node.classList.toggle('collapsed');
+        }
+
+        // ============================================
+        // GLOBAL STATE
+        // ============================================
+        let shuffledQuestions = [];
+        let currentPage = 1;
+        // Pagination removed as per request, but keeping variables for safety or future use
+        const questionsPerPage = 70;
+        let totalPages = 1;
+        let timerInterval = null;
+        let userAnswers = {};
+        let score = 0;
+        let currentMode = 'practice';
+        let currentExamId = 1;
+
+        // ============================================
+        // LOCAL STORAGE
+        // ============================================
+        const STORAGE_KEY = 'exam_v5';
+        const TIME_KEY = 'exam_time_v5';
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ userAnswers, score, currentMode, currentExamId }));
+        }
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const data = JSON.parse(saved);
+                userAnswers = data.userAnswers || {};
+                score = data.score || 0;
+                currentMode = data.currentMode || 'practice';
+                currentExamId = data.currentExamId || 1;
+                return true;
+            }
+            return false;
+        }
+        function saveTime(t) { localStorage.setItem(TIME_KEY, t); }
+        function loadTime() { const t = localStorage.getItem(TIME_KEY); return t ? parseInt(t) : null; }
+        function clearState() { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(TIME_KEY); }
+
+        // ============================================
+        // MODE SWITCHING & EXAM SELECTION
+        // ============================================
+        function toggleSubMenu(examId) {
+            const menu = document.getElementById(`submenu-${examId}`);
+            // Close other menus first
+            document.querySelectorAll('.submenu').forEach(m => {
+                if (m.id !== `submenu-${examId}`) m.style.display = 'none';
+            });
+
+            if (menu.style.display === 'block') {
+                menu.style.display = 'none';
+            } else {
+                menu.style.display = 'block';
+                // Add animation class
+                menu.style.animation = 'none';
+                menu.offsetHeight;
+                menu.style.animation = 'slideUp 0.3s ease-out';
+            }
+        }
+
+        function startMode(mode, examId) {
+            currentMode = mode;
+            currentExamId = examId;
+            document.getElementById('landing-page').style.display = 'none';
+            document.getElementById('exam-interface').style.display = 'block';
+
+            const title = document.getElementById('mode-title');
+            const instructions = document.getElementById('mode-instructions');
+            const liveScore = document.getElementById('score-live-container');
+            const examName = examId === 1 ? 'الأول' : (examId === 2 ? 'الثاني' : 'الثالث');
+
+            if (mode === 'practice') {
+                title.innerHTML = `وضع التدريب - الامتحان ${examName}`;
+                instructions.innerHTML = `
+            <li>الإجابة والتعليل يظهران <strong style="color:var(--success-color)">فوراً</strong>.</li>
+            <li>الأسئلة مقسمة: صح/خطأ أولاً ثم اختيار من متعدد.</li>
+        `;
+                liveScore.style.display = 'block';
+            } else {
+                title.innerHTML = `وضع الامتحان - الامتحان ${examName}`;
+                instructions.innerHTML = `
+            <li>المدة: <strong>ساعتان</strong></li>
+            <li>النتيجة تظهر في <strong style="color:var(--primary-color)">النهاية فقط</strong>.</li>
+        `;
+                liveScore.style.display = 'none';
+            }
+
+            initExam();
+        }
+
+        function backToMenu() {
+            if (Object.keys(userAnswers).length > 0 && !confirm('سيتم فقدان إجاباتك. متأكد؟')) return;
+            stopTimer();
+            clearState();
+            userAnswers = {};
+            score = 0;
+            shuffledQuestions = [];
+            document.getElementById('questions-container').innerHTML = '';
+            document.getElementById('progress-bar').style.width = '0%';
+            document.getElementById('progress-text').textContent = '0 / 70';
+
+            document.getElementById('exam-interface').style.display = 'none';
+            document.getElementById('landing-page').style.display = 'flex';
+            document.getElementById('submit-btn').style.display = 'inline-flex';
+
+            // Reset submenus
+            document.querySelectorAll('.submenu').forEach(m => m.style.display = 'none');
+        }
+
+        // ============================================
+        // PROGRESS & SCORE
+        // ============================================
+        function updateProgress() {
+            const answered = Object.keys(userAnswers).length;
+            // Get total from current shuffled questions, not generic
+            const total = shuffledQuestions.length;
+            document.getElementById('progress-bar').style.width = (answered / total * 100) + '%';
+            document.getElementById('progress-text').textContent = `${answered} / ${total}`;
+        }
+
+        function updateLiveScore() {
+            const total = shuffledQuestions.length;
+            document.getElementById('live-score').textContent = score;
+            document.getElementById('live-total').textContent = total;
+            document.getElementById('live-percentage').textContent = total > 0 ? Math.round(score / total * 100) : 0;
+        }
+
+        // ============================================
+        // NAVIGATOR
+        // ============================================
+        function updateNavigator() {
+            const container = document.getElementById('nav-buttons');
+            if (!container) return;
+            container.innerHTML = '';
+
+            shuffledQuestions.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.classList.add('nav-btn');
+                btn.textContent = idx + 1;
+
+                if (userAnswers[q.id]) {
+                    btn.classList.add(currentMode === 'practice'
+                        ? (userAnswers[q.id].isCorrect ? 'correct' : 'wrong')
+                        : 'answered');
+                }
+
+                btn.onclick = () => {
+                    const card = document.querySelector(`.question-card[data-id="${q.id}"]`);
+                    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // ============================================
+        // ANSWER HANDLING
+        // ============================================
+        function checkAnswer(qId, ans) {
+            // Need to find question in correct array
+            let rawQuestions;
+            if (currentExamId === 3) rawQuestions = questions3;
+            else if (currentExamId === 2) rawQuestions = questions2;
+            else rawQuestions = questions1;
+
+            const q = rawQuestions.find(x => x.id === qId);
+            if (!q) return false;
+            return q.type === 'tf' ? ans === q.correctAnswer : parseInt(ans) === q.correctAnswer;
+        }
+
+        function showFeedback(qId, correct) {
+            let rawQuestions;
+            if (currentExamId === 3) rawQuestions = questions3;
+            else if (currentExamId === 2) rawQuestions = questions2;
+            else rawQuestions = questions1;
+
+            const q = rawQuestions.find(x => x.id === qId);
+            const card = document.querySelector(`.question-card[data-id="${qId}"]`);
+            const exp = document.getElementById(`exp-${qId}`);
+            const status = card.querySelector('.question-status');
+
+            card.querySelectorAll('input').forEach(i => { i.disabled = true; i.parentElement.classList.add('disabled'); });
+
+            const correctText = q.type === 'tf'
+                ? (q.correctAnswer === 'true' ? 'صح' : 'خطأ')
+                : q.options[q.correctAnswer];
+            exp.querySelector('.correct-text-answer').textContent = correctText;
+
+            if (correct) {
+                card.classList.add('correct');
+                status.textContent = '✓';
+                status.style.color = 'var(--success-color)';
+                exp.classList.add('correct-exp');
+            } else {
+                card.classList.add('wrong');
+                status.textContent = '✗';
+                status.style.color = 'var(--error-color)';
+                exp.classList.add('wrong-exp');
+                card.querySelectorAll('.option-label').forEach(lbl => {
+                    const inp = lbl.querySelector('input');
+                    const isCorrect = q.type === 'tf'
+                        ? inp.value === q.correctAnswer
+                        : parseInt(inp.value) === q.correctAnswer;
+                    if (isCorrect) lbl.classList.add('correct-answer');
+                });
+            }
+            exp.style.display = 'block';
+        }
+
+        // ============================================
+        // RENDER QUESTIONS
+        // ============================================
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            let currentType = null;
+
+            shuffledQuestions.forEach((q, idx) => {
+                // Add Section Header if type changes
+                if (q.type !== currentType) {
+                    currentType = q.type;
+                    const header = document.createElement('div');
+                    header.className = 'section-header';
+                    header.innerHTML = currentType === 'tf'
+                        ? '<h3><i class="fas fa-check-circle"></i> أسئلة الصواب والخطأ</h3>'
+                        : '<h3><i class="fas fa-list-ul"></i> أسئلة الاختيار من متعدد</h3>';
+                    container.appendChild(header);
+                }
+
+                const card = document.createElement('div');
+                card.classList.add('question-card', 'visible'); // Always visible
+                card.dataset.id = q.id;
+
+                let opts = '<div class="options-group">';
+                if (q.type === 'tf') {
+                    opts += `<label class="option-label"><input type="radio" name="q${q.id}" value="true"><span>صح</span></label>`;
+                    opts += `<label class="option-label"><input type="radio" name="q${q.id}" value="false"><span>خطأ</span></label>`;
+                } else {
+                    q.options.forEach((o, i) => {
+                        opts += `<label class="option-label"><input type="radio" name="q${q.id}" value="${i}"><span>${o}</span></label>`;
+                    });
+                }
+                opts += '</div>';
+
+                card.innerHTML = `
+            <div class="question-header">
+                <span>📝 سؤال ${idx + 1}</span>
+                <span class="question-status"></span>
+            </div>
+            <div class="question-text">${q.text}</div>
+            ${opts}
+            <div class="explanation" id="exp-${q.id}">
+                <strong>✅ الإجابة: <span class="correct-text-answer"></span></strong><br><br>
+                <strong>📖 التعليل:</strong> ${q.explanation}
+            </div>
+        `;
+                container.appendChild(card);
+            });
+
+            // Add event listeners
+            document.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.addEventListener('change', e => {
+                    const qId = parseInt(e.target.name.replace('q', ''));
+                    if (userAnswers[qId]) return;
+
+                    const ans = e.target.value;
+                    const correct = checkAnswer(qId, ans);
+
+                    e.target.parentElement.classList.add(currentMode === 'practice'
+                        ? (correct ? 'correct-answer' : 'wrong-answer')
+                        : 'selected');
+
+                    userAnswers[qId] = { answer: ans, isCorrect: correct };
+                    if (correct) score++;
+
+                    if (currentMode === 'practice') {
+                        showFeedback(qId, correct);
+                    } else {
+                        const card = e.target.closest('.question-card');
+                        card.querySelectorAll('input').forEach(i => { i.disabled = true; i.parentElement.classList.add('disabled'); });
+                    }
+
+                    saveState();
+                    updateProgress();
+                    updateLiveScore();
+                    updateNavigator();
+                });
+            });
+        }
+
+        // ============================================
+        // TIMER
+        // ============================================
+        function startTimer(initial) {
+            let timeLeft = initial;
+            const el = document.getElementById('timer');
+
+            timerInterval = setInterval(() => {
+                const h = Math.floor(timeLeft / 3600);
+                const m = Math.floor((timeLeft % 3600) / 60);
+                const s = timeLeft % 60;
+                el.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+                el.classList.toggle('warning', timeLeft <= 600 && timeLeft > 60);
+                el.classList.toggle('danger', timeLeft <= 60);
+
+                if (timeLeft <= 0) { clearInterval(timerInterval); finishExam(); }
+                if (timeLeft % 10 === 0) saveTime(timeLeft);
+                timeLeft--;
+            }, 1000);
+        }
+        function stopTimer() { if (timerInterval) clearInterval(timerInterval); }
+
+        // ============================================
+        // CONFIRM & FINISH
+        // ============================================
+        function confirmSubmit() {
+            const total = shuffledQuestions.length;
+            const pct = Math.round(score / total * 100);
+            document.getElementById('answered-count').textContent = score;
+            document.getElementById('final-score-preview').textContent = pct + '%';
+            document.getElementById('final-score-preview').classList.toggle('failed', pct < 50);
+            document.getElementById('confirm-modal').style.display = 'flex';
+        }
+        function closeConfirmModal() { document.getElementById('confirm-modal').style.display = 'none'; }
+
+        function finishExam() {
+            stopTimer();
+            closeConfirmModal();
+
+            const total = shuffledQuestions.length;
+            const pct = Math.round(score / total * 100);
+
+            // Show all feedback in exam mode
+            if (currentMode === 'exam') {
+                const rawQuestions = currentExamId === 2 ? questions2 : questions1;
+                shuffledQuestions.forEach(q => {
+                    const data = userAnswers[q.id];
+                    if (data) {
+                        const card = document.querySelector(`.question-card[data-id="${q.id}"]`);
+                        const sel = card.querySelector(`input[value="${data.answer}"]`);
+                        if (sel) {
+                            sel.parentElement.classList.remove('selected');
+                            sel.parentElement.classList.add(data.isCorrect ? 'correct-answer' : 'wrong-answer');
+                        }
+                        showFeedback(q.id, data.isCorrect);
+                    } else {
+                        // Unanswered logic
+                        const question = rawQuestions.find(x => x.id === q.id);
+                        const card = document.querySelector(`.question-card[data-id="${q.id}"]`);
+                        const exp = document.getElementById(`exp-${q.id}`);
+                        const correctText = question.type === 'tf'
+                            ? (question.correctAnswer === 'true' ? 'صح' : 'خطأ')
+                            : question.options[question.correctAnswer];
+                        exp.querySelector('.correct-text-answer').textContent = correctText;
+                        card.querySelectorAll('.option-label').forEach(lbl => {
+                            const inp = lbl.querySelector('input');
+                            const isCorrect = question.type === 'tf'
+                                ? inp.value === question.correctAnswer
+                                : parseInt(inp.value) === question.correctAnswer;
+                            if (isCorrect) lbl.classList.add('correct-answer');
+                        });
+                        exp.style.display = 'block';
+                        card.classList.add('wrong');
+                    }
+                });
+            }
+
+            document.getElementById('submit-btn').style.display = 'none';
+
+            if (pct >= 85) createConfetti();
+            clearState();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            setTimeout(() => {
+                alert(pct >= 50
+                    ? `🎉 مبروك! ${pct}% (${score}/${total})`
+                    : `😔 ${pct}% (${score}/${total})\nحاول مرة أخرى!`);
+            }, 400);
+        }
+
+        // ============================================
+        // INIT EXAM
+        // ============================================
+        function initExam() {
+            // Select questions based on ID
+            const rawQuestions = currentExamId === 2 ? questions2 : questions1;
+
+            // Separate by type
+            const tfQuestions = rawQuestions.filter(q => q.type === 'tf');
+            const mcqQuestions = rawQuestions.filter(q => q.type === 'mcq');
+
+            // Shuffle each group independently
+            const shuffledTf = shuffleArray(tfQuestions);
+            const shuffledMcq = shuffleArray(mcqQuestions);
+
+            // Combine: TF first, then MCQ
+            shuffledQuestions = [...shuffledTf, ...shuffledMcq];
+
+            renderQuestions();
+            updateNavigator();
+            updateProgress();
+            updateLiveScore();
+            startTimer(loadTime() || 7200);
+        }
+
+        // ============================================
+        // INIT
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            setTimeout(() => document.getElementById('loading-screen').classList.add('hidden'), 600);
+        });
+
+        // Global API
+        window.setTheme = setTheme;
+        window.startMode = startMode;
+        window.backToMenu = backToMenu;
+        window.openMindMap = openMindMap;
+        window.closeMindMap = closeMindMap;
+        window.showMindMapTab = showMindMapTab;
+        window.toggleNode = toggleNode;
+        window.confirmSubmit = confirmSubmit;
+        window.closeConfirmModal = closeConfirmModal;
+        window.finishExam = finishExam;
+        window.toggleSubMenu = toggleSubMenu;
+    </script>
+</body>
+
+</html>

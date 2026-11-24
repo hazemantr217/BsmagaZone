@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الدفاع في الخدمة الاجتماعية - مراجعة تفاعلية</title>
+    <link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+        :root {
+            --primary-color: #e67e22;
+            --primary-hover: #d35400;
+            --bg-gradient-1: #0f1115;
+            --bg-gradient-2: #1e1220;
+            --surface-color: rgba(30, 33, 38, 0.95);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-color: #f8f9fa;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --transition-fast: 0.2s ease;
+            --transition-smooth: 0.4s ease;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --warning-color: #f1c40f;
+            --info-color: #3498db;
+            --border-radius: 14px;
+        }
+
+        body.light-mode {
+            --primary-color: #f39c12;
+            --primary-hover: #e67e22;
+            --bg-gradient-1: #ffffff;
+            --bg-gradient-2: #f0f4f8;
+            --surface-color: rgba(255, 255, 255, 0.98);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --text-color: #1a202c;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            transition: var(--transition-fast);
+        }
+
+        .back-btn:hover {
+            background: var(--primary-color);
+            color: #fff;
+        }
+
+        .theme-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            font-size: 1.1rem;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(230, 126, 34, 0.15);
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.8;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .concept-box {
+            background: var(--glass-bg);
+            border-right: 4px solid var(--primary-color);
+            padding: 14px 18px;
+            border-radius: 4px 8px 8px 4px;
+            margin-bottom: 15px;
+            line-height: 1.7;
+        }
+
+        .q-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 15px;
+        }
+
+        .q-num {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 6px;
+        }
+
+        .q-text {
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+        }
+
+        .opt-btn {
+            display: block;
+            width: 100%;
+            text-align: right;
+            padding: 10px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .opt-btn:hover {
+            border-color: var(--primary-color);
+        }
+
+        .opt-btn.correct {
+            background: rgba(46, 204, 113, 0.2) !important;
+            border-color: var(--success-color) !important;
+            color: var(--success-color) !important;
+            font-weight: bold;
+        }
+
+        .opt-btn.wrong {
+            background: rgba(231, 76, 60, 0.2) !important;
+            border-color: var(--error-color) !important;
+            color: var(--error-color) !important;
+        }
+
+        .explanation {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 14px;
+            background: rgba(52, 152, 219, 0.15);
+            border-right: 3px solid var(--info-color);
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-to-home">
+                <i class="fas fa-arrow-right"></i> العودة للمنصة الرئيسية
+            </a>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <button class="theme-btn" onclick="toggleTheme()"><i class="fas fa-adjust"></i></button>
+            </div>
+        </header>
+
+        <div class="card">
+            <span class="badge">الفرقة الثالثة — الترم الأول</span>
+            <h1><i class="fas fa-shield-alt" style="color: var(--primary-color);"></i> الدفاع في الخدمة الاجتماعية (Social Work Advocacy)</h1>
+            <p class="subtitle">كبسولة تدريبية مكثفة تغطي استراتيجية الدفاع، دور المدافع المهني (Advocate)، ونماذج تمكين الفئات الضعيفة والمحرومة.</p>
+
+            <div class="concept-box">
+                <b>📌 استراتيجية الدفاع:</b> إحدى الاستراتيجيات الجوهرية في الخدمة الاجتماعية وتنظيم المجتمع، تفترض أن لكل جماعة وفئة الحق في عرض مصالحها ومطالبها بصرف النظر عن قوتها السياسية أو الاقتصادية.
+            </div>
+            <div class="concept-box">
+                <b>📌 دور "المدافع" (Advocate) في نموذج جروسر:</b> يقف الأخصائي الاجتماعي بجانب العملاء "بشكل منحاز" ومناصر لهم ضد المؤسسات والبيروقراطية لانتزاع حقوقهم وتمكينهم.
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-check-circle" style="color: var(--success-color);"></i> بنك أسئلة وتدريبات الدفاع الاجتماعي</h2>
+            <p class="subtitle" style="margin-top:5px;">اضغط على الإجابة لتتحقق من صحتها وقراءة التعليل المنهجي فوراً:</p>
+
+            <div id="questions-container">
+                <!-- Question 1 -->
+                <div class="q-card" id="q1">
+                    <div class="q-num">السؤال 1 (صح / خطأ)</div>
+                    <div class="q-text">استراتيجية "الدفاع" تفترض أن لكل جماعة الحق في عرض اهتماماتها بغض النظر عن قوتها.</div>
+                    <button class="opt-btn" onclick="checkAnswer(this, true, true, 'exp1')">صح</button>
+                    <button class="opt-btn" onclick="checkAnswer(this, false, true, 'exp1')">خطأ</button>
+                    <div class="explanation" id="exp1">صحيح: استراتيجية الدفاع تقوم بالأساس على حماية الفئات الضعيفة والمهمشة ومنحها صوتاً لمواجهة القوى المسيطرة.</div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="q-card" id="q2">
+                    <div class="q-num">السؤال 2 (صح / خطأ)</div>
+                    <div class="q-text">دور "المدافع" (Advocate) في نموذج جروسر يقف بجانب العملاء بشكل محايد تماماً دون تحيز.</div>
+                    <button class="opt-btn" onclick="checkAnswer(this, true, false, 'exp2')">صح</button>
+                    <button class="opt-btn" onclick="checkAnswer(this, false, false, 'exp2')">خطأ</button>
+                    <div class="explanation" id="exp2">صحيح (العبارة خاطئة): في دور المدافع يقف الأخصائي بجانب العملاء "بشكل منحاز" لانتزاع حقوقهم والمطالبة بها أمام المؤسسات.</div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="q-card" id="q3">
+                    <div class="q-num">السؤال 3 (اختيار من متعدد)</div>
+                    <div class="q-text">يركز نموذج "جروسر" في تنظيم المجتمع على العمل بصورة أساسية مع:</div>
+                    <button class="opt-btn" onclick="checkAnswer(this, 'a', 'b', 'exp3')">أ) الطبقة الغنية وأصحاب رؤوس الأموال</button>
+                    <button class="opt-btn" onclick="checkAnswer(this, 'b', 'b', 'exp3')">ب) الفقراء والفئات المحرومة</button>
+                    <button class="opt-btn" onclick="checkAnswer(this, 'c', 'b', 'exp3')">ج) المؤسسات الحكومية والبيروقراطية فقط</button>
+                    <button class="opt-btn" onclick="checkAnswer(this, 'd', 'b', 'exp3')">د) التنسيق بين المنظمات فقط</button>
+                    <div class="explanation" id="exp3">صحيح: صمم نموذج جروسر لتمكين الفئات الفقيرة والمحرومة والدفاع عن حقوقها.</div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="q-card" id="q4">
+                    <div class="q-num">السؤال 4 (اختيار من متعدد)</div>
+                    <div class="q-text">استراتيجية تهدف لإحداث التغيير من خلال توعية الجماهير بقضاياهم والمطالبة بحقوقهم عبر العمل المباشر:</div>
+                    <button class="opt-btn" onclick="checkAnswer(this, 'a', 'a', 'exp4')">أ) استراتيجية الدفاع والعمل المباشر</button>
+                    <button class="opt-btn" onclick="checkAnswer(this, 'b', 'a', 'exp4')">ب) استراتيجية الإقناع السلبي</button>
+                    <button class="opt-btn" onclick="checkAnswer(this, 'c', 'a', 'exp4')">ج) استراتيجية التنسيق المكتبي</button>
+                    <button class="opt-btn" onclick="checkAnswer(this, 'd', 'a', 'exp4')">د) استراتيجية الانعزال المجتمعي</button>
+                    <div class="explanation" id="exp4">صحيح: استراتيجية الدفاع تركز على تمكين الناس والمطالبة بحقوقهم أمام صناع القرار.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function checkAnswer(btn, selected, correct, expId) {
+            const parent = btn.parentElement;
+            const buttons = parent.querySelectorAll('.opt-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                btn.classList.add('correct');
+            } else {
+                btn.classList.add('wrong');
+                buttons.forEach(b => {
+                    // highlight correct button
+                    if (b.innerText === 'صح' && correct === true) b.classList.add('correct');
+                    if (b.innerText === 'خطأ' && correct === false) b.classList.add('correct');
+                    if (b.innerText.startsWith('ب)') && correct === 'b') b.classList.add('correct');
+                    if (b.innerText.startsWith('أ)') && correct === 'a') b.classList.add('correct');
+                });
+            }
+            document.getElementById(expId).style.display = 'block';
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            localStorage.setItem('advocacy_theme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
+        }
+
+        if (localStorage.getItem('advocacy_theme') === 'light') {
+            document.body.classList.add('light-mode');
+        }
+    </script>
+</body>
+
+</html>

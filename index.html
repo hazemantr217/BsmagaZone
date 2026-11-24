@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 
 <head>
@@ -686,7 +686,7 @@
     <div id="landing-page">
         <div class="landing-container">
             <div class="landing-header">
-                <div class="hub-badge">
+                <div class="hub-badge" id="term-badge">
                     <i class="fas fa-circle"></i>
                     الفرقة الثالثة — الترم الثاني
                 </div>
@@ -694,7 +694,16 @@
                 <p class="subtitle">اختر المادة للبدء في المذاكرة والتدريب على الامتحانات</p>
             </div>
 
-            <div class="subject-cards" id="subject-cards">
+                        <div class="term-switcher-container" style="display: flex; justify-content: center; margin: 15px 0 25px; gap: 12px; flex-wrap: wrap;">
+                <button id="btn-term2" class="term-tab-btn active" onclick="switchTerm('term2')" style="padding: 10px 24px; border-radius: 50px; font-weight: 700; font-family: 'Cairo', sans-serif; cursor: pointer; border: 2px solid var(--primary-color); background: var(--primary-color); color: #fff; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-layer-group"></i> الترم الثاني (7 مواد)
+                </button>
+                <button id="btn-term1" class="term-tab-btn" onclick="switchTerm('term1')" style="padding: 10px 24px; border-radius: 50px; font-weight: 700; font-family: 'Cairo', sans-serif; cursor: pointer; border: 2px solid var(--border-color); background: var(--glass-bg); color: var(--text-color); transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-book-open"></i> الترم الأول (7 مواد)
+                </button>
+            </div>
+
+            <div class="subject-cards" id="term2-cards">
 
                 <!-- Subject 1: نماذج ونظريات -->
                 <a href="subject1.html" class="subject-card theme-orange" id="subject-1">
@@ -846,6 +855,156 @@
 
             </div>
 
+                        </div>
+
+            <!-- Term 1 Cards Grid -->
+            <div class="subject-cards" id="term1-cards" style="display: none;">
+
+                <!-- Term 1 Subject 1: العمليات المهنية للأفراد -->
+                <a href="term1/individuals/index.html" class="subject-card theme-orange" id="t1-subject-1">
+                    <div class="subject-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="subject-name">العمليات المهنية للعمل مع الأفراد</div>
+                    <div class="subject-stats">
+                        <div class="subject-stat">
+                            <i class="fas fa-file-alt stat-icon"></i>
+                            <span>امتحان تفاعلي شامل</span>
+                        </div>
+                        <div class="subject-stat">
+                            <i class="fas fa-sitemap stat-icon"></i>
+                            <span>كبسولة المراجعة</span>
+                        </div>
+                    </div>
+                    <div class="card-arrow"><i class="fas fa-arrow-left"></i></div>
+                </a>
+
+                <!-- Term 1 Subject 2: العمليات المهنية للجماعات -->
+                <a href="term1/groups/index.html" class="subject-card theme-blue" id="t1-subject-2">
+                    <div class="subject-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="subject-name">العمليات المهنية للعمل مع الجماعات</div>
+                    <div class="subject-stats">
+                        <div class="subject-stat">
+                            <i class="fas fa-file-alt stat-icon"></i>
+                            <span>4 امتحانات تفاعلية</span>
+                        </div>
+                        <div class="subject-stat">
+                            <i class="fas fa-project-diagram stat-icon"></i>
+                            <span>خريطة ذهنية وحاسبة تواريخ</span>
+                        </div>
+                    </div>
+                    <div class="card-arrow"><i class="fas fa-arrow-left"></i></div>
+                </a>
+
+                <!-- Term 1 Subject 3: العمليات المهنية للمجتمعات -->
+                <a href="term1/communities/index.html" class="subject-card theme-green" id="t1-subject-3">
+                    <div class="subject-icon">
+                        <i class="fas fa-city"></i>
+                    </div>
+                    <div class="subject-name">العمليات المهنية للعمل مع المجتمعات</div>
+                    <div class="subject-stats">
+                        <div class="subject-stat">
+                            <i class="fas fa-file-alt stat-icon"></i>
+                            <span>امتحان تفاعلي شامل</span>
+                        </div>
+                        <div class="subject-stat">
+                            <i class="fas fa-sitemap stat-icon"></i>
+                            <span>كبسولة تنظيم المجتمع</span>
+                        </div>
+                    </div>
+                    <div class="card-arrow"><i class="fas fa-arrow-left"></i></div>
+                </a>
+
+                <!-- Term 1 Subject 4: التخطيط الاجتماعي -->
+                <a href="term1/planning/index.html" class="subject-card theme-purple" id="t1-subject-4">
+                    <div class="subject-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="subject-name">التخطيط الاجتماعي لخدمات الرعاية</div>
+                    <div class="subject-stats">
+                        <div class="subject-stat">
+                            <i class="fas fa-file-alt stat-icon"></i>
+                            <span>امتحان تفاعلي + قديم</span>
+                        </div>
+                        <div class="subject-stat">
+                            <i class="fas fa-sitemap stat-icon"></i>
+                            <span>كبسولة حازم عنتر</span>
+                        </div>
+                    </div>
+                    <div class="card-arrow"><i class="fas fa-arrow-left"></i></div>
+                </a>
+
+                <!-- Term 1 Subject 5: المجتمع المدني -->
+                <a href="term1/civil_society/index.html" class="subject-card theme-red" id="t1-subject-5">
+                    <div class="subject-icon">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                    <div class="subject-name">المجتمع المدني والخدمة الاجتماعية</div>
+                    <div class="subject-stats">
+                        <div class="subject-stat">
+                            <i class="fas fa-file-alt stat-icon"></i>
+                            <span>3 امتحانات تفاعلية</span>
+                        </div>
+                        <div class="subject-stat">
+                            <i class="fas fa-project-diagram stat-icon"></i>
+                            <span>الخريطة الذهنية</span>
+                        </div>
+                    </div>
+                    <div class="card-arrow"><i class="fas fa-arrow-left"></i></div>
+                </a>
+
+                <!-- Term 1 Subject 6: البحث في الخدمة الاجتماعية 1 -->
+                <a href="term1/research1/index.html" class="subject-card theme-teal" id="t1-subject-6">
+                    <div class="subject-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="subject-name">البحث في الخدمة الاجتماعية 1</div>
+                    <div class="subject-stats">
+                        <div class="subject-stat">
+                            <i class="fas fa-file-alt stat-icon"></i>
+                            <span>امتحان تفاعلي شامل</span>
+                        </div>
+                        <div class="subject-stat">
+                            <i class="fas fa-sitemap stat-icon"></i>
+                            <span>كبسولة البحث العلمي</span>
+                        </div>
+                    </div>
+                    <div class="card-arrow"><i class="fas fa-arrow-left"></i></div>
+                </a>
+
+                <!-- Term 1 Subject 7: الدفاع في الخدمة الاجتماعية -->
+                <a href="term1/advocacy/index.html" class="subject-card theme-gold" id="t1-subject-7">
+                    <div class="subject-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="subject-name">الدفاع في الخدمة الاجتماعية</div>
+                    <div class="subject-stats">
+                        <div class="subject-stat">
+                            <i class="fas fa-check-circle stat-icon"></i>
+                            <span>تدريبات ونماذج الدفاع</span>
+                        </div>
+                        <div class="subject-stat">
+                            <i class="fas fa-star stat-icon"></i>
+                            <span>استراتيجية جروسر</span>
+                        </div>
+                    </div>
+                    <div class="card-arrow"><i class="fas fa-arrow-left"></i></div>
+                </a>
+
+                <!-- Books Download Card -->
+                <div class="term1-books-box" style="grid-column: 1 / -1; background: var(--glass-bg); border: 1px dashed var(--border-color); border-radius: var(--border-radius); padding: 18px 24px; text-align: center; margin-top: 10px;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 8px;"><i class="fas fa-file-pdf" style="color: #e74c3c;"></i> مذكرات وكتب الترم الأول (PDF)</h3>
+                    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 10px;">
+                        <a href="term1/books/كتاب_العمليات_المهنية_للعمل_مع_الأفراد.pdf" target="_blank" style="color: var(--text-color); text-decoration: none; padding: 8px 16px; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem; font-weight: 600;"><i class="fas fa-download"></i> كتاب الأفراد PDF</a>
+                        <a href="term1/books/عمليات_مهنية_للعمل_مع_الجماعات.pdf" target="_blank" style="color: var(--text-color); text-decoration: none; padding: 8px 16px; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem; font-weight: 600;"><i class="fas fa-download"></i> مذكرة الجماعات PDF</a>
+                        <a href="term1/books/التخطيط_الاجتماعي_فصل_أول.pdf" target="_blank" style="color: var(--text-color); text-decoration: none; padding: 8px 16px; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem; font-weight: 600;"><i class="fas fa-download"></i> كتاب التخطيط الاجتماعي PDF</a>
+                    </div>
+                </div>
+
+            </div>
+
             <div class="landing-theme-switcher">
                 <span>المظهر:</span>
                 <button onclick="setTheme('')" title="داكن"><i class="fas fa-moon"></i></button>
@@ -965,6 +1124,53 @@
             setTimeout(() => document.getElementById('loading-screen').classList.add('hidden'), 600);
         });
 
+                // Term Switcher Management
+        function switchTerm(term) {
+            const t1 = document.getElementById('term1-cards');
+            const t2 = document.getElementById('term2-cards');
+            const b1 = document.getElementById('btn-term1');
+            const b2 = document.getElementById('btn-term2');
+            const badge = document.getElementById('term-badge');
+
+            if (term === 'term1') {
+                if (t1) t1.style.display = 'grid';
+                if (t2) t2.style.display = 'none';
+                if (b1) {
+                    b1.style.background = 'var(--primary-color)';
+                    b1.style.borderColor = 'var(--primary-color)';
+                    b1.style.color = '#fff';
+                }
+                if (b2) {
+                    b2.style.background = 'var(--glass-bg)';
+                    b2.style.borderColor = 'var(--border-color)';
+                    b2.style.color = 'var(--text-color)';
+                }
+                if (badge) badge.innerHTML = '<i class="fas fa-circle"></i> الفرقة الثالثة — الترم الأول';
+                localStorage.setItem('selected_term', 'term1');
+            } else {
+                if (t1) t1.style.display = 'none';
+                if (t2) t2.style.display = 'grid';
+                if (b2) {
+                    b2.style.background = 'var(--primary-color)';
+                    b2.style.borderColor = 'var(--primary-color)';
+                    b2.style.color = '#fff';
+                }
+                if (b1) {
+                    b1.style.background = 'var(--glass-bg)';
+                    b1.style.borderColor = 'var(--border-color)';
+                    b1.style.color = 'var(--text-color)';
+                }
+                if (badge) badge.innerHTML = '<i class="fas fa-circle"></i> الفرقة الثالثة — الترم الثاني';
+                localStorage.setItem('selected_term', 'term2');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTerm = localStorage.getItem('selected_term') || 'term2';
+            switchTerm(savedTerm);
+        });
+
+        window.switchTerm = switchTerm;
         window.setTheme = setTheme;
     </script>
 

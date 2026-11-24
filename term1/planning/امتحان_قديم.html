@@ -1,0 +1,2958 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>امتحان التخطيط الاجتماعي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+        /* ============================================
+   HAZEM V3 ULTIMATE THEME - 4 MODES
+============================================ */
+        :root {
+            --primary-color: #e67e22;
+            --primary-hover: #d35400;
+            --bg-gradient-1: #0f1115;
+            --bg-gradient-2: #1e1220;
+            --surface-color: rgba(30, 33, 38, 0.95);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-color: #f8f9fa;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --transition-fast: 0.2s ease;
+            --transition-smooth: 0.4s ease;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --warning-color: #f1c40f;
+            --info-color: #3498db;
+            --border-radius: 14px;
+        }
+
+        /* LIGHT MODE */
+        body.light-mode {
+            --primary-color: #f39c12;
+            --primary-hover: #e67e22;
+            --bg-gradient-1: #ffffff;
+            --bg-gradient-2: #f0f4f8;
+            --surface-color: rgba(255, 255, 255, 0.98);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --text-color: #1a202c;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.06);
+        }
+
+        body.light-mode .bg-animation .shape {
+            opacity: 0.08;
+        }
+
+        body.light-mode header,
+        body.light-mode footer {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 250, 0.95));
+        }
+
+        body.light-mode .question-card,
+        body.light-mode #question-navigator {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        body.light-mode .option-label {
+            background: #f8f9fa;
+        }
+
+        body.light-mode .mm-node,
+        body.light-mode .mm-leaf {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        /* PRO MODE */
+        body.pro-mode {
+            --primary-color: #e67e22;
+            --primary-hover: #ff9f43;
+            --bg-gradient-1: #0f2027;
+            --bg-gradient-2: #203a43;
+            --surface-color: rgba(255, 255, 255, 0.05);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-color: #ecf0f1;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            background: linear-gradient(45deg, #0f2027, #203a43, #2c5364);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        body.pro-mode header h1,
+        body.pro-mode header h1 span {
+            background: linear-gradient(to right, #e67e22, #f1c40f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* CONTRAST MODE */
+        body.contrast-mode {
+            --primary-color: #f1c40f;
+            --primary-hover: #f39c12;
+            --bg-gradient-1: #000000;
+            --bg-gradient-2: #111111;
+            --surface-color: #1a1a1a;
+            --border-color: #333333;
+            --text-color: #ffffff;
+            --glass-bg: rgba(20, 20, 20, 0.95);
+        }
+
+        body.contrast-mode header h1 {
+            color: #f1c40f;
+        }
+
+        body.contrast-mode header h1 span {
+            color: #ffffff;
+        }
+
+        body.contrast-mode #submit-btn {
+            background: #f1c40f;
+            color: #000;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* ============================================
+   RESET & BASE
+============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background 0.4s ease, color 0.3s ease;
+        }
+
+        /* ============================================
+   LOADING SCREEN
+============================================ */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        .loader-content {
+            text-align: center;
+        }
+
+        .loader-content h2 {
+            color: var(--text-color);
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .loader-content p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        /* ============================================
+   CONFETTI
+============================================ */
+        #confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3000;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(0) rotate(0);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* ============================================
+   BACKGROUND ANIMATION
+============================================ */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            opacity: 0.05;
+        }
+
+        .shape.circle {
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), #3498db);
+        }
+
+        .shape.square {
+            background: linear-gradient(135deg, #e74c3c, var(--primary-color));
+        }
+
+        .shape-1 {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape-2 {
+            width: 100px;
+            height: 100px;
+            top: 60%;
+            right: 15%;
+            animation: float-alt 8s ease-in-out infinite;
+        }
+
+        .shape-3 {
+            width: 60px;
+            height: 60px;
+            top: 40%;
+            right: 30%;
+            animation: float 7s ease-in-out infinite 1s;
+        }
+
+        .shape-4 {
+            width: 90px;
+            height: 90px;
+            bottom: 20%;
+            left: 20%;
+            animation: float 10s ease-in-out infinite 1.5s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0);
+            }
+
+            50% {
+                transform: translateY(-15px) rotate(5deg);
+            }
+        }
+
+        @keyframes float-alt {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0);
+            }
+
+            50% {
+                transform: translateY(15px) rotate(-5deg);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes correctPulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.01);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* ============================================
+   LANDING PAGE
+============================================ */
+        #landing-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 500;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .landing-container {
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .landing-header {
+            margin-bottom: 25px;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .landing-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .landing-header h1 i {
+            color: var(--primary-color);
+            margin-left: 8px;
+        }
+
+        .landing-header p {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .mode-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .mode-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 25px 18px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            animation: scaleIn 0.4s ease-out backwards;
+        }
+
+        .mode-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .mode-card:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .mode-card:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .practice-card:hover {
+            border-color: var(--info-color);
+        }
+
+        .exam-card:hover {
+            border-color: var(--primary-color);
+        }
+
+        .mindmap-card:hover {
+            border-color: var(--success-color);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 15px;
+            background: var(--surface-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: var(--transition-fast);
+        }
+
+        .practice-card .card-icon {
+            color: var(--info-color);
+            background: rgba(52, 152, 219, 0.15);
+        }
+
+        .exam-card .card-icon {
+            color: var(--primary-color);
+            background: rgba(230, 126, 34, 0.15);
+        }
+
+        .mindmap-card .card-icon {
+            color: var(--success-color);
+            background: rgba(46, 204, 113, 0.15);
+        }
+
+        .mode-card:hover .card-icon {
+            transform: scale(1.1);
+        }
+
+        .mode-card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .mode-card>p {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-bottom: 12px;
+            min-height: 40px;
+        }
+
+        .card-features {
+            list-style: none;
+            text-align: right;
+            margin-bottom: 15px;
+        }
+
+        .card-features li {
+            padding: 5px 0;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-features li i {
+            width: 16px;
+            color: var(--success-color);
+            font-size: 0.7rem;
+        }
+
+        .exam-card .card-features li i {
+            color: var(--primary-color);
+        }
+
+        .card-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .practice-btn {
+            background: linear-gradient(135deg, var(--info-color), #2980b9);
+            color: white;
+        }
+
+        .exam-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+        }
+
+        .mindmap-btn {
+            background: linear-gradient(135deg, var(--success-color), #27ae60);
+            color: white;
+        }
+
+        .card-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .landing-theme-switcher {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            animation: slideUp 0.6s ease-out 0.3s backwards;
+        }
+
+        .landing-theme-switcher span {
+            opacity: 0.7;
+            font-size: 0.85rem;
+        }
+
+        .landing-theme-switcher button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: var(--glass-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .landing-theme-switcher button:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* ============================================
+   MIND MAP PAGE
+============================================ */
+        #mindmap-page {
+            min-height: 100vh;
+            padding: 15px;
+            padding-top: 80px;
+        }
+
+        .mindmap-page-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 15px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .mindmap-page-header h1 {
+            font-size: 1.1rem;
+            flex: 1;
+        }
+
+        .mindmap-page-header h1 i {
+            color: var(--primary-color);
+            margin-left: 8px;
+        }
+
+        .mindmap-tabs-header {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            padding: 8px 14px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: var(--transition-fast);
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary-color);
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .mindmap-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .mindmap-tab-content {
+            display: none;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .mindmap-tab-content.active {
+            display: block;
+        }
+
+        /* Mind Map Tree */
+        .mindmap-tree {
+            padding: 10px 0;
+        }
+
+        .mm-root {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+            padding: 15px 25px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            box-shadow: 0 5px 20px rgba(230, 126, 34, 0.3);
+        }
+
+        .mm-branches {
+            padding-right: 15px;
+        }
+
+        .mm-branch {
+            margin-bottom: 12px;
+        }
+
+        .mm-node {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .mm-node:hover {
+            border-color: var(--primary-color);
+            background: rgba(230, 126, 34, 0.1);
+        }
+
+        .mm-node i {
+            transition: transform 0.3s ease;
+            color: var(--primary-color);
+            font-size: 0.8rem;
+        }
+
+        .mm-node.collapsed i {
+            transform: rotate(-90deg);
+        }
+
+        .mm-level1 {
+            border-right: 3px solid var(--primary-color);
+        }
+
+        .mm-level2 {
+            border-right: 3px solid var(--info-color);
+            margin-right: 20px;
+        }
+
+        .mm-children {
+            padding-right: 25px;
+            margin-top: 8px;
+            border-right: 2px dashed var(--border-color);
+            margin-right: 10px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .mm-node.collapsed+.mm-children {
+            max-height: 0 !important;
+            margin-top: 0;
+        }
+
+        .mm-sub-branch {
+            margin-bottom: 10px;
+        }
+
+        .mm-leaf {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 10px 14px;
+            margin: 6px 0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid transparent;
+            transition: var(--transition-fast);
+        }
+
+        .mm-leaf:hover {
+            background: rgba(230, 126, 34, 0.08);
+            border-color: var(--border-color);
+        }
+
+        .mm-leaf i {
+            color: var(--success-color);
+            font-size: 0.4rem;
+        }
+
+        /* ============================================
+   EXAM INTERFACE
+============================================ */
+        #exam-interface {
+            padding-top: 75px;
+            padding-bottom: 80px;
+        }
+
+        /* Progress Bar */
+        #progress-bar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--error-color), var(--warning-color), var(--success-color));
+            transition: width 0.3s ease;
+            border-radius: 0 3px 3px 0;
+        }
+
+        #progress-text {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 8px;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.7);
+            background: var(--surface-color);
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 5px;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 12px;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .back-btn:hover {
+            background: var(--error-color);
+            border-color: var(--error-color);
+            color: white;
+        }
+
+        .theme-dropdown {
+            position: relative;
+        }
+
+        #theme-toggle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #theme-toggle-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .theme-menu {
+            position: absolute;
+            top: 110%;
+            right: 0;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 6px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-8px);
+            transition: 0.3s ease;
+            box-shadow: var(--shadow-lg);
+            min-width: 130px;
+            backdrop-filter: blur(15px);
+            z-index: 200;
+        }
+
+        .theme-dropdown:hover .theme-menu {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateY(0);
+        }
+
+        .theme-menu button {
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            width: 100%;
+            transition: var(--transition-fast);
+            font-size: 0.85rem;
+        }
+
+        .theme-menu button:hover {
+            background: rgba(230, 126, 34, 0.2);
+        }
+
+        .theme-menu button i {
+            width: 16px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        header h1 {
+            flex: 1;
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        header h1 span {
+            color: var(--primary-color);
+        }
+
+        #timer-container {
+            background: var(--surface-color);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: 1px solid var(--border-color);
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        #timer-container i {
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        #timer {
+            font-variant-numeric: tabular-nums;
+        }
+
+        #timer.warning {
+            color: var(--warning-color);
+        }
+
+        #timer.danger {
+            color: var(--error-color);
+            animation: blink 0.5s infinite;
+        }
+
+        /* Navigator (Desktop Only) */
+        #question-navigator {
+            position: fixed;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            max-height: 65vh;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 12px 8px;
+            z-index: 100;
+            overflow-y: auto;
+            display: none;
+            /* Hidden on mobile, shown via media query */
+        }
+
+        .nav-header {
+            text-align: center;
+            font-size: 0.6rem;
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-header i {
+            display: block;
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+
+        #nav-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            aspect-ratio: 1;
+            border: none;
+            background: var(--surface-color);
+            color: var(--text-color);
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .nav-btn:hover {
+            background: var(--primary-color);
+        }
+
+        .nav-btn.correct {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .nav-btn.wrong {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .nav-btn.answered {
+            background: var(--info-color);
+            color: white;
+        }
+
+        .nav-btn.current {
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+
+        #question-navigator::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        #question-navigator::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        /* Instructions */
+        .exam-instructions {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            padding: 18px;
+            border-radius: var(--border-radius);
+            margin-bottom: 18px;
+            border: 1px solid var(--border-color);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .exam-instructions h2 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .exam-instructions ul {
+            list-style: none;
+        }
+
+        .exam-instructions li {
+            padding: 5px 0;
+            padding-right: 20px;
+            position: relative;
+            font-size: 0.9rem;
+        }
+
+        .exam-instructions li::before {
+            content: '✓';
+            position: absolute;
+            right: 0;
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: var(--border-radius);
+            border: 2px solid var(--border-color);
+            transition: var(--transition-smooth);
+            animation: slideUp 0.4s ease-out;
+            display: none;
+        }
+
+        .question-card.visible {
+            display: block;
+        }
+
+        .question-card.correct {
+            border-color: var(--success-color);
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.12), rgba(46, 204, 113, 0.05));
+            animation: correctPulse 0.4s ease;
+        }
+
+        .question-card.wrong {
+            border-color: var(--error-color);
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.12), rgba(231, 76, 60, 0.05));
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .question-text {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+            line-height: 1.7;
+        }
+
+        /* Options */
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            background: var(--surface-color);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .option-label:hover:not(.disabled) {
+            background: rgba(230, 126, 34, 0.1);
+            border-color: rgba(230, 126, 34, 0.4);
+        }
+
+        .option-label.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        input[type="radio"] {
+            margin-left: 12px;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        input[type="radio"]:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-label.selected {
+            border-color: var(--primary-color);
+            background: rgba(230, 126, 34, 0.15);
+        }
+
+        .option-label.correct-answer {
+            border-color: var(--success-color) !important;
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.2), rgba(46, 204, 113, 0.1)) !important;
+            color: var(--success-color);
+        }
+
+        .option-label.correct-answer::before {
+            content: '✓';
+            margin-left: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .option-label.wrong-answer {
+            border-color: var(--error-color) !important;
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.2), rgba(231, 76, 60, 0.1)) !important;
+        }
+
+        .option-label.wrong-answer::before {
+            content: '✗';
+            margin-left: 8px;
+            font-size: 1.1rem;
+            color: var(--error-color);
+            font-weight: bold;
+        }
+
+        /* Explanation */
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.12), rgba(52, 152, 219, 0.05));
+            border-right: 3px solid var(--info-color);
+            border-radius: 10px;
+            display: none;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .explanation.correct-exp {
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.12), rgba(46, 204, 113, 0.05));
+            border-right-color: var(--success-color);
+        }
+
+        .explanation.wrong-exp {
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.12), rgba(231, 76, 60, 0.05));
+            border-right-color: var(--error-color);
+        }
+
+        .explanation strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .explanation .correct-text-answer {
+            color: var(--success-color);
+            font-weight: 700;
+        }
+
+        /* Pagination */
+        #pagination-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--glass-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .pagination-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        #page-indicator {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            background: var(--surface-color);
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Footer */
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: 10px 15px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .score-live {
+            background: var(--surface-color);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .score-live strong {
+            color: var(--success-color);
+        }
+
+        #submit-btn {
+            background: linear-gradient(135deg, var(--primary-color), #d35400);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 0.95rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            transition: var(--transition-fast);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ============================================
+   MODALS
+============================================ */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .modal-content {
+            background: var(--surface-color);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            width: 100%;
+            max-width: 380px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            animation: scaleIn 0.4s ease;
+        }
+
+        .finish-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .modal-content h2 {
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+        }
+
+        .final-score-preview {
+            margin: 15px 0;
+        }
+
+        .score-big {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--success-color);
+            line-height: 1;
+        }
+
+        .score-big.failed {
+            color: var(--error-color);
+        }
+
+        .modal-content p {
+            font-size: 0.9rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-cancel,
+        .btn-confirm {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, var(--success-color), #27ae60);
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ============================================
+   SCROLLBAR
+============================================ */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-gradient-1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-hover);
+        }
+
+        /* ============================================
+   DESKTOP STYLES (min-width: 768px)
+============================================ */
+        @media (min-width: 768px) {
+            .landing-header h1 {
+                font-size: 2.2rem;
+            }
+
+            .mode-cards {
+                gap: 20px;
+            }
+
+            .mode-card {
+                padding: 30px 25px;
+            }
+
+            .card-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 1.8rem;
+            }
+
+            #exam-interface {
+                padding-left: 85px;
+            }
+
+            #question-navigator {
+                display: block;
+            }
+
+            header h1 {
+                font-size: 1.2rem;
+            }
+
+            .container {
+                max-width: 800px;
+                padding: 20px;
+            }
+
+            .question-card {
+                padding: 22px;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .option-label {
+                padding: 14px 18px;
+            }
+
+            .mm-root {
+                font-size: 1.4rem;
+                padding: 18px 30px;
+            }
+
+            .mm-node {
+                font-size: 1rem;
+                padding: 14px 18px;
+            }
+
+            .mm-children {
+                padding-right: 30px;
+            }
+        }
+
+        /* ============================================
+   SMALL MOBILE (max-width: 400px)
+============================================ */
+        @media (max-width: 400px) {
+            .landing-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .mode-card {
+                padding: 20px 15px;
+            }
+
+            .card-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.3rem;
+            }
+
+            .mode-card h2 {
+                font-size: 1.1rem;
+            }
+
+            .mode-card>p {
+                font-size: 0.8rem;
+                min-height: 35px;
+            }
+
+            .mindmap-tabs-header {
+                width: 100%;
+                justify-content: center;
+                margin-top: 8px;
+            }
+
+            .tab-btn {
+                padding: 6px 10px;
+                font-size: 0.75rem;
+            }
+
+            header h1 {
+                font-size: 0.9rem;
+            }
+
+            #timer-container {
+                padding: 6px 10px;
+                font-size: 0.85rem;
+            }
+
+            .question-text {
+                font-size: 0.95rem;
+            }
+
+            .option-label {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+
+            footer {
+                gap: 10px;
+                padding: 8px 12px;
+            }
+
+            .score-live {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+            }
+
+            #submit-btn {
+                padding: 8px 18px;
+                font-size: 0.85rem;
+            }
+
+            .modal-content {
+                padding: 25px 20px;
+            }
+
+            .score-big {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <h2>جاري تحميل الامتحان...</h2>
+            <p>إعداد 70 سؤالاً</p>
+        </div>
+    </div>
+
+    <!-- Confetti Container -->
+    <div id="confetti-container"></div>
+
+    <!-- Background Animation -->
+    <div class="bg-animation">
+        <div class="shape circle shape-1"></div>
+        <div class="shape square shape-2"></div>
+        <div class="shape circle shape-3"></div>
+        <div class="shape square shape-4"></div>
+    </div>
+
+    <!-- ============================================
+         LANDING PAGE
+    ============================================ -->
+    <div id="landing-page">
+        <div class="landing-container">
+            <div class="landing-header">
+                <h1><i class="fas fa-graduation-cap"></i> التخطيط الاجتماعي</h1>
+                <p>اختر الوضع المناسب للدراسة</p>
+            </div>
+
+            <div class="mode-cards">
+                <!-- Practice Mode -->
+                <div class="mode-card practice-card" onclick="startMode('practice')">
+                    <div class="card-icon"><i class="fas fa-book-open"></i></div>
+                    <h2>وضع التدريب</h2>
+                    <p>الإجابة والتعليل فوراً بعد كل سؤال</p>
+                    <ul class="card-features">
+                        <li><i class="fas fa-check"></i> تغذية راجعة فورية</li>
+                        <li><i class="fas fa-check"></i> تعلم من أخطائك</li>
+                    </ul>
+                    <button class="card-btn practice-btn"><i class="fas fa-play"></i> ابدأ التدريب</button>
+                </div>
+
+                <!-- Exam Mode -->
+                <div class="mode-card exam-card" onclick="startMode('exam')">
+                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                    <h2>وضع الامتحان</h2>
+                    <p>محاكاة للامتحان الحقيقي</p>
+                    <ul class="card-features">
+                        <li><i class="fas fa-clock"></i> مؤقت ساعتين</li>
+                        <li><i class="fas fa-eye-slash"></i> النتيجة في النهاية</li>
+                    </ul>
+                    <button class="card-btn exam-btn"><i class="fas fa-rocket"></i> ابدأ الامتحان</button>
+                </div>
+
+                <!-- Mind Map -->
+                <div class="mode-card mindmap-card" onclick="openMindMap()">
+                    <div class="card-icon"><i class="fas fa-sitemap"></i></div>
+                    <h2>الخريطة الذهنية</h2>
+                    <p>استعراض المحتوى بشكل منظم</p>
+                    <ul class="card-features">
+                        <li><i class="fas fa-brain"></i> تنظيم الأفكار</li>
+                        <li><i class="fas fa-expand"></i> تفاعلية وقابلة للتوسيع</li>
+                    </ul>
+                    <button class="card-btn mindmap-btn"><i class="fas fa-map"></i> عرض الخريطة</button>
+                </div>
+            </div>
+
+            <!-- Theme Switcher -->
+            <div class="landing-theme-switcher">
+                <span>المظهر:</span>
+                <button onclick="setTheme('')" title="داكن"><i class="fas fa-moon"></i></button>
+                <button onclick="setTheme('light-mode')" title="فاتح"><i class="fas fa-sun"></i></button>
+                <button onclick="setTheme('pro-mode')" title="Pro"><i class="fas fa-gem"></i></button>
+                <button onclick="setTheme('contrast-mode')" title="تباين"><i class="fas fa-adjust"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         INTERACTIVE MIND MAP PAGE
+    ============================================ -->
+    <div id="mindmap-page" style="display: none;">
+        <div class="mindmap-page-header">
+            <button class="back-btn" onclick="closeMindMap()"><i class="fas fa-arrow-right"></i></button>
+            <h1><i class="fas fa-sitemap"></i> الخريطة الذهنية</h1>
+            <div class="mindmap-tabs-header">
+                <button class="tab-btn active" onclick="showMindMapTab(1)">المحتوى والمراحل</button>
+                <button class="tab-btn" onclick="showMindMapTab(2)">الأنواع والتصنيفات</button>
+            </div>
+        </div>
+
+        <div class="mindmap-content">
+            <!-- Tab 1: Content and Stages -->
+            <div id="mindmap-tab-1" class="mindmap-tab-content active">
+                <div class="mindmap-tree">
+                    <!-- Root -->
+                    <div class="mm-root">
+                        <span class="mm-root-text">التخطيط الاجتماعي</span>
+                    </div>
+
+                    <div class="mm-branches">
+                        <!-- Branch 1: Concepts -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>المفاهيم والأسس</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> تعريف التخطيط</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> أهمية التخطيط</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> المبادئ العلمية</div>
+                            </div>
+                        </div>
+
+                        <!-- Branch 2: Stages -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>عمليات ومراحل التخطيط</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-sub-branch">
+                                    <div class="mm-node mm-level2" onclick="toggleNode(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span>مرحلة الإعداد والوضع</span>
+                                    </div>
+                                    <div class="mm-children">
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> الحدود (المكانية، الزمانية،
+                                            الوظيفية)</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> جمع البيانات والمعلومات</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> تحديد الأهداف</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> تصميم الإطار المبدئي</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> تصميم الإطار النهائي</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> إقرار واعتماد الخطة</div>
+                                    </div>
+                                </div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> مرحلة التنفيذ</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> مرحلة المتابعة</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> مرحلة التقويم</div>
+                            </div>
+                        </div>
+
+                        <!-- Branch 3: Participatory -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>التخطيط التشاركي</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> مفهوم المشاركة</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> أشكال المشاركة</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> مقومات النجاح</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> تحديات التخطيط التشاركي</div>
+                            </div>
+                        </div>
+
+                        <!-- Branch 4: Skills -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>أدوات ومهارات المخطط</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> المهارات المهنية</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> استخدام التكنولوجيا</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> الذكاء الاصطناعي في التخطيط</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Types and Classifications -->
+            <div id="mindmap-tab-2" class="mindmap-tab-content">
+                <div class="mindmap-tree">
+                    <!-- Root -->
+                    <div class="mm-root">
+                        <span class="mm-root-text">أنواع وتصنيفات التخطيط</span>
+                    </div>
+
+                    <div class="mm-branches">
+                        <!-- By Fields -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>من حيث الميادين</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> التخطيط الاجتماعي</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> التخطيط الاقتصادي</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> التخطيط الثقافي</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> التخطيط الطبيعي</div>
+                            </div>
+                        </div>
+
+                        <!-- By Time -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>من حيث المدى الزمني</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> طويل المدى</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> متوسط المدى</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> قصير المدى</div>
+                            </div>
+                        </div>
+
+                        <!-- By Levels -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>من حيث المستويات</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> المستوى القومي</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> المستوى الإقليمي</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> المستوى المحلي</div>
+                            </div>
+                        </div>
+
+                        <!-- By Goals -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>من حيث الأهداف</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> التخطيط الهيكلي</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> التخطيط الوظيفي</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         EXAM INTERFACE
+    ============================================ -->
+    <div id="exam-interface" style="display: none;">
+        <!-- Progress Bar -->
+        <div id="progress-bar-container">
+            <div id="progress-bar"></div>
+            <span id="progress-text">0 / 70</span>
+        </div>
+
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <button class="back-btn" onclick="backToMenu()" title="العودة"><i
+                        class="fas fa-arrow-right"></i></button>
+                <div class="theme-dropdown">
+                    <button type="button" id="theme-toggle-btn" title="المظهر"><i class="fas fa-palette"></i></button>
+                    <div class="theme-menu">
+                        <button onclick="setTheme('')"><i class="fas fa-moon"></i> داكن</button>
+                        <button onclick="setTheme('light-mode')"><i class="fas fa-sun"></i> فاتح</button>
+                        <button onclick="setTheme('pro-mode')"><i class="fas fa-gem"></i> Pro</button>
+                        <button onclick="setTheme('contrast-mode')"><i class="fas fa-adjust"></i> تباين</button>
+                    </div>
+                </div>
+                <h1>امتحان <span>التخطيط</span></h1>
+                <div id="timer-container">
+                    <i class="fas fa-clock"></i>
+                    <span id="timer">02:00:00</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigator (Desktop Only) -->
+        <div id="question-navigator">
+            <div class="nav-header"><i class="fas fa-list-ol"></i> الأسئلة</div>
+            <div id="nav-buttons"></div>
+        </div>
+
+        <!-- Main Container -->
+        <main class="container">
+            <div class="exam-instructions" id="exam-instructions">
+                <h2><i class="fas fa-info-circle"></i> <span id="mode-title">وضع التدريب</span></h2>
+                <ul id="mode-instructions"></ul>
+            </div>
+
+            <form id="exam-form">
+                <div id="questions-container"></div>
+            </form>
+
+            <!-- Pagination -->
+            <div id="pagination-controls">
+                <button type="button" id="prev-page-btn" class="pagination-btn" disabled>
+                    <i class="fas fa-chevron-right"></i> السابق
+                </button>
+                <div id="page-indicator">
+                    <span id="current-page">1</span> / <span id="total-pages">7</span>
+                </div>
+                <button type="button" id="next-page-btn" class="pagination-btn">
+                    التالي <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <div class="score-live" id="score-live-container">
+                <span>النتيجة: </span>
+                <strong id="live-score">0</strong>/<strong id="live-total">70</strong>
+                (<span id="live-percentage">0</span>%)
+            </div>
+            <button id="submit-btn" onclick="confirmSubmit()">
+                <i class="fas fa-flag-checkered"></i> إنهاء
+            </button>
+        </footer>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content confirm-modal-content">
+            <i class="fas fa-flag-checkered finish-icon"></i>
+            <h2>إنهاء الامتحان</h2>
+            <div class="final-score-preview">
+                <div class="score-big" id="final-score-preview">0%</div>
+            </div>
+            <p>إجاباتك الصحيحة: <strong><span id="answered-count">0</span></strong> من 70</p>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeConfirmModal()"><i class="fas fa-arrow-right"></i>
+                    العودة</button>
+                <button class="btn-confirm" onclick="finishExam()"><i class="fas fa-check"></i> إنهاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // --- صح وخطأ (1-30) ---
+            {
+                id: 1,
+                type: "tf",
+                text: "التخطيط هو عملية تحديد الأهداف المنشودة وتحديد الطرق والأساليب للوصول إليها خلال فترة زمنية محددة.",
+                correctAnswer: "true",
+                explanation: "لأن التخطيط يعتمد في تعريفه الأساسي على ثلاثة أركان: هدف، وسيلة، وزمن."
+            },
+            {
+                id: 2,
+                type: "tf",
+                text: "التخطيط الاجتماعي هو عملية عشوائية تعتمد على التجربة والخطأ.",
+                correctAnswer: "false",
+                explanation: "التخطيط الاجتماعي عملية 'علمية' منظمة تعتمد على المنهج العلمي، الدراسة، والبحوث، ولا تعتمد على العشوائية."
+            },
+            {
+                id: 3,
+                type: "tf",
+                text: "التخطيط الهيكلي (البنائي) يهتم بإحداث تغييرات جزئية بسيطة في النظام القائم.",
+                correctAnswer: "false",
+                explanation: "التخطيط الهيكلي يهتم بإحداث تغييرات وتحولات 'جذرية' في البناء الاجتماعي والنظم، أما التغييرات الجزئية فهي من اختصاص التخطيط الوظيفي."
+            },
+            {
+                id: 4,
+                type: "tf",
+                text: "مبدأ 'الشمول' في التخطيط يعني التركيز على جانب واحد فقط من جوانب المشكلة.",
+                correctAnswer: "false",
+                explanation: "مبدأ الشمول يعني الإحاطة التامة بجميع جوانب المشكلة وكافة قطاعات الحياة (اجتماعية، اقتصادية، عمرانية) وعدم تجزئتها."
+            },
+            {
+                id: 5,
+                type: "tf",
+                text: "التخطيط التشاركي يقوم على انفراد الخبراء والمسؤولين باتخاذ القرارات.",
+                correctAnswer: "false",
+                explanation: "التخطيط التشاركي فلسفته الأساسية هي مشاركة المواطنين وأصحاب المصلحة مع المسؤولين في صنع القرار وليس انفراد الخبراء."
+            },
+            {
+                id: 6,
+                type: "tf",
+                text: "من مقومات التخطيط الناجح 'الواقعية'، أي مراعاة الإمكانيات المتاحة.",
+                correctAnswer: "true",
+                explanation: "يجب أن تبنى الخطة على تقدير سليم للإمكانيات المادية والبشرية المتوفرة فعلياً حتى تكون قابلة للتنفيذ."
+            },
+            {
+                id: 7,
+                type: "tf",
+                text: "مرحلة 'متابعة الخطة' تأتي بعد الانتهاء تماماً من تنفيذ جميع المشروعات.",
+                correctAnswer: "false",
+                explanation: "المتابعة عملية مستمرة تتم 'أثناء' التنفيذ للتأكد من سير العمل وفق الخطة وتصحيح المسار، أما ما يحدث في النهاية فهو 'التقويم'."
+            },
+            {
+                id: 8,
+                type: "tf",
+                text: "التخطيط طويل المدى يغطي فترة زمنية عادة لا تقل عن عشر سنوات.",
+                correctAnswer: "true",
+                explanation: "التخطيط طويل المدى يركز على الأهداف الاستراتيجية والرؤية المستقبلية البعيدة (10 سنوات فأكثر)."
+            },
+            {
+                id: 9,
+                type: "tf",
+                text: "أسلوب التخطيط 'الوقائي' يهدف إلى التدخل بعد وقوع المشكلة لعلاج آثارها.",
+                correctAnswer: "false",
+                explanation: "الأسلوب الوقائي يهدف إلى 'منع' حدوث المشكلة أو تقليل احتمالية وقوعها (التحصين)، أما ما يحدث بعد الوقوع فهو الأسلوب العلاجي."
+            },
+            {
+                id: 10,
+                type: "tf",
+                text: "التخطيط الإقليمي يركز على تنمية منطقة جغرافية محددة داخل الدولة لها خصائص مميزة.",
+                correctAnswer: "true",
+                explanation: "الإقليم هو وحدة جغرافية محددة، والتخطيط الإقليمي يسعى لاستثمار موارد هذا الإقليم وحل مشكلاته الخاصة."
+            },
+            {
+                id: 11,
+                type: "tf",
+                text: "البيانات الإحصائية ليست ضرورية لعملية التخطيط الاجتماعي.",
+                correctAnswer: "false",
+                explanation: "البيانات الإحصائية هي 'المادة الخام' والأساس الذي يبني عليه المخطط تقديراته وقراراته، وبدونها يصبح التخطيط تخميناً."
+            },
+            {
+                id: 12,
+                type: "tf",
+                text: "مبدأ 'المرونة' يعني قابلية الخطة للتعديل لمواجهة الظروف الطارئة.",
+                correctAnswer: "true",
+                explanation: "المرونة شرط أساسي لنجاح الخطة لتتمكن من استيعاب المتغيرات غير المتوقعة دون أن تنهار الخطة بالكامل."
+            },
+            {
+                id: 13,
+                type: "tf",
+                text: "التخطيط 'التكتيكي' يختص بالأهداف قصيرة المدى والإجراءات التنفيذية.",
+                correctAnswer: "true",
+                explanation: "الأهداف التكتيكية هي خطوات مرحلية وإجرائية تخدم الأهداف الاستراتيجية الكبرى."
+            },
+            {
+                id: 14,
+                type: "tf",
+                text: "التقويم (Evaluation) هو عملية قياس العائد والنتائج النهائية ومدى تحقيق الأهداف.",
+                correctAnswer: "true",
+                explanation: "التقويم يهدف للحكم على فاعلية الخطة وقياس الأثر (Impact) بعد انتهاء البرنامج أو المرحلة."
+            },
+            {
+                id: 15,
+                type: "tf",
+                text: "العلاقة بين التخطيط الاجتماعي والخدمة الاجتماعية هي علاقة تنافر.",
+                correctAnswer: "false",
+                explanation: "هي علاقة تكامل وارتباط وثيق؛ فالتخطيط هو طريقة أساسية من طرق الخدمة الاجتماعية (طريقة تنظيم المجتمع والتخطيط)."
+            },
+            {
+                id: 16,
+                type: "tf",
+                text: "'قوة العمل' تشمل جميع الأفراد القادرين على العمل والراغبين فيه والباحثين عنه.",
+                correctAnswer: "true",
+                explanation: "هذا هو التعريف الاقتصادي والاجتماعي لقوة العمل، ويخرج منه الأطفال والعاجزين ومن لا يرغبون في العمل."
+            },
+            {
+                id: 17,
+                type: "tf",
+                text: "مركزية التخطيط تعني أن تترك الحرية الكاملة لكل إقليم لوضع خطته دون الرجوع للدولة.",
+                correctAnswer: "false",
+                explanation: "مركزية التخطيط تعني أن السلطة المركزية (الدولة/الحكومة) هي التي تضع الخطة العامة والقرارات الأساسية وتلزم بها الأقاليم."
+            },
+            {
+                id: 18,
+                type: "tf",
+                text: "الشراكة (Partnership) هي نفس مفهوم المشاركة الشكلية ولا يوجد فرق بينهما.",
+                correctAnswer: "false",
+                explanation: "الشراكة مرحلة أرقى تعني تقاسم السلطة والمسؤولية والموارد، بينما المشاركة قد تكون مجرد إبداء رأي أو استشارة."
+            },
+            {
+                id: 19,
+                type: "tf",
+                text: "التخطيط عملية مستمرة لا تتوقف عند وضع الخطة.",
+                correctAnswer: "true",
+                explanation: "التخطيط دورة متصلة (Circular Process)؛ نهاية خطة وتقويمها هي بداية لإعداد خطة جديدة."
+            },
+            {
+                id: 20,
+                type: "tf",
+                text: "الاحتياجات الاجتماعية غير المشبعة هي القوى المحركة للتخطيط الاجتماعي.",
+                correctAnswer: "true",
+                explanation: "الهدف الأساسي للتخطيط هو إشباع الاحتياجات ومواجهة المشكلات الناجمة عن عدم الإشباع."
+            },
+            {
+                id: 21,
+                type: "tf",
+                text: "التنسيق 'الأفقي' يتم بين المستويات الإدارية المختلفة (قومي، إقليمي، محلي).",
+                correctAnswer: "false",
+                explanation: "التنسيق بين المستويات (أعلى وأسفل) هو تنسيق 'رأسي'، أما التنسيق 'الأفقي' فيتم بين القطاعات أو الوزارات في نفس المستوى الإداري."
+            },
+            {
+                id: 22,
+                type: "tf",
+                text: "من مبادئ التخطيط 'الالتزام'، ويعني أن تكون الخطة ملزمة للمنفذين في حدود الزمن والموارد.",
+                correctAnswer: "true",
+                explanation: "بدون عنصر الالتزام، تفقد الخطة جديتها وتصبح مجرد توصيات لا تنفذ."
+            },
+            {
+                id: 23,
+                type: "tf",
+                text: "التنبؤ هو تقدير احتمالات المستقبل بناءً على تحليل بيانات الماضي والحاضر.",
+                correctAnswer: "true",
+                explanation: "التنبؤ العلمي هو جوهر التخطيط، حيث يحاول المخطط رسم صورة للمستقبل بناءً على المعطيات الحالية."
+            },
+            {
+                id: 24,
+                type: "tf",
+                text: "التخطيط الوظيفي يسعى لإصلاح النظام القائم وتعديل وظائفه دون تغييره جذرياً.",
+                correctAnswer: "true",
+                explanation: "التخطيط الوظيفي هو تخطيط إصلاحي يحافظ على الهيكل العام للمجتمع ويعالج القصور في الأداء فقط."
+            },
+            {
+                id: 25,
+                type: "tf",
+                text: "الأسلوب العلاجي يتدخل لتصحيح مسار متغير حيوي انحرف عن مساره الطبيعي.",
+                correctAnswer: "true",
+                explanation: "العلاج يعني مواجهة خلل أو مرض اجتماعي حدث بالفعل لإعادة الوضع إلى طبيعته."
+            },
+            {
+                id: 26,
+                type: "tf",
+                text: "التخطيط 'المتتالي' يعني أن يتم تنفيذ الخطط في وقت واحد متزامن.",
+                correctAnswer: "false",
+                explanation: "التخطيط المتتالي يعني الانتهاء من مرحلة للبدء في التي تليها (خطوة بخطوة)، أما التنفيذ في وقت واحد فهو 'متزامن'."
+            },
+            {
+                id: 27,
+                type: "tf",
+                text: "مشاركة المواطنين في التخطيط تزيد من شعورهم بالانتماء للمشروعات.",
+                correctAnswer: "true",
+                explanation: "عندما يشارك المواطن في صنع القرار، يشعر أن المشروع ملك له، مما يدفعه للحفاظ عليه وإنجاحه."
+            },
+            {
+                id: 28,
+                type: "tf",
+                text: "التخطيط قصير المدى تتراوح مدته عادة بين سنة وأقل.",
+                correctAnswer: "true",
+                explanation: "الخطط السنوية والموازنات السنوية تعتبر النموذج الأشهر للتخطيط قصير المدى."
+            },
+            {
+                id: 29,
+                type: "tf",
+                text: "الأخصائي الاجتماعي المخطط لا يحتاج إلى مهارات الاتصال.",
+                correctAnswer: "false",
+                explanation: "مهارة الاتصال أساسية للمخطط للتفاوض مع المسؤولين وإقناع الجمهور والتنسيق بين الجهات المختلفة."
+            },
+            {
+                id: 30,
+                type: "tf",
+                text: "الجهاز المركزي للتعبئة العامة والإحصاء في مصر هو المسؤول عن توفير البيانات للتخطيط.",
+                correctAnswer: "true",
+                explanation: "هو الجهة الرسمية المنوط بها جمع وتجهيز البيانات والإحصاءات التي تعتمد عليها الدولة في وضع الخطط."
+            },
+
+            // --- اختيار من متعدد (31-70) ---
+            {
+                id: 31,
+                type: "mcq",
+                text: "من مبادئ التخطيط التي تعني مراعاة التغيرات المستقبلية وقابلية الخطة للتعديل:",
+                options: ["مبدأ الشمول", "مبدأ المرونة", "مبدأ المركزية", "مبدأ الإلزام"],
+                correctAnswer: 1, // ب
+                explanation: "المرونة هي القدرة على التكيف وتعديل المسار عند مواجهة ظروف طارئة."
+            },
+            {
+                id: 32,
+                type: "mcq",
+                text: "النوع من التخطيط الذي يهدف لإحداث تغييرات جذرية في البناء الاجتماعي يسمى:",
+                options: ["التخطيط الوظيفي", "التخطيط التكتيكي", "التخطيط الهيكلي (البنائي)", "تخطيط الطوارئ"],
+                correctAnswer: 2, // ج
+                explanation: "لأنه يمس الهيكل والبناء الأساسي للمجتمع ويهدف لنقله من حال إلى حال (مثل التحول من الزراعة للصناعة)."
+            },
+            {
+                id: 33,
+                type: "mcq",
+                text: "التخطيط الذي يغطي فترة زمنية تتراوح عادة من 3 إلى 5 سنوات هو:",
+                options: ["تخطيط طويل المدى", "تخطيط متوسط المدى", "تخطيط قصير المدى", "تخطيط طوارئ"],
+                correctAnswer: 1, // ب
+                explanation: "الخطط الخمسية هي المعيار العالمي للتخطيط متوسط المدى."
+            },
+            {
+                id: 34,
+                type: "mcq",
+                text: "مشاركة المواطنين في التخطيط تعتبر:",
+                options: ["مضيعة للوقت", "إجراء شكلي فقط", "ضرورة لنجاح الخطة وضمان ديمقراطيتها", "غير مسموح بها قانوناً"],
+                correctAnswer: 2, // ج
+                explanation: "المشاركة تضمن التعبير عن الاحتياجات الحقيقية وتدعم الديمقراطية وتضمن استدامة المشروعات."
+            },
+            {
+                id: 35,
+                type: "mcq",
+                text: "أسلوب التخطيط الذي يتدخل 'قبل' وقوع المشكلة لمنع حدوثها هو:",
+                options: ["الأسلوب العلاجي", "الأسلوب الوقائي", "الأسلوب التأهيلي", "الأسلوب الإنشائي"],
+                correctAnswer: 1, // ب
+                explanation: "الهدف منه التحصين ومنع الأسباب التي تؤدي للمشكلة (مثل التطعيمات في الصحة أو التوعية في الاجتماع)."
+            },
+            {
+                id: 36,
+                type: "mcq",
+                text: "التكامل بين مستويات التخطيط (القومي، الإقليمي، المحلي) يسمى:",
+                options: ["تكاملاً أفقياً", "تكاملاً رأسياً", "تكاملاً وظيفياً", "تكاملاً زمنياً"],
+                correctAnswer: 1, // ب
+                explanation: "لأنه يربط بين المستويات من الأعلى (القمة/القومي) إلى الأسفل (القاعدة/المحلي)."
+            },
+            {
+                id: 37,
+                type: "mcq",
+                text: "عملية التأكد من أن التنفيذ يسير وفقاً للخطة الموضوعة وفي الزمن المحدد تسمى:",
+                options: ["التنبؤ", "المتابعة", "التصميم", "التحليل"],
+                correctAnswer: 1, // ب
+                explanation: "المتابعة هي الرقابة المستمرة واللحظية أثناء التنفيذ لاكتشاف الأخطاء مبكراً."
+            },
+            {
+                id: 38,
+                type: "mcq",
+                text: "التخطيط الذي يركز على قطاع معين مثل (التعليم) أو (الصحة) يسمى:",
+                options: ["تخطيط شامل", "تخطيط قطاعي", "تخطيط إقليمي", "تخطيط عالمي"],
+                correctAnswer: 1, // ب
+                explanation: "لأنه يهتم بقطاع وظيفي واحد محدد من قطاعات الدولة."
+            },
+            {
+                id: 39,
+                type: "mcq",
+                text: "البيانات التي تصف السكان من حيث العدد، العمر، النوع تسمى:",
+                options: ["بيانات اقتصادية", "بيانات ديموغرافية (سكانية)", "بيانات ثقافية", "بيانات سياسية"],
+                correctAnswer: 1, // ب
+                explanation: "الديموغرافيا هو علم السكان، وهذه البيانات هي صلب هذا العلم."
+            },
+            {
+                id: 40,
+                type: "mcq",
+                text: "التخطيط في الخدمة الاجتماعية يعتمد على:",
+                options: ["القرارات الفردية", "المنهج العلمي والعمل الجماعي", "الارتجال", "العاطفة"],
+                correctAnswer: 1, // ب
+                explanation: "الخدمة الاجتماعية مهنة مؤسسية تعتمد على العلم ولا مكان فيها للارتجال أو العشوائية."
+            },
+            {
+                id: 41,
+                type: "mcq",
+                text: "الهدف الاستراتيجي هو:",
+                options: ["هدف قصير المدى", "هدف بعيد المدى وشامل", "هدف يومي", "هدف إداري بسيط"],
+                correctAnswer: 1, // ب
+                explanation: "الاستراتيجية ترتبط دائماً بالرؤية الكلية والمدى الزمني الطويل."
+            },
+            {
+                id: 42,
+                type: "mcq",
+                text: "من أدوار المخطط الاجتماعي:",
+                options: ["الخبير", "الممكن (Enabler)", "الوسيط", "كل ما سبق"],
+                correctAnswer: 3, // د
+                explanation: "المخطط يقوم بأدوار متعددة وتتغير حسب الموقف وحجم المشكلة ونوع المجتمع."
+            },
+            {
+                id: 43,
+                type: "mcq",
+                text: "الموارد التي يعتمد عليها التخطيط تشمل:",
+                options: ["الموارد المالية فقط", "الموارد البشرية فقط", "الموارد الطبيعية فقط", "الموارد البشرية والمادية والتنظيمية"],
+                correctAnswer: 3, // د
+                explanation: "التخطيط الناجح يجب أن يحشد كافة أنواع الموارد المتاحة."
+            },
+            {
+                id: 44,
+                type: "mcq",
+                text: "المرحلة التي يتم فيها مقارنة ما تم إنجازه بما كان مخططاً له تسمى:",
+                options: ["مرحلة الإعداد", "مرحلة التقويم", "مرحلة التنبؤ", "مرحلة جمع البيانات"],
+                correctAnswer: 1, // ب
+                explanation: "التقويم هو المحطة الأخيرة (والمستمرة) لقياس مدى النجاح أو الفشل ومعرفة الأسباب."
+            },
+            {
+                id: 45,
+                type: "mcq",
+                text: "التخطيط الذي يتم على مستوى الدولة ككل يسمى:",
+                options: ["تخطيط محلي", "تخطيط قومي", "تخطيط فئوي", "تخطيط قطاعي"],
+                correctAnswer: 1, // ب
+                explanation: "القومي (National) يشمل كافة أرجاء الدولة وسياساتها العامة."
+            },
+            {
+                id: 46,
+                type: "mcq",
+                text: "عندما تفشل الأساليب الوقائية والعلاجية، يلجأ التخطيط للأسلوب:",
+                options: ["التأهيلي", "الإنسحابي", "التجريبي", "العشوائي"],
+                correctAnswer: 0, // أ
+                explanation: "التأهيل يأتي لدمج الفئات التي تضررت أو انحرفت ولم يعد العلاج التقليدي كافياً، مثل تأهيل المعاقين أو المسجونين."
+            },
+            {
+                id: 47,
+                type: "mcq",
+                text: "مبدأ 'الواقعية' في التخطيط يعني:",
+                options: ["الاعتماد على الخيال", "تناسب الأهداف مع الإمكانيات المتاحة", "تجاهل المشكلات الحالية", "وضع أهداف مستحيلة"],
+                correctAnswer: 1, // ب
+                explanation: "لا فائدة من خطة طموحة جداً لا تملك الدولة موارد لتنفيذها."
+            },
+            {
+                id: 48,
+                type: "mcq",
+                text: "يعد 'تحديد الأولويات' ضرورياً في التخطيط بسبب:",
+                options: ["محدودية الموارد وتعدد الاحتياجات", "وفرة الموارد", "قلة المشكلات", "عدم أهمية التخطيط"],
+                correctAnswer: 0, // أ
+                explanation: "بما أننا لا نستطيع تلبية كل الحاجات مرة واحدة بسبب نقص الموارد، يجب ترتيبها حسب الأهمية (الأولويات)."
+            },
+            {
+                id: 49,
+                type: "mcq",
+                text: "التخطيط 'من أسفل إلى أعلى' يعني:",
+                options: ["التخطيط المركزي البحت", "أن تبدأ المقترحات من المستوى المحلي (القاعدة) إلى المستوى القومي", "فرض القرارات من الوزارة", "تجاهل المحليات"],
+                correctAnswer: 1, // ب
+                explanation: "هذا هو جوهر التخطيط اللامركزي والديمقراطي، حيث ينبع القرار من احتياجات الناس الفعلية."
+            },
+            {
+                id: 50,
+                type: "mcq",
+                text: "المسؤولية الاجتماعية للمخطط تعني:",
+                options: ["الالتزام بأخلاقيات المهنة ومصالح المجتمع", "العمل لمصلحة خاصة", "تحقيق الربح المادي فقط", "التحيز لفئة معينة"],
+                correctAnswer: 0, // أ
+                explanation: "المخطط مؤتمن على مصالح المجتمع ويجب أن يراعي القيم والعدالة الاجتماعية."
+            },
+            {
+                id: 51,
+                type: "mcq",
+                text: "من شروط البيانات الجيدة للتخطيط:",
+                options: ["الدقة والحداثة", "الكفاية والشمول", "أن تكون متاحة في الوقت المناسب", "كل ما سبق"],
+                correctAnswer: 3, // د
+                explanation: "البيانات القديمة أو الناقصة أو غير الدقيقة تؤدي إلى خطة فاشلة حتماً."
+            },
+            {
+                id: 52,
+                type: "mcq",
+                text: "المدخلات (Inputs) في نظام التخطيط تشمل:",
+                options: ["القرارات النهائية", "الموارد والاحتياجات والبيانات", "الخدمات المقدمة", "رضا المنتفعين"],
+                correctAnswer: 1, // ب
+                explanation: "المدخلات هي كل ما نبدأ به العملية التخطيطية قبل المعالجة."
+            },
+            {
+                id: 53,
+                type: "mcq",
+                text: "المخرجات (Outputs) في التخطيط هي:",
+                options: ["البيانات الخام", "الخدمات والبرامج التي تم تنفيذها", "فريق العمل", "الأجهزة والمعدات"],
+                correctAnswer: 1, // ب
+                explanation: "المخرجات هي النتاج المباشر للعملية (عدد مدارس بنيت، عدد حالات عولجت)."
+            },
+            {
+                id: 54,
+                type: "mcq",
+                text: "التخطيط 'اللامركزي' يمنح سلطات أكبر لـ:",
+                options: ["الحكومة المركزية", "الوزارات السيادية", "الوحدات المحلية والأقاليم", "الشركات الأجنبية"],
+                correctAnswer: 2, // ج
+                explanation: "اللامركزية تعني تفويض السلطة وصنع القرار للمستويات المحلية الأقرب للمشكلة."
+            },
+            {
+                id: 55,
+                type: "mcq",
+                text: "التغذية العكسية (Feedback) في التخطيط تفيد في:",
+                options: ["تصحيح المسار وتعديل الخطة", "إيقاف العمل", "زيادة التكلفة", "تجاهل الأخطاء"],
+                correctAnswer: 0, // أ
+                explanation: "هي المعلومات الراجعة التي توضح هل نحن نسير صح أم خطأ، لنقوم بالتعديل."
+            },
+            {
+                id: 56,
+                type: "mcq",
+                text: "التخطيط للطوارئ والأزمات يتسم بـ:",
+                options: ["البطء الشديد", "سرعة اتخاذ القرار والمرونة العالية", "الجمود والروتين", "المدى الزمني الطويل"],
+                correctAnswer: 1, // ب
+                explanation: "الأزمة تتطلب استجابة فورية لا تحتمل التأخير أو التعقيدات الروتينية."
+            },
+            {
+                id: 57,
+                type: "mcq",
+                text: "التخطيط 'المكاني' يهتم بـ:",
+                options: ["توزيع المشروعات والخدمات جغرافياً بشكل عادل", "الزمن فقط", "التكلفة المالية فقط", "الهيكل الإداري"],
+                correctAnswer: 0, // أ
+                explanation: "البعد المكاني يضمن وصول التنمية لكل المناطق وليس تركزها في العاصمة فقط."
+            },
+            {
+                id: 58,
+                type: "mcq",
+                text: "الهدف النهائي للتخطيط الاجتماعي هو:",
+                options: ["تحقيق الرفاهية وجودة الحياة للإنسان", "بناء المنشآت الخرسانية", "توفير المال للدولة", "زيادة عدد السكان"],
+                correctAnswer: 0, // أ
+                explanation: "الإنسان هو وسيلة التنمية وهدفها النهائي، وكل المشروعات يجب أن تصب في مصلحته."
+            },
+            {
+                id: 59,
+                type: "mcq",
+                text: "من صعوبات التخطيط في الدول النامية:",
+                options: ["نقص البيانات الدقيقة", "قلة الكوادر الفنية المدربة", "نقص التمويل", "كل ما سبق"],
+                correctAnswer: 3, // د
+                explanation: "تعاني الدول النامية غالباً من 'الثالوث المعرقل': ضعف البيانات، ضعف التمويل، وضعف الخبرات."
+            },
+            {
+                id: 60,
+                type: "mcq",
+                text: "الفرق بين الخطة والبرنامج:",
+                options: ["الخطة أعم وأشمل والبرنامج جزء تنفيذي منها", "البرنامج أكبر من الخطة", "لا يوجد فرق", "الخطة قصيرة المدى والبرنامج طويل المدى"],
+                correctAnswer: 0, // أ
+                explanation: "الخطة تترجم إلى مجموعة برامج، والبرنامج يترجم إلى مجموعة مشروعات."
+            },
+            {
+                id: 61,
+                type: "mcq",
+                text: "أي مما يلي لا يعتبر من خصائص التخطيط الجيد؟",
+                options: ["الواقعية", "الاستمرارية", "الجمود والثبات المطلق", "الشمول"],
+                correctAnswer: 2, // ج
+                explanation: "الجمود يعني الفشل عند أول عقبة، التخطيط الجيد يجب أن يكون مرناً."
+            },
+            {
+                id: 62,
+                type: "mcq",
+                text: "التخطيط الذي يهتم بالمستويات الإدارية العليا فقط ويهمل القاعدة يسمى:",
+                options: ["تخطيط ديمقراطي", "تخطيط مركزي (من أعلى لأسفل)", "تخطيط تشاركي", "تخطيط محلي"],
+                correctAnswer: 1, // ب
+                explanation: "في هذا النوع، تأتي القرارات كأوامر من القيادة دون استشارة القاعدة الشعبية."
+            },
+            {
+                id: 63,
+                type: "mcq",
+                text: "'تحديد المشكلة' يعتبر جزءاً من مرحلة:",
+                options: ["الدراسة وجمع البيانات", "وضع الخطة", "التنفيذ", "التقويم النهائي"],
+                correctAnswer: 0, // أ
+                explanation: "أول خطوة هي تشخيص الواقع وتحديد المشكلة بدقة قبل وضع أي حلول."
+            },
+            {
+                id: 64,
+                type: "mcq",
+                text: "التخطيط الاجتماعي يساهم في:",
+                options: ["زيادة الفوارق الطبقية", "العدالة الاجتماعية وسوء توزيع الدخل", "العدالة الاجتماعية وتكافؤ الفرص", "هدر الموارد"],
+                correctAnswer: 2, // ج
+                explanation: "من أهداف التخطيط إعادة توزيع الدخل والخدمات لتقليل الفوارق بين الطبقات والأقاليم."
+            },
+            {
+                id: 65,
+                type: "mcq",
+                text: "المستوى الذي يقوم فيه المخطط بوضع السياسات العامة للدولة هو:",
+                options: ["مستوى الممارس", "مستوى الخبير", "مستوى الطالب", "مستوى المشرف"],
+                correctAnswer: 1, // ب
+                explanation: "(حسب الفصل السادس) الخبير هو من يمتلك المؤهلات العليا (دكتوراه) والخبرة لرسم السياسات العامة وتحليلها."
+            },
+            {
+                id: 66,
+                type: "mcq",
+                text: "البيانات الكمية هي التي:",
+                options: ["تعتمد على الوصف اللفظي", "يُعبر عنها بالأرقام والإحصاءات", "تعتمد على الانطباعات", "غير مهمة"],
+                correctAnswer: 1, // ب
+                explanation: "الكمي (Quantitative) يعني عدداً ورقماً (مثل: 50 مدرسة، 1000 طالب)."
+            },
+            {
+                id: 67,
+                type: "mcq",
+                text: "أحد مستويات المشاركة الذي يكون فيه للمواطنين سلطة اتخاذ القرار والشراكة الكاملة:",
+                options: ["المشاركة الصورية", "العلاج", "الشراكة (Partnership)", "الإخبار"],
+                correctAnswer: 2, // ج
+                explanation: "الشراكة هي قمة هرم المشاركة الفعالة، حيث يكون المواطن شريكاً وليس مجرد متلقٍ."
+            },
+            {
+                id: 68,
+                type: "mcq",
+                text: "من معوقات المشاركة في التخطيط:",
+                options: ["المركزية الشديدة", "نقص الوعي لدى المواطنين", "سيطرة النخبة", "كل ما سبق"],
+                correctAnswer: 3, // د
+                explanation: "كل هذه العوامل تمنع المواطن العادي من إبداء رأيه أو التأثير في القرار."
+            },
+            {
+                id: 69,
+                type: "mcq",
+                text: "التخطيط الذي يوازن بين الاحتياجات الاقتصادية والاجتماعية يسمى:",
+                options: ["التخطيط المتوازن", "التخطيط المادي", "التخطيط العشوائي", "التخطيط الجزئي"],
+                correctAnswer: 0, // أ
+                explanation: "التنمية الحقيقية تسير على قدمين: التقدم الاقتصادي والتقدم الاجتماعي معاً."
+            },
+            {
+                id: 70,
+                type: "mcq",
+                text: "المتابعة 'المالية' تهتم بـ:",
+                options: ["جودة الخدمة", "مدى الالتزام ببنود الميزانية والصرف", "عدد الموظفين", "رضا الجمهور"],
+                correctAnswer: 1, // ب
+                explanation: "المتابعة المالية تركز على التدفقات النقدية: هل صرفنا المبلغ المحدد في الغرض المحدد أم لا."
+            }
+        ];
+
+    </script>
+    <script>
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function createConfetti() {
+            const container = document.getElementById('confetti-container');
+            const colors = ['#e67e22', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6', '#e74c3c'];
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    if (Math.random() > 0.5) confetti.style.borderRadius = '50%';
+                    container.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 15);
+            }
+        }
+
+        // ============================================
+        // THEME MANAGEMENT
+        // ============================================
+        const THEME_KEY = 'exam_theme';
+        function setTheme(name) {
+            document.body.classList.remove('light-mode', 'pro-mode', 'contrast-mode');
+            if (name) document.body.classList.add(name);
+            localStorage.setItem(THEME_KEY, name);
+        }
+        function loadTheme() {
+            const saved = localStorage.getItem(THEME_KEY);
+            if (saved) setTheme(saved);
+        }
+
+        // ============================================
+        // MIND MAP
+        // ============================================
+        function openMindMap() {
+            document.getElementById('landing-page').style.display = 'none';
+            document.getElementById('mindmap-page').style.display = 'block';
+        }
+
+        function closeMindMap() {
+            document.getElementById('mindmap-page').style.display = 'none';
+            document.getElementById('landing-page').style.display = 'flex';
+        }
+
+        function showMindMapTab(tabNum) {
+            document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx === tabNum - 1);
+            });
+            document.querySelectorAll('.mindmap-tab-content').forEach((content, idx) => {
+                content.classList.toggle('active', idx === tabNum - 1);
+            });
+        }
+
+        function toggleNode(node) {
+            node.classList.toggle('collapsed');
+        }
+
+        // ============================================
+        // GLOBAL STATE
+        // ============================================
+        let shuffledQuestions = [];
+        let currentPage = 1;
+        const questionsPerPage = 10;
+        let totalPages = 1;
+        let timerInterval = null;
+        let userAnswers = {};
+        let score = 0;
+        let currentMode = 'practice';
+
+        // ============================================
+        // LOCAL STORAGE
+        // ============================================
+        const STORAGE_KEY = 'exam_v4';
+        const TIME_KEY = 'exam_time';
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ userAnswers, score, currentMode }));
+        }
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const data = JSON.parse(saved);
+                userAnswers = data.userAnswers || {};
+                score = data.score || 0;
+                currentMode = data.currentMode || 'practice';
+                return true;
+            }
+            return false;
+        }
+        function saveTime(t) { localStorage.setItem(TIME_KEY, t); }
+        function loadTime() { const t = localStorage.getItem(TIME_KEY); return t ? parseInt(t) : null; }
+        function clearState() { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(TIME_KEY); }
+
+        // ============================================
+        // MODE SWITCHING
+        // ============================================
+        function startMode(mode) {
+            currentMode = mode;
+            document.getElementById('landing-page').style.display = 'none';
+            document.getElementById('exam-interface').style.display = 'block';
+
+            const title = document.getElementById('mode-title');
+            const instructions = document.getElementById('mode-instructions');
+            const liveScore = document.getElementById('score-live-container');
+
+            if (mode === 'practice') {
+                title.textContent = 'وضع التدريب';
+                instructions.innerHTML = `
+            <li>عدد الأسئلة: <strong>70</strong> سؤالاً.</li>
+            <li>الإجابة والتعليل يظهران <strong style="color:var(--success-color)">فوراً</strong>.</li>
+        `;
+                liveScore.style.display = 'block';
+            } else {
+                title.textContent = 'وضع الامتحان';
+                instructions.innerHTML = `
+            <li>عدد الأسئلة: <strong>70</strong> | المدة: <strong>ساعتان</strong></li>
+            <li>النتيجة تظهر في <strong style="color:var(--primary-color)">النهاية فقط</strong>.</li>
+        `;
+                liveScore.style.display = 'none';
+            }
+
+            initExam();
+        }
+
+        function backToMenu() {
+            if (Object.keys(userAnswers).length > 0 && !confirm('سيتم فقدان إجاباتك. متأكد؟')) return;
+            stopTimer();
+            clearState();
+            userAnswers = {};
+            score = 0;
+            currentPage = 1;
+            document.getElementById('exam-interface').style.display = 'none';
+            document.getElementById('landing-page').style.display = 'flex';
+            document.getElementById('submit-btn').style.display = 'inline-flex';
+            document.getElementById('pagination-controls').style.display = 'flex';
+            const nav = document.getElementById('question-navigator');
+            if (nav) nav.style.display = '';
+        }
+
+        // ============================================
+        // PROGRESS & SCORE
+        // ============================================
+        function updateProgress() {
+            const answered = Object.keys(userAnswers).length;
+            const total = questions.length;
+            document.getElementById('progress-bar').style.width = (answered / total * 100) + '%';
+            document.getElementById('progress-text').textContent = `${answered} / ${total}`;
+        }
+
+        function updateLiveScore() {
+            const total = questions.length;
+            document.getElementById('live-score').textContent = score;
+            document.getElementById('live-total').textContent = total;
+            document.getElementById('live-percentage').textContent = Math.round(score / total * 100);
+        }
+
+        // ============================================
+        // NAVIGATOR
+        // ============================================
+        function updateNavigator() {
+            const container = document.getElementById('nav-buttons');
+            if (!container) return;
+            container.innerHTML = '';
+
+            shuffledQuestions.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.classList.add('nav-btn');
+                btn.textContent = idx + 1;
+
+                if (userAnswers[q.id]) {
+                    btn.classList.add(currentMode === 'practice'
+                        ? (userAnswers[q.id].isCorrect ? 'correct' : 'wrong')
+                        : 'answered');
+                }
+
+                const ps = (currentPage - 1) * questionsPerPage;
+                if (idx >= ps && idx < ps + questionsPerPage) btn.classList.add('current');
+
+                btn.onclick = () => {
+                    goToPage(Math.floor(idx / questionsPerPage) + 1);
+                    setTimeout(() => {
+                        const card = document.querySelector(`.question-card[data-id="${q.id}"]`);
+                        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // ============================================
+        // PAGINATION
+        // ============================================
+        function showAllQuestions() {
+            document.querySelectorAll('.question-card').forEach(card => {
+                card.classList.add('visible');
+            });
+            // Hide pagination
+            const pagination = document.getElementById('pagination-controls');
+            if (pagination) pagination.style.display = 'none';
+        }
+
+        // ============================================
+        // ANSWER HANDLING
+        // ============================================
+        function checkAnswer(qId, ans) {
+            const q = questions.find(x => x.id === qId);
+            if (!q) return false;
+            return q.type === 'tf' ? ans === q.correctAnswer : parseInt(ans) === q.correctAnswer;
+        }
+
+        function showFeedback(qId, correct) {
+            const q = questions.find(x => x.id === qId);
+            const card = document.querySelector(`.question-card[data-id="${qId}"]`);
+            const exp = document.getElementById(`exp-${qId}`);
+            const status = card.querySelector('.question-status');
+
+            card.querySelectorAll('input').forEach(i => { i.disabled = true; i.parentElement.classList.add('disabled'); });
+
+            const correctText = q.type === 'tf'
+                ? (q.correctAnswer === 'true' ? 'صح' : 'خطأ')
+                : q.options[q.correctAnswer];
+            exp.querySelector('.correct-text-answer').textContent = correctText;
+
+            if (correct) {
+                card.classList.add('correct');
+                status.textContent = '✓';
+                status.style.color = 'var(--success-color)';
+                exp.classList.add('correct-exp');
+            } else {
+                card.classList.add('wrong');
+                status.textContent = '✗';
+                status.style.color = 'var(--error-color)';
+                exp.classList.add('wrong-exp');
+                card.querySelectorAll('.option-label').forEach(lbl => {
+                    const inp = lbl.querySelector('input');
+                    const isCorrect = q.type === 'tf'
+                        ? inp.value === q.correctAnswer
+                        : parseInt(inp.value) === q.correctAnswer;
+                    if (isCorrect) lbl.classList.add('correct-answer');
+                });
+            }
+            exp.style.display = 'block';
+        }
+
+        // ============================================
+        // RENDER QUESTIONS
+        // ============================================
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            shuffledQuestions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.classList.add('question-card');
+                card.dataset.id = q.id;
+
+                let opts = '<div class="options-group">';
+                if (q.type === 'tf') {
+                    opts += `<label class="option-label"><input type="radio" name="q${q.id}" value="true"><span>صح</span></label>`;
+                    opts += `<label class="option-label"><input type="radio" name="q${q.id}" value="false"><span>خطأ</span></label>`;
+                } else {
+                    q.options.forEach((o, i) => {
+                        opts += `<label class="option-label"><input type="radio" name="q${q.id}" value="${i}"><span>${o}</span></label>`;
+                    });
+                }
+                opts += '</div>';
+
+                card.innerHTML = `
+            <div class="question-header">
+                <span>📝 سؤال ${idx + 1}</span>
+                <span class="question-status"></span>
+            </div>
+            <div class="question-text">${q.text}</div>
+            ${opts}
+            <div class="explanation" id="exp-${q.id}">
+                <strong>✅ الإجابة: <span class="correct-text-answer"></span></strong><br><br>
+                <strong>📖 التعليل:</strong> ${q.explanation}
+            </div>
+        `;
+                container.appendChild(card);
+            });
+
+            document.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.addEventListener('change', e => {
+                    const qId = parseInt(e.target.name.replace('q', ''));
+                    if (userAnswers[qId]) return;
+
+                    const ans = e.target.value;
+                    const correct = checkAnswer(qId, ans);
+
+                    e.target.parentElement.classList.add(currentMode === 'practice'
+                        ? (correct ? 'correct-answer' : 'wrong-answer')
+                        : 'selected');
+
+                    userAnswers[qId] = { answer: ans, isCorrect: correct };
+                    if (correct) score++;
+
+                    if (currentMode === 'practice') {
+                        showFeedback(qId, correct);
+                    } else {
+                        const card = e.target.closest('.question-card');
+                        card.querySelectorAll('input').forEach(i => { i.disabled = true; i.parentElement.classList.add('disabled'); });
+                    }
+
+                    saveState();
+                    updateProgress();
+                    updateLiveScore();
+                    updateNavigator();
+                });
+            });
+        }
+
+        // ============================================
+        // TIMER
+        // ============================================
+        function startTimer(initial) {
+            let timeLeft = initial;
+            const el = document.getElementById('timer');
+
+            timerInterval = setInterval(() => {
+                const h = Math.floor(timeLeft / 3600);
+                const m = Math.floor((timeLeft % 3600) / 60);
+                const s = timeLeft % 60;
+                el.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+                el.classList.toggle('warning', timeLeft <= 600 && timeLeft > 60);
+                el.classList.toggle('danger', timeLeft <= 60);
+
+                if (timeLeft <= 0) { clearInterval(timerInterval); finishExam(); }
+                if (timeLeft % 10 === 0) saveTime(timeLeft);
+                timeLeft--;
+            }, 1000);
+        }
+        function stopTimer() { if (timerInterval) clearInterval(timerInterval); }
+
+        // ============================================
+        // CONFIRM & FINISH
+        // ============================================
+        function confirmSubmit() {
+            const total = questions.length;
+            const pct = Math.round(score / total * 100);
+            document.getElementById('answered-count').textContent = score;
+            document.getElementById('final-score-preview').textContent = pct + '%';
+            document.getElementById('final-score-preview').classList.toggle('failed', pct < 50);
+            document.getElementById('confirm-modal').style.display = 'flex';
+        }
+        function closeConfirmModal() { document.getElementById('confirm-modal').style.display = 'none'; }
+
+        function finishExam() {
+            stopTimer();
+            closeConfirmModal();
+
+            const total = questions.length;
+            const pct = Math.round(score / total * 100);
+
+            // Show all feedback in exam mode
+            if (currentMode === 'exam') {
+                shuffledQuestions.forEach(q => {
+                    const data = userAnswers[q.id];
+                    if (data) {
+                        const card = document.querySelector(`.question-card[data-id="${q.id}"]`);
+                        const sel = card.querySelector(`input[value="${data.answer}"]`);
+                        if (sel) {
+                            sel.parentElement.classList.remove('selected');
+                            sel.parentElement.classList.add(data.isCorrect ? 'correct-answer' : 'wrong-answer');
+                        }
+                        showFeedback(q.id, data.isCorrect);
+                    } else {
+                        // Unanswered
+                        const question = questions.find(x => x.id === q.id);
+                        const card = document.querySelector(`.question-card[data-id="${q.id}"]`);
+                        const exp = document.getElementById(`exp-${q.id}`);
+                        const correctText = question.type === 'tf'
+                            ? (question.correctAnswer === 'true' ? 'صح' : 'خطأ')
+                            : question.options[question.correctAnswer];
+                        exp.querySelector('.correct-text-answer').textContent = correctText;
+                        card.querySelectorAll('.option-label').forEach(lbl => {
+                            const inp = lbl.querySelector('input');
+                            const isCorrect = question.type === 'tf'
+                                ? inp.value === question.correctAnswer
+                                : parseInt(inp.value) === question.correctAnswer;
+                            if (isCorrect) lbl.classList.add('correct-answer');
+                        });
+                        exp.style.display = 'block';
+                        card.classList.add('wrong');
+                    }
+                });
+            }
+
+            document.querySelectorAll('.question-card').forEach(c => c.classList.add('visible'));
+            document.getElementById('pagination-controls').style.display = 'none';
+            document.getElementById('submit-btn').style.display = 'none';
+            const nav = document.getElementById('question-navigator');
+            if (nav) nav.style.display = 'none';
+
+            if (pct >= 85) createConfetti();
+            clearState();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            setTimeout(() => {
+                alert(pct >= 50
+                    ? `🎉 مبروك! ${pct}% (${score}/${total})`
+                    : `😔 ${pct}% (${score}/${total})\nحاول مرة أخرى!`);
+            }, 400);
+        }
+
+        // ============================================
+        // INIT EXAM
+        // ============================================
+        function initExam() {
+            shuffledQuestions = shuffleArray(questions);
+            renderQuestions();
+            showAllQuestions();
+            updateProgress();
+            updateLiveScore();
+            updateNavigator();
+            startTimer(loadTime() || 7200);
+        }
+
+        // ============================================
+        // INIT
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            setTimeout(() => document.getElementById('loading-screen').classList.add('hidden'), 600);
+
+            document.getElementById('next-page-btn')?.addEventListener('click', nextPage);
+            document.getElementById('prev-page-btn')?.addEventListener('click', prevPage);
+        });
+
+        // Global
+        window.setTheme = setTheme;
+        window.startMode = startMode;
+        window.backToMenu = backToMenu;
+        window.openMindMap = openMindMap;
+        window.closeMindMap = closeMindMap;
+        window.showMindMapTab = showMindMapTab;
+        window.toggleNode = toggleNode;
+        window.confirmSubmit = confirmSubmit;
+        window.closeConfirmModal = closeConfirmModal;
+        window.finishExam = finishExam;
+
+    </script>
+</body>
+
+</html>

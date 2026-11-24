@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>العمليات المهنية للعمل مع الجماعات - الامتحان الرابع</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link rel="stylesheet" href="shared/styles.css">
+</head>
+
+<body>
+
+    <div id="loading-screen">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <h2>جاري تحميل الامتحان...</h2>
+            <p>إعداد 70 سؤالاً</p>
+        </div>
+    </div>
+
+    <div id="confetti-container"></div>
+
+    <div class="bg-animation">
+        <div class="shape circle shape-1"></div>
+        <div class="shape square shape-2"></div>
+        <div class="shape circle shape-3"></div>
+        <div class="shape square shape-4"></div>
+    </div>
+
+    <div id="landing-page">
+        <div class="landing-container">
+            <div class="landing-header">
+                <h1><i class="fas fa-graduation-cap"></i> العمليات المهنية للعمل مع الجماعات - الامتحان الرابع</h1>
+                <p>النموذج المتقدم - تطبيقات ونظريات</p>
+            </div>
+
+            <div class="mode-cards">
+                <div class="mode-card exam-card" onclick="startExam()">
+                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                    <h2>ابدأ الامتحان</h2>
+                    <p>70 سؤال - صح وخطأ + اختيار من متعدد</p>
+                    <div class="card-buttons">
+                        <button class="card-btn btn-exam">
+                            <i class="fas fa-play"></i> ابدأ الآن
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="landing-theme-switcher">
+                <span>المظهر:</span>
+                <button onclick="setTheme('')" title="داكن"><i class="fas fa-moon"></i></button>
+                <button onclick="setTheme('light-mode')" title="فاتح"><i class="fas fa-sun"></i></button>
+                <button onclick="setTheme('pro-mode')" title="Pro"><i class="fas fa-gem"></i></button>
+                <button onclick="setTheme('contrast-mode')" title="تباين"><i class="fas fa-adjust"></i></button>
+            </div>
+            <div style="margin-top: 2rem; opacity: 0.7; font-size: 0.9rem; direction: ltr; font-family: sans-serif;">
+                Created by Hazem Anter
+            </div>
+        </div>
+    </div>
+
+    <div id="exam-interface" style="display: none;">
+
+        <div id="progress-bar-container">
+            <div id="progress-bar"></div>
+            <span id="progress-text">0 / 70</span>
+        </div>
+
+        <header>
+            <div class="header-content">
+                <button class="back-btn" onclick="backToMenu()" title="العودة"><i
+                        class="fas fa-arrow-right"></i></button>
+                <div class="theme-dropdown">
+                    <button type="button" id="theme-toggle-btn" title="المظهر" onclick="toggleThemeDropdown(event)"><i
+                            class="fas fa-palette"></i></button>
+                    <div class="theme-menu">
+                        <button onclick="setTheme('')"><i class="fas fa-moon"></i> داكن</button>
+                        <button onclick="setTheme('light-mode')"><i class="fas fa-sun"></i> فاتح</button>
+                        <button onclick="setTheme('pro-mode')"><i class="fas fa-gem"></i> Pro</button>
+                        <button onclick="setTheme('contrast-mode')"><i class="fas fa-adjust"></i> تباين</button>
+                    </div>
+                </div>
+                <h1>الامتحان الرابع</h1>
+                <div class="score-box" id="header-score-box">
+                    <i class="fas fa-chart-pie"></i>
+                    <span class="score-value" id="header-score">0</span>/<span id="header-total">70</span>
+                </div>
+                <div id="timer-container">
+                    <i class="fas fa-clock"></i>
+                    <span id="timer">02:00:00</span>
+                </div>
+            </div>
+        </header>
+
+        <div id="question-navigator">
+            <div class="nav-header">
+                <i class="fas fa-list-ol"></i>
+                <span>الأسئلة</span>
+            </div>
+            <div id="nav-buttons"></div>
+        </div>
+
+        <main class="container">
+            <div class="exam-instructions" id="exam-instructions">
+                <h2><i class="fas fa-info-circle"></i> <span id="mode-title">ملاحظات</span></h2>
+                <ul id="mode-instructions">
+                    <li>الإجابة والتعليل يظهران <strong style="color:var(--success-color)">فوراً</strong> بعد الحل.</li>
+                    <li>الأسئلة مقسمة: صح/خطأ ثم اختيار من متعدد.</li>
+                </ul>
+            </div>
+
+            <form id="exam-form">
+                <div id="questions-container"></div>
+            </form>
+        </main>
+
+        <!-- Mobile Navigation Toggle -->
+        <button class="mobile-nav-toggle" onclick="toggleMobileNavigator()" aria-label="قائمة الأسئلة">
+            <i class="fas fa-list-ol"></i>
+        </button>
+
+        <footer>
+            <div class="score-live" id="score-live-container">
+                <span>النتيجة: </span>
+                <strong id="live-score">0</strong>/<strong id="live-total">70</strong>
+                (<span id="live-percentage">0</span>%)
+            </div>
+            <button id="submit-btn" onclick="confirmSubmit()">
+                <i class="fas fa-flag-checkered"></i> إنهاء
+            </button>
+        </footer>
+    </div>
+
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content confirm-modal-content">
+            <i class="fas fa-flag-checkered finish-icon"></i>
+            <h2>إنهاء الامتحان</h2>
+            <div class="final-score-preview">
+                <div class="score-big" id="final-score-preview">0%</div>
+            </div>
+            <p>إجاباتك الصحيحة: <strong><span id="answered-count">0</span></strong> من 70</p>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeConfirmModal()"><i class="fas fa-arrow-right"></i>
+                    العودة</button>
+                <button class="btn-confirm" onclick="finishExam()"><i class="fas fa-check"></i> إنهاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // === القسم الأول: أسئلة الصواب والخطأ (1-35) ===
+            { id: 1, type: "tf", text: "التفاعل الاجتماعي داخل الجماعة هو عملية تحدث من طرف واحد (من القائد للأعضاء).", correctAnswer: "false", explanation: "التفاعل عملية \"متبادلة\" (ثنائية أو جماعية) وتأثير متبادل بين جميع الأطراف، وليس اتجاهاً واحداً." },
+            { id: 2, type: "tf", text: "يعتبر \"التقويم\" في خدمة الجماعة غاية نهائية نسعى للوصول إليها.", correctAnswer: "false", explanation: "التقويم \"وسيلة\" لتحسين الأداء وتطوير العمل، وليس غاية بحد ذاته." },
+            { id: 3, type: "tf", text: "من حق الأخصائي الاجتماعي تعديل قيم المجتمع إذا تعارضت مع برنامج الجماعة.", correctAnswer: "false", explanation: "الأخصائي يحترم قيم المجتمع ولا يصادمها؛ البرنامج هو الذي يجب أن يراعى القيم المجتمعية لينجح." },
+            { id: 4, type: "tf", text: "\"التقرير التحليلي\" يعتبر أهم أنواع التقارير في طريقة العمل مع الجماعات.", correctAnswer: "true", explanation: "لأنه يعكس جوهر العمل المهني (الربط بين النظرية والتطبيق) ويستخدم للتوجيه والإشراف المستمر." },
+            { id: 5, type: "tf", text: "في المعسكرات، يجب إلغاء فترات الراحة لضمان الاستفادة القصوى من الوقت.", correctAnswer: "false", explanation: "الجدول المضغوط يرهق الأعضاء ويقلل الاستفادة. التوازن بين النشاط والراحة ضروري جداً." },
+            { id: 6, type: "tf", text: "\"القيادة\" هي القدرة على التأثير في الآخرين لتوجيه جهودهم نحو هدف مشترك.", correctAnswer: "true", explanation: "هذا هو التعريف العلمي الدقيق للقيادة (التأثير + الهدف)." },
+            { id: 7, type: "tf", text: "يستخدم \"مقياس العلاقات الاجتماعية\" (السوسيومتري) لقياس ذكاء الأعضاء.", correctAnswer: "false", explanation: "يقيس \"العلاقات\" (الحب، الكره، التفضيل) ولا علاقة له بقياس الذكاء أو القدرات العقلية." },
+            { id: 8, type: "tf", text: "من مهارات الأخصائي \"استخدام الصمت\" بشكل وظيفي أثناء المناقشة.", correctAnswer: "true", explanation: "الصمت قد يكون لحظة تفكير عميق للأعضاء، وتدخّل الأخصائي بقطع الصمت قد يفسد هذه اللحظة." },
+            { id: 9, type: "tf", text: "التقويم \"النهائي\" يغني تماماً عن التقويم \"التتبعي\".", correctAnswer: "false", explanation: "لكل منهما وظيفة؛ التتبعي يصحح المسار \"أثناء\" العمل، والنهائي يحكم على النتيجة \"بعد\" الانتهاء." },
+            { id: 10, type: "tf", text: "الأخصائي الاجتماعي هو الشخص الوحيد المسؤول عن وضع أهداف الجماعة.", correctAnswer: "false", explanation: "الأهداف توضع \"بالمشاركة\" مع الأعضاء لتكون معبرة عنهم ويتحمسوا لتحقيقها." },
+            { id: 11, type: "tf", text: "\"العلاج البيئي\" يركز على تعديل اتجاهات العضو الداخلية.", correctAnswer: "false", explanation: "العلاج البيئي يركز على تعديل \"الظروف الخارجية\" المحيطة بالعضو (مدرسة، أسرة، إمكانيات)." },
+            { id: 12, type: "tf", text: "تعتبر \"الرحلات\" مجرد نشاط ترفيهي لا يتطلب إعداداً تربوياً.", correctAnswer: "false", explanation: "الرحلة برنامج تربوي يحتاج لتخطيط دقيق وأهداف (تعليمية، اجتماعية) وإلا تحولت لفوضى." },
+            { id: 13, type: "tf", text: "التسجيل يساعد الأخصائي الجديد على فهم تاريخ الجماعة وبدء العمل من حيث انتهى السابقون.", correctAnswer: "true", explanation: "يضمن \"استمرارية\" الخدمة وعدم البدء من الصفر مع كل تغيير وظيفي." },
+            { id: 14, type: "tf", text: "من سمات الجماعة الناضجة وجود \"معايير\" واضحة يلتزم بها الجميع.", correctAnswer: "true", explanation: "المعايير (Norms) هي الضوابط التي تحفظ كيان الجماعة وتميزها." },
+            { id: 15, type: "tf", text: "نموذج \"فليدمان\" في التقويم يهمل استخدام البحث العلمي.", correctAnswer: "false", explanation: "بالعكس، نموذج فليدمان قائم أساساً على دمج خطوات \"البحث العلمي\" في الممارسة المهنية." },
+            { id: 16, type: "tf", text: "\"الملاحظة البسيطة\" تعتمد على استخدام أدوات تسجيل دقيقة وقوائم مراجعة.", correctAnswer: "false", explanation: "هذه الملاحظة \"المنظمة\" أو المقننة. البسيطة تكون عابرة وبلا أدوات." },
+            { id: 17, type: "tf", text: "كلما زاد التماسك في الجماعة، زادت قدرتها على مواجهة الضغوط الخارجية.", correctAnswer: "true", explanation: "التماسك يعمل كـ \"درع واقي\" يحمي الجماعة من التفكك عند الأزمات." },
+            { id: 18, type: "tf", text: "التقرير \"القصصي\" يكتب بأسلوب أدبي يعتمد على الخيال.", correctAnswer: "false", explanation: "يكتب بأسلوب \"واقعي\" يسرد الحقائق كما هي، والخيال ممنوع في التقارير المهنية." },
+            { id: 19, type: "tf", text: "من أهداف البرنامج مساعدة العضو على احترام الفروق الفردية وتقبل الآخرين.", correctAnswer: "true", explanation: "هدف اجتماعي وتربوي أساسي (التسامح والقبول)." },
+            { id: 20, type: "tf", text: "\"القياس\" (Measurement) يعطي وصفاً كيفياً للنتائج (مثل جيد، ممتاز).", correctAnswer: "false", explanation: "القياس يعطي وصفاً \"كمياً\" (أرقام ودرجات)، أما التقدير اللفظي فهو وصف نوعي." },
+            { id: 21, type: "tf", text: "يجب على الأخصائي تلبية كل رغبات الأعضاء حتى لو كانت غير قانونية لكسب ودهم.", correctAnswer: "false", explanation: "تلبية الرغبات مقيدة بـ \"وظيفة المؤسسة\" و\"المعايير الأخلاقية والقانونية\"." },
+            { id: 22, type: "tf", text: "الهدف من \"الجزء التخطيطي\" هو نقد ما حدث في الاجتماع السابق.", correctAnswer: "false", explanation: "النقد والتقييم مكانه \"الجزء التحليلي\". التخطيطي يركز على \"المستقبل\" (ماذا سنفعل؟)." },
+            { id: 23, type: "tf", text: "\"صراع الأدوار\" يحدث عندما يطلب من العضو القيام بدورين متناقضين في وقت واحد.", correctAnswer: "true", explanation: "مما يسبب توتراً وضغطاً نفسياً يؤثر على الأداء." },
+            { id: 24, type: "tf", text: "التقويم \"الخارجي\" يكون عادة أكثر تكلفة من التقويم الداخلي.", correctAnswer: "true", explanation: "لأنه يتطلب استئجار خبراء ومستشارين من خارج المؤسسة." },
+            { id: 25, type: "tf", text: "\"البرامج الرياضية\" تنمي روح المنافسة الشريفة والعمل بروح الفريق.", correctAnswer: "true", explanation: "الرياضة الجماعية هي أفضل تدريب عملي على التعاون وقبول الهزيمة." },
+            { id: 26, type: "tf", text: "يمكن استخدام \"السجلات\" كأداة للبحث العلمي.", correctAnswer: "true", explanation: "تعتبر مصدراً غنياً للبيانات للباحثين لدراسة الظواهر الاجتماعية وتطور الجماعات." },
+            { id: 27, type: "tf", text: "من عيوب \"الملاحظة\" أنها قد تتأثر بالحالة المزاجية للملاحظ (الأخصائي).", correctAnswer: "true", explanation: "العنصر البشري (الذاتية) قد يتدخل في تفسير ما يراه، مما يؤثر على الموضوعية." },
+            { id: 28, type: "tf", text: "\"الانسحاب\" (Withdrawal) هو سلوك إيجابي يدل على تكيّف العضو.", correctAnswer: "false", explanation: "الانسحاب سلوك سلبي (هروبي) يدل على عدم التكيف أو وجود مشكلة، ويستوجب تدخل الأخصائي." },
+            { id: 29, type: "tf", text: "يقتصر دور الأخصائي في \"المناقشة الجماعية\" على الاستماع فقط.", correctAnswer: "false", explanation: "دوره نشط: يثير الأسئلة، يوزع الأدوار، يضبط الوقت، ويلخص النتائج (موجه وميسر)." },
+            { id: 30, type: "tf", text: "التقرير \"الإحصائي\" يتضمن وصفاً لمشاعر الأعضاء.", correctAnswer: "false", explanation: "يتضمن \"أرقاماً\" فقط (عدد الحضور، التكلفة، عدد الأنشطة)." },
+            { id: 31, type: "tf", text: "\"التغذية العكسية\" (Feedback) هي المعلومات التي تعود للأخصائي حول رد فعل الأعضاء وتأثير البرنامج.", correctAnswer: "true", explanation: "وبناءً عليها يقرر الاستمرار بنفس الطريقة أو التعديل." },
+            { id: 32, type: "tf", text: "الجماعة \"المغلقة\" هي التي ترحب بانضمام أعضاء جدد في أي وقت.", correctAnswer: "false", explanation: "هذه \"الجماعة المفتوحة\". المغلقة تبدأ وتنتهي بنفس الأعضاء ولا تقبل جدداً أثناء العمل." },
+            { id: 33, type: "tf", text: "يعتبر \"التسجيل\" وسيلة لحماية الأخصائي مهنياً وقانونياً.", correctAnswer: "true", explanation: "يوثق التزامه بالإجراءات والمهام، ويكون دليلاً في حال المساءلة." },
+            { id: 34, type: "tf", text: "\"المحك\" (Criterion) يجب أن يكون غامضاً ليعطي مرونة في الحكم.", correctAnswer: "false", explanation: "المحك يجب أن يكون \"واضحاً ومحدداً\" بدقة ليكون الحكم عادلاً وموضوعياً." },
+            { id: 35, type: "tf", text: "الهدف من \"المعسكرات التدريبية\" هو قضاء وقت ممتع فقط.", correctAnswer: "false", explanation: "هدفها الأساسي \"اكتساب مهارات\" (مثل الكشافة أو الإسعافات)، والمتعة هدف ثانوي." },
+
+            // === القسم الثاني: أسئلة الاختيار من متعدد (36-70) ===
+            { id: 36, type: "mcq", text: "عندما يواجه الأخصائي \"جماعة سلبية\" تعتمد عليه كلياً، يجب عليه:", options: ["القيام بكل العمل بدلاً منهم", "الانسحاب من العمل", "استثارة دافعيتهم وتحميلهم المسؤولية تدريجياً", "توبيخهم بشدة"], correctAnswer: 2, explanation: "دور \"الممكن\" هو تحويلهم من الاعتمادية للاستقلالية خطوة بخطوة." },
+            { id: 37, type: "mcq", text: "الوسيلة التي توضح \"الهيكل الرسمي\" للجماعة وتوزيع المسؤوليات تسمى:", options: ["السوسيوجرام", "الهيكل التنظيمي (Organizational Chart)", "التقرير القصصي", "الاستبيان"], correctAnswer: 1, explanation: "يوضح المناصب الرسمية (الرئيس، السكرتير، اللجان)، عكس السوسيوجرام الذي يوضح العلاقات غير الرسمية." },
+            { id: 38, type: "mcq", text: "في الجزء التحليلي، عندما يكتب الأخصائي: \"كان يجب أن أتدخل بشكل أسرع\"، فهذا يعبر عن:", options: ["ضعف الثقة بالنفس", "نقد مهني للأداء (Self-Evaluation)", "شكوى من الأعضاء", "وصف للمكان"], correctAnswer: 1, explanation: "تقييم الذات والاعتراف بمواطن التحسين هو قمة المهنية." },
+            { id: 39, type: "mcq", text: "البرنامج الذي يهدف إلى تنمية \"القدرات العقلية\" والمعلومات العامة هو:", options: ["البرنامج الرياضي", "البرنامج الفني", "البرنامج الثقافي", "البرنامج الاجتماعي"], correctAnswer: 2, explanation: "مثل المسابقات الثقافية، القراءة، والندوات." },
+            { id: 40, type: "mcq", text: "\"المشاركة\" (Participation) كأحد مبادئ التقويم تعني اشتراك:", options: ["الأخصائي والمشرف فقط", "الأعضاء والأخصائي والمؤسسة", "الأعضاء فقط", "الممولين فقط"], correctAnswer: 1, explanation: "التقويم عملية جماعية تشمل كل من له علاقة بالبرنامج." },
+            { id: 41, type: "mcq", text: "الأداة المناسبة لقياس \"رضا الأعضاء\" عن الرحلة هي:", options: ["السوسيوجرام", "استبيان قياس الرضا", "التقرير المالي", "الرسم الهندسي"], correctAnswer: 1, explanation: "مصمم خصيصاً لجمع آراء وانطباعات المشاركين." },
+            { id: 42, type: "mcq", text: "عندما ينقسم الأعضاء إلى مجموعتين متنازعتين، هذا يشير إلى وجود:", options: ["تماسك قوي", "انقسام أو شلليات متعارضة (Sub-groups conflict)", "قيادة ديمقراطية", "برنامج ناجح"], correctAnswer: 1, explanation: "مؤشر ديناميكي سلبي يحتاج لتدخل لـ \"تجسير\" الفجوة." },
+            { id: 43, type: "mcq", text: "الخطوة الأولى في تصميم البرنامج هي:", options: ["شراء الأدوات", "التعرف على حاجات وميول الأعضاء", "تحديد مكان الحفل", "توزيع الجوائز"], correctAnswer: 1, explanation: "لا يمكن وضع برنامج ناجح دون معرفة \"ماذا يريد الأعضاء؟\"." },
+            { id: 44, type: "mcq", text: "\"الملاحظة غير المشاركة\" تعني أن الأخصائي:", options: ["يراقب من الخارج دون أن يتدخل في النشاط", "يشارك في اللعب", "يغيب عن الاجتماع", "يغمض عينيه"], correctAnswer: 0, explanation: "يقف كمراقب محايد ليسجل السلوك فقط (مثل حكم المباراة أحياناً)." },
+            { id: 45, type: "mcq", text: "أي مما يلي يعتبر \"هدفاً بعيد المدى\" للجماعة؟", options: ["تنظيف المعسكر اليوم", "إعداد وجبة العشاء", "تنمية شخصية المواطن الصالح والمسؤول", "لعب مباراة كرة قدم"], correctAnswer: 2, explanation: "الأهداف الأخرى \"آنية\" أو قصيرة المدى، أما بناء الشخصية فهو هدف استراتيجي طويل المدى." },
+            { id: 46, type: "mcq", text: "الجزء من التقرير الذي يتضمن \"اسم الجماعة، التاريخ، الحضور\" يسمى:", options: ["البيانات الأولية (الإحصائية)", "صلب التقرير", "الخاتمة", "التحليل"], correctAnswer: 0, explanation: "هي \"ترويسة\" التقرير أو واجهته المعلوماتية." },
+            { id: 47, type: "mcq", text: "\"تقويم العائد\" (Cost-Benefit Analysis) يركز على:", options: ["مشاعر الأعضاء", "مقارنة التكلفة المادية بالعائد المحقق", "لون المبنى", "عدد الصفحات"], correctAnswer: 1, explanation: "جانب اقتصادي في التقويم لمعرفة هل يستحق البرنامج ما صرف عليه أم لا." },
+            { id: 48, type: "mcq", text: "إذا رفضت الجماعة القائد الذي عينه الأخصائي، فهذا دليل على:", options: ["غباء الجماعة", "خطأ الأخصائي في فرض قائد (انتهاك الديمقراطية)", "قوة القائد", "نجاح البرنامج"], correctAnswer: 1, explanation: "القائد المفروض غالباً ما يواجه بـ \"مقاومة\"؛ القيادة يجب أن تنبع من اختيار الجماعة." },
+            { id: 49, type: "mcq", text: "\"الاستبصار\" (Insight) كهدف علاجي يعني:", options: ["الرؤية الجيدة بالعين", "مساعدة العضو على فهم دوافع سلوكه ومشكلاته", "النظر من الشباك", "قراءة المستقبل"], correctAnswer: 1, explanation: "الوعي الذاتي هو الخطوة الأولى للتغيير السلوكي." },
+            { id: 50, type: "mcq", text: "في نموذج النظم، تعتبر \"البرامج والأنشطة وتدخلات الأخصائي\" بمثابة:", options: ["مدخلات", "عمليات (Processes)", "مخرجات", "بيئة"], correctAnswer: 1, explanation: "هي \"المكينة\" التي تعمل على المدخلات لتحويلها لنتائج." },
+            { id: 51, type: "mcq", text: "عند حدوث \"طوارئ\" (مثل المطر في رحلة خلوية)، يطبق الأخصائي مبدأ:", options: ["الجمود", "المرونة (Flexibility)", "الإلغاء", "العقاب"], correctAnswer: 1, explanation: "المرونة تعني وجود \"خطة بديلة\" والقدرة على التكيف مع الظرف الجديد." },
+            { id: 52, type: "mcq", text: "الهدف من \"تسجيل التفاعل اللفظي وغير اللفظي\" هو:", options: ["إضاعة الوقت", "الحصول على صورة كاملة وواقعية للموقف", "التدريب على الكتابة", "التجسس"], correctAnswer: 1, explanation: "اللمات وحدها لا تكفي؛ نبرة الصوت وتعبيرات الوجه (غير اللفظي) قد تغير المعنى تماماً." },
+            { id: 53, type: "mcq", text: "\"التقويم التكويني\" (Formative) هو اسم آخر لـ:", options: ["التقويم النهائي", "التقويم التتبعي (المرحلي)", "التقويم القبلي", "التقويم الخارجي"], correctAnswer: 1, explanation: "لأنه يساهم في \"تكوين\" وتشكيل البرنامج أثناء حدوثه." },
+            { id: 54, type: "mcq", text: "من مهام الأخصائي تجاه \"القائد الطبيعي\" للجماعة:", options: ["محاربته وطرده", "تدريبه وتوجيهه ليكون مساعداً إيجابياً", "تجاهله", "عزله"], correctAnswer: 1, explanation: "القائد الطبيعي ثروة؛ إذا كسبه الأخصائي، كسب الجماعة كلها." },
+            { id: 55, type: "mcq", text: "الوسيلة التي تعتمد على \"الحياة في الخلاء\" ونظام الاعتماد على النفس:", options: ["الندوة", "المعسكر (Camp)", "الحفلة", "المعرض"], correctAnswer: 1, explanation: "الخلاء والحياة البدائية المنظمة هي جوهر المعسكرات." },
+            { id: 56, type: "mcq", text: "\"الموضوع\" (Topic) في المناقشة الجماعية يجب أن يكون:", options: ["مفروضاً من الأخصائي", "نابعاً من اهتمام الأعضاء ويمس حاجاتهم", "مملاً", "غامضاً"], correctAnswer: 1, explanation: "لضمان المشاركة الفعالة والحماس في النقاش." },
+            { id: 57, type: "mcq", text: "\"المخرجات\" (Outputs) في تقويم البرنامج تمثل:", options: ["الأدوات المستخدمة", "النتائج والعائد الذي تحقق فعلاً", "خطة العمل", "أمنيات الأخصائي"], correctAnswer: 1, explanation: "هي المنتج النهائي للنظام (تغير السلوك، اكتساب المهارة)." },
+            { id: 58, type: "mcq", text: "من خصائص \"القرار الجماعي\" الناجح أن يؤخذ بـ:", options: ["الإجبار", "الإجماع أو الأغلبية مع احترام الأقلية", "رأي القائد فقط", "القرعة العشوائية"], correctAnswer: 1, explanation: "لضمان التزام الجميع بتنفيذه." },
+            { id: 59, type: "mcq", text: "\"النمو الاجتماعي\" للعضو يقاس بـ:", options: ["زيادة وزنه", "قدرته على التفاعل وتحمل المسؤولية والتعاون", "ارتفاع صوته", "ملابسه الأنيقة"], correctAnswer: 1, explanation: "هذه مؤشرات النضج الاجتماعي في خدمة الجماعة." },
+            { id: 60, type: "mcq", text: "أي من الآتي يعتبر \"سجلاً دورياً\"؟", options: ["سجل الحضور والغياب", "تقرير الاجتماع الأسبوعي", "ملف العضو الشخصي", "السوسيوجرام"], correctAnswer: 1, explanation: "لأنه يكتب بصفة \"دورية\" (متكررة بانتظام) عقب كل نشاط." },
+            { id: 61, type: "mcq", text: "عندما يطلب الأخصائي من الأعضاء \"رسم دائرة حول اسم الصديق المفضل\"، فهو يطبق:", options: ["اختبار ذكاء", "اختبار سوسيومتري", "اختبار نفسي", "لعبة ترفيهية"], correctAnswer: 1, explanation: "هذا هو السؤال الكلاسيكي لكشف التفضيلات والعلاقات." },
+            { id: 62, type: "mcq", text: "\"البرمجة\" (Programming) هي:", options: ["كتابة كود الكمبيوتر", "العملية المستمرة لتخطيط وتنفيذ وتقويم الأنشطة", "مجرد وضع جدول", "شراء الهدايا"], correctAnswer: 1, explanation: "البرمجة مفهوم ديناميكي شامل، وليست مجرد ورقة جدول (البرنامج)." },
+            { id: 63, type: "mcq", text: "من فوائد \"العمل الفريقي\" في المعسكرات (نظام الدوريات):", options: ["التنافس العدائي", "تقسيم العمل والسرعة في الإنجاز وتنمية الروح الجماعية", "الفوضى", "التواكل"], correctAnswer: 1, explanation: "يتدرب العضو على أن يكون \"ترساً في آلة\" يعمل لمصلحة المجموع." },
+            { id: 64, type: "mcq", text: "إذا كان البرنامج \"أقل\" بكثير من قدرات الأعضاء، فإنه يؤدي إلى:", options: ["الحماس", "الملل واللامبالاة", "التحدي", "النمو السريع"], correctAnswer: 1, explanation: "لأنه لا يشبع حاجتهم للإنجاز أو التحدي (سهل جداً وممل)." },
+            { id: 65, type: "mcq", text: "\"السرية\" تسقط في حالة واحدة رئيسية وهي:", options: ["فضول المدير", "وجود خطر داهم على حياة العميل أو الآخرين (الضرر)", "رغبة الأخصائي في الثرثرة", "طلب الشرطة بدون إذن نيابة"], correctAnswer: 1, explanation: "المبدأ الأخلاقي: \"الحفاظ على الحياة مقدم على حفظ السر\"." },
+            { id: 66, type: "mcq", text: "التقويم الذي يقارن \"الوضع الحالي\" بـ \"الوضع السابق\" (قبل البرنامج) يعتمد على:", options: ["التخمين", "وجود قياس قبلي (خط أساس)", "رأي الجمهور", "الصدفة"], correctAnswer: 1, explanation: "بدون \"قبل\"، لا يمكن قياس \"بعد\" أو معرفة حجم التغيير." },
+            { id: 67, type: "mcq", text: "\"المعسكر\" مجتمع صغير يتيح للأخصائي ممارسة:", options: ["الديكتاتورية", "الملاحظة المستمرة وتعديل السلوك في المواقف الطبيعية", "النوم الطويل", "جمع المال"], correctAnswer: 1, explanation: "بيئة المعسكر \"المعملية\" تتيح فرصاً تربوية لا تتوفر في الاجتماع الأسبوعي القصير." },
+            { id: 68, type: "mcq", text: "العلاقة بين \"البرنامج\" و\"الأهداف\":", options: ["البرنامج يحدد الأهداف", "الأهداف هي التي تحدد نوع ومحتوى البرنامج", "لا علاقة بينهما", "البرنامج أهم من الأهداف"], correctAnswer: 1, explanation: "نحدد \"ماذا نريد\" (الهدف) أولاً، ثم نختار \"كيف نفعله\" (البرنامج)." },
+            { id: 69, type: "mcq", text: "\"التقويم المؤسسي\" يركز على:", options: ["تقويم الأعضاء فقط", "تقويم كفاءة الهيكل الإداري، واللوائح، والإمكانيات المتاحة", "تقويم الأخصائي فقط", "تقويم المجتمع"], correctAnswer: 1, explanation: "هذا هو الشق الإداري/التنظيمي في عملية التقويم الشاملة." },
+            { id: 70, type: "mcq", text: "أفضل ختام لعمل الجماعة (مرحلة الإنهاء) هو:", options: ["التوقف فجأة", "حفل ختامي وتقويم شامل لما تم إنجازه لترك أثر إيجابي", "طرد الأعضاء", "البكاء"], correctAnswer: 1, explanation: "\"الإنهاء الناجح\" يخلد التجربة ويشعر الأعضاء بالإنجاز ويسهل الانتقال للمرحلة التالية." },
+        ];
+    </script>
+    <script src="shared/exam.js"></script>
+
+</body>
+
+</html>

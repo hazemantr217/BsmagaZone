@@ -1,0 +1,2780 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>البحث الاجتماعي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+        :root {
+            --primary-color: #e67e22;
+            --primary-hover: #d35400;
+            --bg-gradient-1: #0f1115;
+            --bg-gradient-2: #1e1220;
+            --surface-color: rgba(30, 33, 38, 0.95);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-color: #f8f9fa;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --transition-fast: 0.2s ease;
+            --transition-smooth: 0.4s ease;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --warning-color: #f1c40f;
+            --info-color: #3498db;
+            --border-radius: 14px;
+        }
+
+        body.light-mode {
+            --primary-color: #f39c12;
+            --primary-hover: #e67e22;
+            --bg-gradient-1: #ffffff;
+            --bg-gradient-2: #f0f4f8;
+            --surface-color: rgba(255, 255, 255, 0.98);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --text-color: #1a202c;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.06);
+        }
+
+        body.light-mode .bg-animation .shape {
+            opacity: 0.08;
+        }
+
+        body.light-mode header,
+        body.light-mode footer {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 250, 0.95));
+        }
+
+        body.light-mode .question-card,
+        body.light-mode #question-navigator {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        body.light-mode .option-label {
+            background: #f8f9fa;
+        }
+
+        body.light-mode .mm-node,
+        body.light-mode .mm-leaf {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        body.pro-mode {
+            --primary-color: #e67e22;
+            --primary-hover: #ff9f43;
+            --bg-gradient-1: #0f2027;
+            --bg-gradient-2: #203a43;
+            --surface-color: rgba(255, 255, 255, 0.05);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-color: #ecf0f1;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            background: linear-gradient(45deg, #0f2027, #203a43, #2c5364);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        body.pro-mode header h1,
+        body.pro-mode header h1 span {
+            background: linear-gradient(to right, #e67e22, #f1c40f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        body.contrast-mode {
+            --primary-color: #f1c40f;
+            --primary-hover: #f39c12;
+            --bg-gradient-1: #000000;
+            --bg-gradient-2: #111111;
+            --surface-color: #1a1a1a;
+            --border-color: #333333;
+            --text-color: #ffffff;
+            --glass-bg: rgba(20, 20, 20, 0.95);
+        }
+
+        body.contrast-mode header h1 {
+            color: #f1c40f;
+        }
+
+        body.contrast-mode header h1 span {
+            color: #ffffff;
+        }
+
+        body.contrast-mode #submit-btn {
+            background: #f1c40f;
+            color: #000;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background 0.4s ease, color 0.3s ease;
+        }
+
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        .loader-content {
+            text-align: center;
+        }
+
+        .loader-content h2 {
+            color: var(--text-color);
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .loader-content p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        #confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3000;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(0) rotate(0);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            opacity: 0.05;
+        }
+
+        .shape.circle {
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), #3498db);
+        }
+
+        .shape.square {
+            background: linear-gradient(135deg, #e74c3c, var(--primary-color));
+        }
+
+        .shape-1 {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape-2 {
+            width: 100px;
+            height: 100px;
+            top: 60%;
+            right: 15%;
+            animation: float-alt 8s ease-in-out infinite;
+        }
+
+        .shape-3 {
+            width: 60px;
+            height: 60px;
+            top: 40%;
+            right: 30%;
+            animation: float 7s ease-in-out infinite 1s;
+        }
+
+        .shape-4 {
+            width: 90px;
+            height: 90px;
+            bottom: 20%;
+            left: 20%;
+            animation: float 10s ease-in-out infinite 1.5s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0);
+            }
+
+            50% {
+                transform: translateY(-15px) rotate(5deg);
+            }
+        }
+
+        @keyframes float-alt {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0);
+            }
+
+            50% {
+                transform: translateY(15px) rotate(-5deg);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes correctPulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.01);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        #landing-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            /* Safe centering for scrollable content */
+            z-index: 500;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .landing-container {
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+            margin: auto;
+            /* Centers content when it fits, allows scroll when it doesn't */
+        }
+
+        .landing-header {
+            margin-bottom: 25px;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .landing-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .landing-header h1 i {
+            color: var(--primary-color);
+            margin-left: 8px;
+        }
+
+        .landing-header p {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .mode-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .mode-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 25px 18px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            animation: scaleIn 0.4s ease-out backwards;
+        }
+
+        .mode-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .mode-card:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .mode-card:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .practice-card:hover {
+            border-color: var(--info-color);
+        }
+
+        .exam-card:hover {
+            border-color: var(--primary-color);
+        }
+
+        .mindmap-card:hover {
+            border-color: var(--success-color);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 15px;
+            background: var(--surface-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: var(--transition-fast);
+        }
+
+        .practice-card .card-icon {
+            color: var(--info-color);
+            background: rgba(52, 152, 219, 0.15);
+        }
+
+        .exam-card .card-icon {
+            color: var(--primary-color);
+            background: rgba(230, 126, 34, 0.15);
+        }
+
+        .mindmap-card .card-icon {
+            color: var(--success-color);
+            background: rgba(46, 204, 113, 0.15);
+        }
+
+        .mode-card:hover .card-icon {
+            transform: scale(1.1);
+        }
+
+        .mode-card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .mode-card>p {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-bottom: 12px;
+            min-height: 40px;
+        }
+
+        .card-features {
+            list-style: none;
+            text-align: right;
+            margin-bottom: 15px;
+        }
+
+        .card-features li {
+            padding: 5px 0;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-features li i {
+            width: 16px;
+            color: var(--success-color);
+            font-size: 0.7rem;
+        }
+
+        .exam-card .card-features li i {
+            color: var(--primary-color);
+        }
+
+        .card-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .practice-btn {
+            background: linear-gradient(135deg, var(--info-color), #2980b9);
+            color: white;
+        }
+
+        .exam-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+        }
+
+        .mindmap-btn {
+            background: linear-gradient(135deg, var(--success-color), #27ae60);
+            color: white;
+        }
+
+        .card-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .landing-theme-switcher {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            animation: slideUp 0.6s ease-out 0.3s backwards;
+        }
+
+        .landing-theme-switcher span {
+            opacity: 0.7;
+            font-size: 0.85rem;
+        }
+
+        .landing-theme-switcher button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: var(--glass-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .landing-theme-switcher button:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        #mindmap-page {
+            min-height: 100vh;
+            padding: 15px;
+            padding-top: 80px;
+        }
+
+        .mindmap-page-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 15px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .mindmap-page-header h1 {
+            font-size: 1.1rem;
+            flex: 1;
+        }
+
+        .mindmap-page-header h1 i {
+            color: var(--primary-color);
+            margin-left: 8px;
+        }
+
+        .mindmap-tabs-header {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            padding: 8px 14px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: var(--transition-fast);
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary-color);
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .mindmap-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .mindmap-tab-content {
+            display: none;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .mindmap-tab-content.active {
+            display: block;
+        }
+
+        .mindmap-tree {
+            padding: 10px 0;
+        }
+
+        .mm-root {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+            padding: 15px 25px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            box-shadow: 0 5px 20px rgba(230, 126, 34, 0.3);
+        }
+
+        .mm-branches {
+            padding-right: 15px;
+        }
+
+        .mm-branch {
+            margin-bottom: 12px;
+        }
+
+        .mm-node {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .mm-node:hover {
+            border-color: var(--primary-color);
+            background: rgba(230, 126, 34, 0.1);
+        }
+
+        .mm-node i {
+            transition: transform 0.3s ease;
+            color: var(--primary-color);
+            font-size: 0.8rem;
+        }
+
+        .mm-node.collapsed i {
+            transform: rotate(-90deg);
+        }
+
+        .mm-level1 {
+            border-right: 3px solid var(--primary-color);
+        }
+
+        .mm-level2 {
+            border-right: 3px solid var(--info-color);
+            margin-right: 20px;
+        }
+
+        .mm-children {
+            padding-right: 25px;
+            margin-top: 8px;
+            border-right: 2px dashed var(--border-color);
+            margin-right: 10px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .mm-node.collapsed+.mm-children {
+            max-height: 0 !important;
+            margin-top: 0;
+        }
+
+        .mm-sub-branch {
+            margin-bottom: 10px;
+        }
+
+        .mm-leaf {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 10px 14px;
+            margin: 6px 0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid transparent;
+            transition: var(--transition-fast);
+        }
+
+        .mm-leaf:hover {
+            background: rgba(230, 126, 34, 0.08);
+            border-color: var(--border-color);
+        }
+
+        .mm-leaf i {
+            color: var(--success-color);
+            font-size: 0.4rem;
+        }
+
+        #exam-interface {
+            padding-top: 75px;
+            padding-bottom: 80px;
+        }
+
+        #progress-bar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--error-color), var(--warning-color), var(--success-color));
+            transition: width 0.3s ease;
+            border-radius: 0 3px 3px 0;
+        }
+
+        #progress-text {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 8px;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.7);
+            background: var(--surface-color);
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        header {
+            position: fixed;
+            top: 5px;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 12px;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .back-btn:hover {
+            background: var(--error-color);
+            border-color: var(--error-color);
+            color: white;
+        }
+
+        .theme-dropdown {
+            position: relative;
+        }
+
+        #theme-toggle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #theme-toggle-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .theme-menu {
+            position: absolute;
+            top: 110%;
+            right: 0;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 6px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-8px);
+            transition: 0.3s ease;
+            box-shadow: var(--shadow-lg);
+            min-width: 130px;
+            backdrop-filter: blur(15px);
+            z-index: 200;
+        }
+
+        .theme-dropdown:hover .theme-menu {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateY(0);
+        }
+
+        .theme-menu button {
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            width: 100%;
+            transition: var(--transition-fast);
+            font-size: 0.85rem;
+        }
+
+        .theme-menu button:hover {
+            background: rgba(230, 126, 34, 0.2);
+        }
+
+        .theme-menu button i {
+            width: 16px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        header h1 {
+            flex: 1;
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        header h1 span {
+            color: var(--primary-color);
+        }
+
+        #timer-container {
+            background: var(--surface-color);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: 1px solid var(--border-color);
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        #timer-container i {
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        #timer {
+            font-variant-numeric: tabular-nums;
+        }
+
+        #timer.warning {
+            color: var(--warning-color);
+        }
+
+        #timer.danger {
+            color: var(--error-color);
+            animation: blink 0.5s infinite;
+        }
+
+        #question-navigator {
+            position: fixed;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            max-height: 65vh;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 12px 8px;
+            z-index: 100;
+            overflow-y: auto;
+            display: none;
+
+        }
+
+        .nav-header {
+            text-align: center;
+            font-size: 0.6rem;
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-header i {
+            display: block;
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+
+        #nav-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            aspect-ratio: 1;
+            border: none;
+            background: var(--surface-color);
+            color: var(--text-color);
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .nav-btn:hover {
+            background: var(--primary-color);
+        }
+
+        .nav-btn.correct {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .nav-btn.wrong {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .nav-btn.answered {
+            background: var(--info-color);
+            color: white;
+        }
+
+        .nav-btn.current {
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+
+        #question-navigator::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        #question-navigator::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        .exam-instructions {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            padding: 18px;
+            border-radius: var(--border-radius);
+            margin-bottom: 18px;
+            border: 1px solid var(--border-color);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .exam-instructions h2 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .exam-instructions ul {
+            list-style: none;
+        }
+
+        .exam-instructions li {
+            padding: 5px 0;
+            padding-right: 20px;
+            position: relative;
+            font-size: 0.9rem;
+        }
+
+        .exam-instructions li::before {
+            content: '✓';
+            position: absolute;
+            right: 0;
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .question-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: var(--border-radius);
+            border: 2px solid var(--border-color);
+            transition: var(--transition-smooth);
+            animation: slideUp 0.4s ease-out;
+            display: none;
+        }
+
+        .question-card.visible {
+            display: block;
+        }
+
+        .question-card.correct {
+            border-color: var(--success-color);
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.12), rgba(46, 204, 113, 0.05));
+            animation: correctPulse 0.4s ease;
+        }
+
+        .question-card.wrong {
+            border-color: var(--error-color);
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.12), rgba(231, 76, 60, 0.05));
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .question-text {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+            line-height: 1.7;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            background: var(--surface-color);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .option-label:hover:not(.disabled) {
+            background: rgba(230, 126, 34, 0.1);
+            border-color: rgba(230, 126, 34, 0.4);
+        }
+
+        .option-label.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        input[type="radio"] {
+            margin-left: 12px;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        input[type="radio"]:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-label.selected {
+            border-color: var(--primary-color);
+            background: rgba(230, 126, 34, 0.15);
+        }
+
+        .option-label.correct-answer {
+            border-color: var(--success-color) !important;
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.2), rgba(46, 204, 113, 0.1)) !important;
+            color: var(--success-color);
+        }
+
+        .option-label.correct-answer::before {
+            content: '✓';
+            margin-left: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .option-label.wrong-answer {
+            border-color: var(--error-color) !important;
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.2), rgba(231, 76, 60, 0.1)) !important;
+        }
+
+        .option-label.wrong-answer::before {
+            content: '✗';
+            margin-left: 8px;
+            font-size: 1.1rem;
+            color: var(--error-color);
+            font-weight: bold;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.12), rgba(52, 152, 219, 0.05));
+            border-right: 3px solid var(--info-color);
+            border-radius: 10px;
+            display: none;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .explanation.correct-exp {
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.12), rgba(46, 204, 113, 0.05));
+            border-right-color: var(--success-color);
+        }
+
+        .explanation.wrong-exp {
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.12), rgba(231, 76, 60, 0.05));
+            border-right-color: var(--error-color);
+        }
+
+        .explanation strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .explanation .correct-text-answer {
+            color: var(--success-color);
+            font-weight: 700;
+        }
+
+        #pagination-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--glass-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .pagination-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        #page-indicator {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            background: var(--surface-color);
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: 10px 15px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .score-live {
+            background: var(--surface-color);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .score-live strong {
+            color: var(--success-color);
+        }
+
+        #submit-btn {
+            background: linear-gradient(135deg, var(--primary-color), #d35400);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 0.95rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            transition: var(--transition-fast);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .modal-content {
+            background: var(--surface-color);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            width: 100%;
+            max-width: 380px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            animation: scaleIn 0.4s ease;
+        }
+
+        .finish-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .modal-content h2 {
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+        }
+
+        .final-score-preview {
+            margin: 15px 0;
+        }
+
+        .score-big {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--success-color);
+            line-height: 1;
+        }
+
+        .score-big.failed {
+            color: var(--error-color);
+        }
+
+        .modal-content p {
+            font-size: 0.9rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-cancel,
+        .btn-confirm {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, var(--success-color), #27ae60);
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-gradient-1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-hover);
+        }
+
+        @media (min-width: 768px) {
+            .landing-header h1 {
+                font-size: 2.2rem;
+            }
+
+            .mode-cards {
+                gap: 20px;
+            }
+
+            .mode-card {
+                padding: 30px 25px;
+            }
+
+            .card-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 1.8rem;
+            }
+
+            #exam-interface {
+                padding-left: 85px;
+            }
+
+            #question-navigator {
+                display: block;
+            }
+
+            header h1 {
+                font-size: 1.2rem;
+            }
+
+            .container {
+                max-width: 800px;
+                padding: 20px;
+            }
+
+            .question-card {
+                padding: 22px;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .option-label {
+                padding: 14px 18px;
+            }
+
+            .mm-root {
+                font-size: 1.4rem;
+                padding: 18px 30px;
+            }
+
+            .mm-node {
+                font-size: 1rem;
+                padding: 14px 18px;
+            }
+
+            .mm-children {
+                padding-right: 30px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .landing-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .mode-card {
+                padding: 20px 15px;
+            }
+
+            .card-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.3rem;
+            }
+
+            .mode-card h2 {
+                font-size: 1.1rem;
+            }
+
+            .mode-card>p {
+                font-size: 0.8rem;
+                min-height: 35px;
+            }
+
+            .mindmap-tabs-header {
+                width: 100%;
+                justify-content: center;
+                margin-top: 8px;
+            }
+
+            .tab-btn {
+                padding: 6px 10px;
+                font-size: 0.75rem;
+            }
+
+            header h1 {
+                font-size: 0.9rem;
+            }
+
+            #timer-container {
+                padding: 6px 10px;
+                font-size: 0.85rem;
+            }
+
+            .question-text {
+                font-size: 0.95rem;
+            }
+
+            .option-label {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+
+            footer {
+                gap: 10px;
+                padding: 8px 12px;
+            }
+
+            .score-live {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+            }
+
+            #submit-btn {
+                padding: 8px 18px;
+                font-size: 0.85rem;
+            }
+
+            .modal-content {
+                padding: 25px 20px;
+            }
+
+            .score-big {
+                font-size: 2.5rem;
+            }
+        }
+
+        .submenu {
+            display: none;
+            margin-top: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 10px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .submenu-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 8px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: white;
+            transition: 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .submenu-btn:last-child {
+            margin-bottom: 0;
+        }
+
+        .btn-practice {
+            background: linear-gradient(135deg, var(--info-color), #2980b9);
+        }
+
+        .btn-exam {
+            background: linear-gradient(135deg, var(--primary-color), #d35400);
+        }
+
+        .submenu-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            filter: brightness(1.1);
+        }
+
+        .section-header {
+            margin: 40px 0 20px;
+            padding: 15px;
+            background: var(--surface-color);
+            border-radius: 12px;
+            border-right: 4px solid var(--primary-color);
+            box-shadow: var(--shadow-md);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .section-header h3 {
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .section-header i {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+        }
+
+        @media (max-width: 480px) {
+            .landing-header h1 {
+                font-size: 1.4rem;
+                line-height: 1.4;
+            }
+
+            .mode-card h2 {
+                font-size: 1.1rem;
+            }
+
+            .submenu-btn {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loading-screen">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <h2>جاري تحميل الامتحان...</h2>
+            <p>إعداد 70 سؤالاً</p>
+        </div>
+    </div>
+
+    <div id="confetti-container"></div>
+
+    <div class="bg-animation">
+        <div class="shape circle shape-1"></div>
+        <div class="shape square shape-2"></div>
+        <div class="shape circle shape-3"></div>
+        <div class="shape square shape-4"></div>
+    </div>
+
+    <div id="landing-page">
+        <div class="landing-container">
+            <div class="landing-header">
+                <h1><i class="fas fa-graduation-cap"></i> البحث الاجتماعي</h1>
+                <p>اختر الوضع المناسب للدراسة</p>
+            </div>
+
+            <div class="mode-cards">
+                <div class="mode-card exam-card">
+                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                    <h2>الامتحان الأول</h2>
+                    <div class="card-buttons">
+                        <button class="card-btn btn-exam" onclick="startMode('practice', 1)">
+                            <i class="fas fa-book-reader"></i> الامتحان الأول
+                        </button>
+                    </div>
+                </div>
+                <div class="mode-card exam-card">
+                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                    <h2>الامتحان الثاني</h2>
+                    <div class="card-buttons">
+                        <button class="card-btn btn-exam" onclick="startMode('practice', 2)">
+                            <i class="fas fa-book-reader"></i> الامتحان الثاني
+                        </button>
+                    </div>
+                </div>
+                <div class="mode-card exam-card">
+                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                    <h2>الامتحان الثالث</h2>
+                    <div class="card-buttons">
+                        <button class="card-btn btn-exam" onclick="startMode('practice', 3)">
+                            <i class="fas fa-book-reader"></i> الامتحان الثالث
+                        </button>
+                    </div>
+                </div>
+                <div class="mode-card mindmap-card">
+                    <div class="card-icon" style="color: #9b59b6; background: rgba(155, 89, 182, 0.15);"><i
+                            class="fas fa-sitemap"></i></div>
+                    <h2>الخريطة الذهنية</h2>
+                    <div class="card-buttons">
+                        <button class="card-btn" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);"
+                            onclick="openMindMap()">
+                            <i class="fas fa-project-diagram"></i> عرض الخريطة
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="landing-theme-switcher">
+                <span>المظهر:</span>
+                <button onclick="setTheme('')" title="داكن"><i class="fas fa-moon"></i></button>
+                <button onclick="setTheme('light-mode')" title="فاتح"><i class="fas fa-sun"></i></button>
+                <button onclick="setTheme('pro-mode')" title="Pro"><i class="fas fa-gem"></i></button>
+                <button onclick="setTheme('contrast-mode')" title="تباين"><i class="fas fa-adjust"></i></button>
+            </div>
+            <div style="margin-top: 2rem; opacity: 0.7; font-size: 0.9rem; direction: ltr; font-family: sans-serif;">
+                Created by Hazem Anter
+            </div>
+        </div>
+    </div>
+
+    <div id="mindmap-page" style="display: none;">
+        <div class="mindmap-page-header">
+            <button class="back-btn" onclick="closeMindMap()"><i class="fas fa-arrow-right"></i></button>
+            <h1><i class="fas fa-sitemap"></i> الخريطة الذهنية</h1>
+        </div>
+
+        <div class="mindmap-content">
+            <div id="mindmap-tab-1" class="mindmap-tab-content active" style="display: block;">
+                <div class="mindmap-tree">
+
+                    <div class="mm-root">
+                        <span class="mm-root-text"> البحث في الخدمة الاجتماعية</span>
+                    </div>
+
+                    <div class="mm-branches">
+
+                        <!-- Branch 1 -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>1️⃣ أساسيات البحث العلمي</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-sub-branch">
+                                    <div class="mm-node mm-level2" onclick="toggleNode(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span>تعريف البحث العلمي</span>
+                                    </div>
+                                    <div class="mm-children">
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>لغوياً:</b> "بحث" أي فتش
+                                            وتقصى</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>اصطلاحياً:</b> تقصي منظم
+                                            لاكتشاف حقائق وقواعد عامة</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>فان دالين:</b> حب
+                                            الاستطلاع + حل مشكلات</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>وتني:</b> التحقق مستقبلاً
+                                        </div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>كرلنجر:</b> تقصي تجريبي
+                                            مضبوط</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>تاكمان:</b> الوصول لإجابات
+                                            وحلول</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>هول:</b> التقصي الشامل
+                                            للشواهد</div>
+                                    </div>
+                                </div>
+                                <div class="mm-sub-branch">
+                                    <div class="mm-node mm-level2" onclick="toggleNode(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span>أهداف العلم</span>
+                                    </div>
+                                    <div class="mm-children">
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> 1. الوصف (تقرير الخصائص)
+                                        </div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> 2. التفسير (معرفة الأسباب)
+                                        </div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> 3. التنبؤ (توقع المستقبل)
+                                        </div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> 4. الضبط والتحكم (السيطرة علي
+                                            العوامل)</div>
+                                    </div>
+                                </div>
+                                <div class="mm-sub-branch">
+                                    <div class="mm-node mm-level2" onclick="toggleNode(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span>أنواع المعرفة</span>
+                                    </div>
+                                    <div class="mm-children">
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>حسية:</b> ملاحظة بسيطة
+                                            (أدنى المستويات)</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>فلسفية:</b> تأمل عقلي
+                                        </div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>علمية:</b> تجريب وتجريد
+                                            (أرقى المستويات)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Branch 2 -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>2️⃣ البحث في الخدمة الاجتماعية</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-sub-branch">
+                                    <div class="mm-node mm-level2" onclick="toggleNode(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span>التعريف والماهية</span>
+                                    </div>
+                                    <div class="mm-children">
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>ماري ماكدونالد:</b> تطوير
+                                            البناء المعرفي</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>بولندي:</b> حل المشكلات
+                                            المعقدة</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>طلعت السروجي:</b> طريقة
+                                            معاونة للطرق الرئيسية</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>مدحت أبو النصر:</b>
+                                            للأكاديميين والممارسين</div>
+                                    </div>
+                                </div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> <b>الخصائص:</b> دائرية، تطبيقية،
+                                    موضوعية، سببية</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> <b>الوظائف:</b> تطوير المهنة، تحسين
+                                    الأداء، تقويم البرامج</div>
+                            </div>
+                        </div>
+
+                        <!-- Branch 3 -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>3️⃣ بناء البحث (المكونات)</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-sub-branch">
+                                    <div class="mm-node mm-level2" onclick="toggleNode(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span>المشكلة البحثية</span>
+                                    </div>
+                                    <div class="mm-children">
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>المصادر:</b> المجتمع،
+                                            القراءة، الخبرة</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>الصياغة:</b> لفظية
+                                            تقديرية، سؤال، فرض</div>
+                                    </div>
+                                </div>
+                                <div class="mm-sub-branch">
+                                    <div class="mm-node mm-level2" onclick="toggleNode(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span>الفروض العلمية</span>
+                                    </div>
+                                    <div class="mm-children">
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>موجهة:</b> تحدد الاتجاه
+                                            (زيادة/نقصان)</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>غير موجهة:</b> تؤكد وجود
+                                            علاقة فقط</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>صفرية:</b> تنفي العلاقة
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> <b>المتغيرات:</b> مستقل (سبب)، تابع
+                                    (نتيجة)</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> <b>النظرية:</b> المفاهيم، القضايا،
+                                    البناء المنطقي</div>
+                            </div>
+                        </div>
+
+                        <!-- Branch 4 -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>4️⃣ أنواع الدراسات والبحوث</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> <b>1. الاستطلاعية:</b> كشف الغموض
+                                    وصياغة الفروض</div>
+                                <div class="mm-sub-branch">
+                                    <div class="mm-node mm-level2" onclick="toggleNode(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span>2. الوصفية</span>
+                                    </div>
+                                    <div class="mm-children">
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>المسح:</b> (اجتماعي، رأي
+                                            عام...)</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>دراسة الحالة:</b> تعمق في
+                                            عينة صغيرة</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>دراسة العلاقات:</b>
+                                            ارتباطية، سببية</div>
+                                    </div>
+                                </div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> <b>3. التجريبية:</b> اختبار الفروض
+                                    (السبب والنتيجة)</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> <b>4. التقويمية:</b> قياس نجاح
+                                    البرامج (الجهد، الأداء، الكفاءة)</div>
+                            </div>
+                        </div>
+
+                        <!-- Branch 5 -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>5️⃣ الإجراءات والأدوات</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> <b>خطوات البحث:</b> التخطيط، جمع
+                                    البيانات، التحليل، النتائج</div>
+                                <div class="mm-sub-branch">
+                                    <div class="mm-node mm-level2" onclick="toggleNode(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span>العينات</span>
+                                    </div>
+                                    <div class="mm-children">
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>احتمالية:</b> بسيطة،
+                                            منتظمة، طبقية</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>غير احتمالية:</b> عمدية،
+                                            حصصية، صدفة</div>
+                                    </div>
+                                </div>
+                                <div class="mm-sub-branch">
+                                    <div class="mm-node mm-level2" onclick="toggleNode(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span>أدوات الجمع</span>
+                                    </div>
+                                    <div class="mm-children">
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>الملاحظة:</b> رصد السلوك
+                                        </div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>المقابلة:</b> تفاعل لفظي
+                                        </div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>الاستبيان:</b> أسئلة
+                                            مكتوبة</div>
+                                        <div class="mm-leaf"><i class="fas fa-circle"></i> <b>تحليل المحتوى:</b> للوثائق
+                                            والسجلات</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Branch 6 -->
+                        <div class="mm-branch">
+                            <div class="mm-node mm-level1" onclick="toggleNode(this)">
+                                <i class="fas fa-chevron-down"></i>
+                                <span>6️⃣ الزتونة (مفاتيح)</span>
+                            </div>
+                            <div class="mm-children">
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> <b>برتراند راسل:</b> العلم تقريبي
+                                </div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> <b>أوجست كونت:</b> رفض السببية</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> <b>عبد الباسط حسن:</b> الحالات
+                                    المثيرة للاستبصار</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> <b>ريموند كويفي:</b> مراحل البحث
+                                    (قطيعة، بناء، معاينة)</div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> <b>الاستقراء:</b> من الجزء إلى الكل
+                                </div>
+                                <div class="mm-leaf"><i class="fas fa-circle"></i> <b>الاستنباط:</b> من العام إلى الخاص
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="exam-interface" style="display: none;">
+
+        <div id="progress-bar-container">
+            <div id="progress-bar"></div>
+            <span id="progress-text">0 / 70</span>
+        </div>
+
+        <header>
+            <div class="header-content">
+                <button class="back-btn" onclick="backToMenu()" title="العودة"><i
+                        class="fas fa-arrow-right"></i></button>
+                <div class="theme-dropdown">
+                    <button type="button" id="theme-toggle-btn" title="المظهر"><i class="fas fa-palette"></i></button>
+                    <div class="theme-menu">
+                        <button onclick="setTheme('')"><i class="fas fa-moon"></i> داكن</button>
+                        <button onclick="setTheme('light-mode')"><i class="fas fa-sun"></i> فاتح</button>
+                        <button onclick="setTheme('pro-mode')"><i class="fas fa-gem"></i> Pro</button>
+                        <button onclick="setTheme('contrast-mode')"><i class="fas fa-adjust"></i> تباين</button>
+                    </div>
+                </div>
+                <h1>البحث الاجتماعي</h1>
+                <div id="timer-container">
+                    <i class="fas fa-clock"></i>
+                    <span id="timer">02:00:00</span>
+                </div>
+            </div>
+        </header>
+
+        <div id="question-navigator">
+            <div class="nav-header"><i class="fas fa-list-ol"></i> الأسئلة</div>
+            <div id="nav-buttons"></div>
+        </div>
+
+        <main class="container">
+            <div class="exam-instructions" id="exam-instructions">
+                <h2><i class="fas fa-info-circle"></i> <span id="mode-title">وضع التدريب</span></h2>
+                <ul id="mode-instructions"></ul>
+            </div>
+
+            <form id="exam-form">
+                <div id="questions-container"></div>
+            </form>
+
+
+        </main>
+
+        <footer>
+            <div class="score-live" id="score-live-container">
+                <span>النتيجة: </span>
+                <strong id="live-score">0</strong>/<strong id="live-total">70</strong>
+                (<span id="live-percentage">0</span>%)
+            </div>
+            <button id="submit-btn" onclick="confirmSubmit()">
+                <i class="fas fa-flag-checkered"></i> إنهاء
+            </button>
+        </footer>
+    </div>
+
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content confirm-modal-content">
+            <i class="fas fa-flag-checkered finish-icon"></i>
+            <h2>إنهاء الامتحان</h2>
+            <div class="final-score-preview">
+                <div class="score-big" id="final-score-preview">0%</div>
+            </div>
+            <p>إجاباتك الصحيحة: <strong><span id="answered-count">0</span></strong> من 70</p>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeConfirmModal()"><i class="fas fa-arrow-right"></i>
+                    العودة</button>
+                <button class="btn-confirm" onclick="finishExam()"><i class="fas fa-check"></i> إنهاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions1 = [
+            // === صح وخطأ (1-35) ===
+            { id: 1, type: "tf", text: "يعتمد التسجيل \"التلخيصي\" على وصف الأنشطة التي يمارسها الجهاز أو تسجيل الأحداث حسب ترتيبها ونموها.", correctAnswer: "false", explanation: "هذا تعريف التسجيل \"الموضوعي\" أو القصصي، أما التلخيصي فيهتم بإبراز الموضوعات والنتائج بشكل موجز." },
+            { id: 2, type: "tf", text: "دور المنظم الاجتماعي في \"مدخل المطالبة\" يستخدم للدفاع عن مصالح المواطنين ومساعدتهم للحصول على الموارد.", correctAnswer: "true", explanation: "الهدف الأساسي لمدخل المطالبة هو الضغط للحصول على الحقوق والخدمات." },
+            { id: 3, type: "tf", text: "من أهم أسس استراتيجية الضغط الحصول على إشباع عادل وملموس يساعد على شعور المجتمع بالنجاح.", correctAnswer: "true", explanation: "الضغط يهدف لانتزاع مكاسب ملموسة تشعر المجتمع بقوته ونجاحه." },
+            { id: 4, type: "tf", text: "تمارس طريقة تنظيم المجتمع عن طريق أجهزة متخصصة يديرها أخصائيون اجتماعيون متخصصون.", correctAnswer: "true", explanation: "لأنها طريقة مهنية تتطلب متخصصين وأجهزة محددة وليست عشوائية." },
+            { id: 5, type: "tf", text: "\"الارتباط\" هو العملية التي يتم من خلالها جمع المعلومات المرتبطة بالمشكلة للوصول لفهم واضح وكامل.", correctAnswer: "false", explanation: "هذا تعريف عملية \"التقدير\"، أما الارتباط فهو فتح قنوات اتصال وبناء علاقة مع المجتمع." },
+            { id: 6, type: "tf", text: "\"الإعياء المهني\" هو الإحساس بالغربة أو وضع مسافة سيكولوجية بين الأخصائي والمجتمع.", correctAnswer: "true", explanation: "يحدث نتيجة ضغوط العمل وتكرار التعامل مع المشكلات دون دعم." },
+            { id: 7, type: "tf", text: "الخطوة التي يتم فيها التأكد من أن الأمور تسير بشكل جيد وإيجابي هي \"التقويم\".", correctAnswer: "false", explanation: "هذه عملية \"المتابعة\"، وليست التقويم (الذي يقيس النتائج النهائية)." },
+            { id: 8, type: "tf", text: "تخضع عمليات الممارسة لسلامة الإجراءات وحدها وليس النتائج والعائد من التدخل المهني.", correctAnswer: "false", explanation: "تخضع للإجراءات والنتائج معاً، فالعبرة بتحقيق الأهداف." },
+            { id: 9, type: "tf", text: "دور المنظم الاجتماعي كمحلل للبيانات هو وضع البرنامج والخطة موضع التنفيذ.", correctAnswer: "false", explanation: "الذي يضع الخطة موضع التنفيذ هو دور \"مدير البرنامج\"، أما المحلل فيركز على دراسة البيانات." },
+            { id: 10, type: "tf", text: "يجب أن توضح قرارات الاجتماع موضع التنفيذ وأن يقدم تقرير عنها في الاجتماعات التالية.", correctAnswer: "true", explanation: "لضمان جدية الاجتماع ومتابعة ما تم إنجازه." },
+            { id: 11, type: "tf", text: "توجد استراتيجية واحدة تتناسب مع كل اتجاهات الممارسة وفقاً للاتجاهات الحديثة.", correctAnswer: "false", explanation: "لا توجد استراتيجية واحدة، بل تتعدد وتتداخل حسب الموقف وظروف المجتمع." },
+            { id: 12, type: "tf", text: "التقويم هو النشاط العلمي المنهجي الذي يقارن بين النتائج المتوقعة (الخطة) وبين النتائج الفعلية.", correctAnswer: "true", explanation: "هذا هو التعريف الدقيق للتقويم (مقارنة المأمول بالواقع)." },
+            { id: 13, type: "tf", text: "دور المنظم الاجتماعي كخبير يحتاج إلى تشخيص المجتمع والمهارة لإجراء البحوث.", correctAnswer: "true", explanation: "لأن الخبير يقدم النصيحة والحقائق بناءً على بحث وتشخيص دقيق." },
+            { id: 14, type: "tf", text: "تعتبر اللجنة ناجحة في عملها إذا أحسن اختيار أعضائها من ذوي الكفاءات المتصلة بالغرض.", correctAnswer: "true", explanation: "الكفاءة والاختيار المناسب للأعضاء من أهم مقاييس نجاح اللجان." },
+            { id: 15, type: "tf", text: "لا داعي لإشراك سكان المجتمع في تقويم البرامج حيث أن التقويم مسئولية متخصصين.", correctAnswer: "false", explanation: "يجب إشراك سكان المجتمع في التقويم لأنه يخصهم ويمس احتياجاتهم." },
+            { id: 16, type: "tf", text: "تعرف \"مراحل العمل المهني\" بأنها سلسلة من الخطوات والإجراءات يقوم بها المنظم في عمله مع المجتمع.", correctAnswer: "true", explanation: "هذا هو التعريف الإجرائي لمراحل التدخل المهني." },
+            { id: 17, type: "tf", text: "الجهود المبذولة في ممارسة طريقة تنظيم المجتمع تقتصر على الأهالي وحدهم.", correctAnswer: "false", explanation: "لا تقتصر على الأهالي، بل تشترك معهم الجهود الحكومية والمؤسسية." },
+            { id: 18, type: "tf", text: "لابد من الإكثار من الملفات في طريقة تنظيم المجتمع لضمان التوثيق.", correctAnswer: "false", explanation: "المطلوب هو التسجيل الدقيق وليس \"كثرة الملفات\" التي قد تؤدي للبيروقراطية." },
+            { id: 19, type: "tf", text: "لابد من خضوع عمليات الممارسة لقاعدة علمية لتأكيد مصداقيتها.", correctAnswer: "true", explanation: "لأنها ممارسة مهنية تستند لمنهج علمي وليست عشوائية." },
+            { id: 20, type: "tf", text: "من المعوقات الوظيفية التي تواجه المنظم الاجتماعي طبيعة العمل في منظمات بيروقراطية.", correctAnswer: "true", explanation: "الروتين والجمود في المؤسسات البيروقراطية يصطدم بطبيعة العمل المهني المرن." },
+            { id: 21, type: "tf", text: "تتولى الهيئة المشرفة على المؤتمر تبليغ التوصيات والقرارات للهيئات المعنية.", correctAnswer: "true", explanation: "هذه خطوة أساسية في مرحلة \"ما بعد المؤتمر\" لضمان تنفيذ النتائج." },
+            { id: 22, type: "tf", text: "لا داعي من خضوع عمليات الممارسة لنسق قانوني ينظمه التشريع.", correctAnswer: "false", explanation: "لابد أن تخضع لنسق قانوني وتشريعي يضمن حقوق الأطراف وينظم العمل." },
+            { id: 23, type: "tf", text: "من أهم تكتيكات استراتيجية الإقناع \"التزام الصراحة الكاملة\" مع أفراد المجتمع.", correctAnswer: "true", explanation: "الصراحة تبني الثقة وتعتبر تكتيكاً أساسياً لإقناع المجتمع وكسب تأييده." },
+            { id: 24, type: "tf", text: "أي لجنة يجب ألا يتجاوز عددها عن 5 أفراد.", correctAnswer: "false", explanation: "لا يوجد عدد ثابت، فالعدد يتراوح عادة بين 3 إلى 25 فرداً حسب طبيعة المهمة." },
+            { id: 25, type: "tf", text: "تؤمن طريقة تنظيم المجتمع بالتغيير غير المقصود.", correctAnswer: "false", explanation: "تؤمن بالتغيير \"المقصود\" والمخطط له." },
+            { id: 26, type: "tf", text: "ترجمة الأهداف إلى واقع ملموس هي خطوة هامة من مراحل التدخل المهني.", correctAnswer: "true", explanation: "هذا هو جوهر مرحلة التنفيذ (تحويل الخطط لواقع)." },
+            { id: 27, type: "tf", text: "تعتمد طريقة العمل مع المجتمعات على الخبرات الشخصية للمنظم فقط دون الاعتماد على المعارف.", correctAnswer: "false", explanation: "تعتمد بالأساس على المعارف والقيم والمهارات المستمدة من المهنة." },
+            { id: 28, type: "tf", text: "من خصائص مفهوم طريقة العمل مع المجتمعات وجود تعريف شامل جامع يضم جميع عناصرها.", correctAnswer: "false", explanation: "لا يوجد تعريف شامل جامع متفق عليه لهذه الطريقة لتعدد الاتجاهات." },
+            { id: 29, type: "tf", text: "يمكن لأي شخص أن يمارس طريقة تنظيم المجتمع طالما لديه الخبرة.", correctAnswer: "false", explanation: "يمارسها أخصائيون اجتماعيون متخصصون يتصفون بالخلق المهني." },
+            { id: 30, type: "tf", text: "على المنظم الاجتماعي أن يضع خطة تنظيم وتنمية المجتمع بشكل فردي.", correctAnswer: "false", explanation: "يستلزم وضع الخطة اشتراك سكان المجتمع لتكون معبرة عنهم." },
+            { id: 31, type: "tf", text: "الاتصال بالقادة المؤثرين في المجتمع يؤثر سلبياً على عمل المنظم الاجتماعي.", correctAnswer: "false", explanation: "بل هو من أهم الخطوات وضروري لنجاح العمل وكسب التأييد." },
+            { id: 32, type: "tf", text: "يجب على المنظم الاجتماعي أن يكيف مظهره الخارجي وسلوكه الشخصي مع قيم المجتمع.", correctAnswer: "true", explanation: "لضمان تقبل المجتمع له وبناء الثقة." },
+            { id: 33, type: "tf", text: "هناك نموذج عالمي موحد متفق عليه لمستويات الإعداد المهني للأخصائي الاجتماعي.", correctAnswer: "false", explanation: "لا يوجد نموذج عالمي موحد بل تختلف النماذج حسب طبيعة كل مجتمع." },
+            { id: 34, type: "tf", text: "من العوامل التي تؤدي إلى تخلي المنظم الاجتماعي عن مقتضيات المهنة افتقاد الرغبة في الاستزادة العلمية.", correctAnswer: "true", explanation: "الجمود وعدم تطوير الذات يؤدي للتخلي عن المهنية." },
+            { id: 35, type: "tf", text: "استراتيجية التفاوض تهدف إلى زيادة معدلات المشاركة من جانب أفراد المجتمع.", correctAnswer: "false", explanation: "هذا هدف استراتيجية \"المشاركة\" أو الإقناع، أما التفاوض فهدفه الوصول لحل وسط." },
+
+            // === اختيار من متعدد (36-70) ===
+            { id: 36, type: "mcq", text: "تحديد استراتيجيات العمل، وأولويات العمل، والجهاز المسؤول يعتبر ضمن مرحلة:", options: ["التنفيذ", "الاتفاق أو التعاقد", "التقويم", "الانسحاب"], correctAnswer: 1, explanation: "الاتفاق والتعاقد هو المرحلة التي يتم فيها تحديد الأسس والاستراتيجيات والمسؤوليات." },
+            { id: 37, type: "mcq", text: "مرحلة يتم من خلالها تكوين الرأي المهني للمنظم الاجتماعي حول المشكلات والاحتياجات:", options: ["المرحلة التنفيذية", "المرحلة التخطيطية", "المرحلة التمهيدية", "مرحلة التقويم"], correctAnswer: 1, explanation: "في المرحلة التخطيطية يبلور المنظم رأيه المهني ويضع الخطط." },
+            { id: 38, type: "mcq", text: "إيجاد حلول محلية للمشكلات المجتمعية حتى يستطيع سكان المجتمع اتخاذ المبادرات ومساعدة أنفسهم تسمى استراتيجية:", options: ["الضغط", "خدمات التنمية المحلية", "الصراع", "التخطيط"], correctAnswer: 1, explanation: "تركز على الحلول الذاتية والمحلية ومساعدة الناس لأنفسهم." },
+            { id: 39, type: "mcq", text: "أحد المتغيرات الفرعية للممارسة المهنية وهي \"آلية تنفيذ الاستراتيجية\" تسمى:", options: ["الهدف", "التكتيك", "المهارة", "المبدأ"], correctAnswer: 1, explanation: "التكتيك هو الأداة الإجرائية أو الآلية العملية لتنفيذ الاستراتيجية." },
+            { id: 40, type: "mcq", text: "إيصال صوت الفئات الأكثر حرماناً واحتياجاً للخدمة إلى المسؤولين من أهداف استراتيجية:", options: ["الإقناع", "الضغط", "التعاون", "التعليم"], correctAnswer: 1, explanation: "الضغط يستخدم للفئات المحرومة لانتزاع حقوقها من صناع القرار." },
+            { id: 41, type: "mcq", text: "مهارة يستخدمها الأخصائي تخدم شرعية وأحقية مواطني المجتمع في الحصول على المنافع الاجتماعية تسمى:", options: ["المهارة في الاتصال", "المهارة في استخدام السلطة", "المهارة في التفاوض", "المهارة البحثية"], correctAnswer: 1, explanation: "استخدام السلطة يستند إلى الشرعية والقانون لخدمة العملاء وحقوقهم." },
+            { id: 42, type: "mcq", text: "نموذج مراحل العمل المهني التي يغلب عليها طابع التخطيط والاتجاهات الحديثة هو نموذج:", options: ["روس", "أستاذ دكتور رشاد عبد اللطيف", "ماري ريتشموند", "روثمان"], correctAnswer: 1, explanation: "هو صاحب النموذج الحديث الذي يركز على التخطيط والاتجاهات المعاصرة." },
+            { id: 43, type: "mcq", text: "يهدف إلى إكساب الطلاب القيم المهنية وأخلاقيات المهنة عن طريق الممارسة الميدانية يسمى:", options: ["التعليم النظري", "التدريب الميداني", "البحث العلمي", "الإشراف"], correctAnswer: 1, explanation: "التدريب هو الجانب العملي الذي يغرس القيم والأخلاقيات عبر الممارسة." },
+            { id: 44, type: "mcq", text: "تكوين قاعدة بيانات دقيقة تنير الطريق للمنظم الاجتماعي عند التعامل مع مشكلات المجتمع يتم ضمن المرحلة:", options: ["الاستكشافية", "التنفيذية", "التخطيطية", "التقويمية"], correctAnswer: 0, explanation: "الاستكشاف يهدف لجمع المعلومات وتكوين قاعدة بيانات قبل البدء في العمل." },
+            { id: 45, type: "mcq", text: "مرحلة يقوم فيها المنظم بتحليل البيانات والمعلومات وتشخيص كل الأمور بشكل مهني بسيط وواضح تسمى مرحلة:", options: ["الدراسة", "التقدير", "التنفيذ", "المتابعة"], correctAnswer: 1, explanation: "التقدير هو عملية تحليل البيانات وفهم أسباب المشكلة وأبعادها." },
+            { id: 46, type: "mcq", text: "المهارة في إجراء البحوث وتشخيص المجتمع والتقويم والمعلومات الفنية تقع ضمن دور المنظم الاجتماعي كـ:", options: ["وسيط", "خبير", "مُمَكّن", "قائد"], correctAnswer: 1, explanation: "الخبير هو من يملك المعلومات الفنية والقدرة البحثية لتقديم المشورة." },
+            { id: 47, type: "mcq", text: "مهارة تستند إلى قيم المجتمع ووظيفة المنظمة لعدم السماح بتدخل اتجاهات سلبية أو تفاعل سلبي تسمى:", options: ["استخدام القوة", "استخدام السلطة", "المناقشة", "الإقناع"], correctAnswer: 0, explanation: "القوة هنا تعني الحزم والمنع لأي تفاعلات سلبية تضر بالمجتمع." },
+            { id: 48, type: "mcq", text: "من أساليب المشاركة التي تعتمد عليها استراتيجية مشاركة المواطنين:", options: ["الاجتماع المغلق", "الاجتماع المفتوح", "اللجان السرية", "التقارير"], correctAnswer: 1, explanation: "الاجتماعات المفتوحة تتيح مشاركة واسعة للجمهور للتعبير عن آرائهم." },
+            { id: 49, type: "mcq", text: "التسجيل الذي يهتم بتسجيل الأحداث تحت \"رؤوس موضوعات\" يسمى التسجيل:", options: ["القصصي", "الموضوعي", "التلخيصي", "الحرفي"], correctAnswer: 1, explanation: "يرتب المعلومات حسب الموضوعات وليس حسب التسلسل الزمني للأحداث." },
+            { id: 50, type: "mcq", text: "أداة تقوم بالبحث المستمر لمعرفة رأي الجمهور والاستجابة للتغيرات من خلال قياس وتحليل الرأي العام هي:", options: ["المؤتمرات", "العلاقات العامة", "اللجان", "الزيارة المنزلية"], correctAnswer: 1, explanation: "العلاقات العامة هي حلقة الوصل وقياس الرأي العام وبناء الصورة الذهنية." },
+            { id: 51, type: "mcq", text: "لجان تنحصر مهمتها في الدراسة والإعداد لعمل معين كالمؤتمرات وإعداد دراسات أو بحوث تسمى:", options: ["اللجان التنفيذية", "اللجان التحضيرية", "اللجان الدائمة", "اللجان الاستشارية"], correctAnswer: 1, explanation: "مهمتها \"الإعداد والتحضير\" لحدث أو عمل قادم ثم تنتهي مهمتها." },
+            { id: 52, type: "mcq", text: "لابد من توافر تقارير المتابعة لكل مرحلة من مراحل العمل المهني والاستعانة بالخبراء والتسجيل ضمن مرحلة:", options: ["التخطيط", "التقييم (التقويم)", "الدراسة", "التنفيذ"], correctAnswer: 1, explanation: "التقويم يعتمد على التقارير والمتابعة الدقيقة للحكم على كفاءة العمل." },
+            { id: 53, type: "mcq", text: "خطوة يتم فيها الموائمة بين الموارد والاحتياجات ووضع أولويات للمشكلات وتحديد الأهداف تسمى مرحلة:", options: ["وضع الخطة", "تنفيذ الخطة", "تقويم الخطة", "البحث"], correctAnswer: 0, explanation: "التخطيط هو الموائمة بين ما نملك (موارد) وما نريد (احتياجات) وتحديد الأولويات." },
+            { id: 54, type: "mcq", text: "استثارة الرغبة في سكان المجتمع لإحداث التغيير وتثبيت التغيير واستمراره تقع ضمن المرحلة:", options: ["التمهيدية", "التنفيذية", "التقويمية", "الانسحابية"], correctAnswer: 1, explanation: "التنفيذ يتطلب استثارة الهمم وتحويل الرغبة إلى عمل مستمر وواقع ملموس." },
+            { id: 55, type: "mcq", text: "مجموعة من المهارات تساعد المجتمع على تخطي المشكلات (جمع المال، العمل الفريقي) تعتبر ضمن المرحلة:", options: ["الاستكشافية", "التخطيطية", "التنفيذية", "التقويمية"], correctAnswer: 0, explanation: "في مرحلة الاستكشاف نحدد ونستخدم المهارات الأولية لفهم قدرات المجتمع." },
+            { id: 56, type: "mcq", text: "ترجمة الأهداف إلى واقع عملي والتقييم الدقيق للبرامج والمشروعات ضمن مرحلة:", options: ["الاتفاق", "التدخل المهني", "الدراسة", "الانسحاب"], correctAnswer: 1, explanation: "التدخل المهني هو العمل الفعلي وترجمة الأهداف لواقع." },
+            { id: 57, type: "mcq", text: "التشكك في قدرات المنظم الاجتماعي من جانب المسؤولين وقيادة المجتمع يعتبر من:", options: ["مبادئ العمل", "معوقات ممارسة الخدمة الاجتماعية", "مهارات العمل", "أهداف العمل"], correctAnswer: 1, explanation: "عدم الثقة والتشكك يعيق الأداء المهني ويعطل التدخل." },
+            { id: 58, type: "mcq", text: "منتجو المعرفة في الإعداد المهني هم:", options: ["الممارسون", "الأكاديميون", "المواطنون", "الطلاب"], correctAnswer: 1, explanation: "الأكاديميون هم من يقومون بالبحث وإنتاج النظريات والمعرفة العلمية." },
+            { id: 59, type: "mcq", text: "يجعل الأخصائي متحمساً لأداء العمل ومتحملاً للجهد الكبير (قد يكون فطرياً أو مكتسباً) هو:", options: ["الإعداد النظري", "الاستعداد المهني", "التدريب الميداني", "التوجيه"], correctAnswer: 1, explanation: "الاستعداد هو القابلية الشخصية والحماس الداخلي للمهنة." },
+            { id: 60, type: "mcq", text: "أسلوب يعتمد على تشجيع أعضاء المجتمع على المشاركة وربطهم بطبيعة المشكلة وخلق الدافع لديهم ليصبحوا جزءاً من الحل:", options: ["الاجتماع", "زيادة الدافعية والتحفيز للمشاركة", "التفاوض", "الضغط"], correctAnswer: 1, explanation: "التحفيز هو المحرك الأساسي لمشاركة الناس بفاعلية وشعورهم بالانتماء للحل." },
+            { id: 61, type: "mcq", text: "حاصل على درجة الماجستير في الخدمة الاجتماعية ومتخصص في طريقة معينة يسمى:", options: ["ممارس عام", "متخصص (أو متخرج)", "خبير", "استشاري"], correctAnswer: 1, explanation: "الدراسات العليا تنقله من ممارس عام إلى متخصص في مجال محدد." },
+            { id: 62, type: "mcq", text: "قيام المنظم بفتح قنوات التفاعل والاتصال وإزالة الحدود بين أنساق التعامل تعتبر مرحلة:", options: ["الارتباط", "التعاقد", "التقدير", "التنفيذ"], correctAnswer: 0, explanation: "الارتباط هو بناء الجسور والاتصال الأولي مع المجتمع وكسر الحواجز." },
+            { id: 63, type: "mcq", text: "استراتيجية تهدف للتغيير من خلال زيادة وعي الناس بالقضايا الأساسية عبر المشاركة الفعالة:", options: ["التعليم الشعبي", "الدفاع", "التخطيط", "العمل المباشر"], correctAnswer: 0, explanation: "التعليم الشعبي يركز على الوعي والتعليم من خلال العمل والممارسة." },
+            { id: 64, type: "mcq", text: "أداة تستخدم في المداولات والمناقشات لاتخاذ قرار قانوني:", options: ["المقابلات", "الاجتماعات", "الزيارات", "الندوات"], correctAnswer: 1, explanation: "الاجتماع هو الإطار الرسمي للمداولة واتخاذ القرارات الجماعية الملزمة." },
+            { id: 65, type: "mcq", text: "تحديد الطريقة العلمية التي تستخدم في دراسة النتائج وتعميم التقييم يسمى:", options: ["تعميم التقييم", "تصميم البرنامج", "تنفيذ البرنامج", "تحديد المشكلة"], correctAnswer: 0, explanation: "يقصد به الاستفادة من نتائج التقييم وتطبيقها على نطاق أوسع." },
+            { id: 66, type: "mcq", text: "استراتيجية تساهم في تحقيق تنمية المنظمة من خلال وضع الأولويات وتنفيذ البرامج وتحسين توزيع الخدمات:", options: ["استراتيجية خدمات التنمية المحلية", "استراتيجية الصراع", "استراتيجية الثورة", "استراتيجية الدفاع"], correctAnswer: 0, explanation: "تركز على تحسين الخدمات وتنمية المجتمع محلياً وتلبية الاحتياجات." },
+            { id: 67, type: "mcq", text: "يعمل على علاج الآثار التي ترتبت على المشكلة يسمى:", options: ["مستوى وقائي أول", "مستوى التأهيل (علاجي)", "مستوى إنشائي", "مستوى وقائي ثاني"], correctAnswer: 1, explanation: "التأهيل يأتي بعد حدوث المشكلة لعلاج آثارها (الدرجة الثالثة من الوقاية)." },
+            { id: 68, type: "mcq", text: "تكتيك \"الحلول بالوسط\" (Compromise) خاص باستراتيجية:", options: ["الضغط", "التفاوض", "الإقناع", "العنف"], correctAnswer: 1, explanation: "التفاوض يقوم على التنازلات المتبادلة للوصول لحل وسط يرضي الطرفين." },
+            { id: 69, type: "mcq", text: "جمع المعلومات عن المؤسسة وتوزيع المسؤوليات وتنظيم الإشراف من أدوار المنظم:", options: ["الدور الإداري", "الدور المهني", "الدور التربوي", "الدور العلاجي"], correctAnswer: 0, explanation: "هذه كلها مهام إدارية بحتة (تنظيم، إشراف، توزيع مهام)." },
+            { id: 70, type: "mcq", text: "بناء جديد لبرامج الخدمات وإجراءات العمل والعلاقات العامة لمساعدة المستفيدين يسمى:", options: ["إزالة نقطة التجمد", "التثبيت", "الارتباط", "الانسحاب"], correctAnswer: 0, explanation: "يعني كسر الجمود القديم والبدء في تحريك الأمور نحو التغيير." }
+
+        ];
+
+        const questions2 = [
+            // === صح وخطأ (1-30) ===
+            { id: 1, type: "tf", text: "العينات \"غير الاحتمالية\" تعطي فرصاً متساوية لجميع مفردات المجتمع للظهور في العينة.", correctAnswer: "false", explanation: "العينات الاحتمالية (العشوائية) هي التي تعطي فرصاً متساوية، أما غير الاحتمالية تعتمد على رغبة الباحث وظروفه." },
+            { id: 2, type: "tf", text: "يعتبر \"تحليل الوظائف\" (Job Analysis) أحد أنواع الدراسات التجريبية.", correctAnswer: "false", explanation: "هو أحد أنواع الدراسات المسحية (الوصفية) التي تهتم بجمع معلومات عن واجبات العاملين." },
+            { id: 3, type: "tf", text: "تبدأ مراحل البحث العلمي عند \"ريموند كويفي\" بمرحلة \"الملاحظة\".", correctAnswer: "false", explanation: "تبدأ بمرحلة \"القطيعة\" (للتخلص من الأحكام المسبقة)، والملاحظة تأتي في مرحلة لاحقة." },
+            { id: 4, type: "tf", text: "\"الثبات\" (Reliability) في البحث يعني أن تقيس الأداة ما وضعت لقياسه فعلاً.", correctAnswer: "false", explanation: "هذا تعريف \"الصدق\" (Validity). أما الثبات فيعني الحصول على نفس النتائج عند تكرار التطبيق." },
+            { id: 5, type: "tf", text: "تعتبر \"دراسة الحالة\" أنسب الدراسات للتعامل مع العينات الكبيرة جداً.", correctAnswer: "false", explanation: "دراسة الحالة تركز على عينة صغيرة (فرد أو جماعة) للتعمق، بينما الدراسات المسحية تناسب العينات الكبيرة." },
+            { id: 6, type: "tf", text: "\"الحدود البشرية\" للبحث يقصد بها الفريق المعاون للباحث في جمع البيانات.", correctAnswer: "false", explanation: "يقصد بها مجتمع البحث أو الأشخاص الذين ستطبق عليهم الدراسة (العينة)." },
+            { id: 7, type: "tf", text: "في البحوث التقويمية، يشير معيار \"الجهد\" إلى كمية ونوعية النشاط المبذول بغض النظر عن النتائج.", correctAnswer: "true", explanation: "الجهد يقيس \"المدخلات\" والطاقة المبذولة، أما \"الأداء\" أو \"الأثر\" فيقيس النتائج." },
+            { id: 8, type: "tf", text: "التصنيف \"الطبقي\" للعينة يستخدم عندما يكون مجتمع البحث متجانساً تماماً.", correctAnswer: "false", explanation: "العينة الطبقية تستخدم عندما يكون المجتمع غير متجانس (متباين) لضمان تمثيل كل الفئات." },
+            { id: 9, type: "tf", text: "المقابلة هي تفاعل \"لفظي\" فقط بين الباحث والمبحوث.", correctAnswer: "false", explanation: "هي تفاعل لفظي وغير لفظي (إيماءات، لغة جسد)." },
+            { id: 10, type: "tf", text: "يرى \"بولندي\" أن البحث في الخدمة الاجتماعية هو الطريقة لحل المشكلات المعقدة.", correctAnswer: "true", explanation: "هذا هو التعريف المميز لبولندي." },
+            { id: 11, type: "tf", text: "\"الفرض الموجه\" هو الذي يصاغ عندما لا يمتلك الباحث معلومات كافية عن اتجاه العلاقة.", correctAnswer: "false", explanation: "الفرض الموجه يستخدم عندما يمتلك الباحث ثقة في الاتجاه (زيادة/نقصان)، أما عند نقص المعلومات يستخدم غير الموجه أو التساؤلات." },
+            { id: 12, type: "tf", text: "يعتبر \"المسح الاجتماعي\" أكثر تعمقاً في التحليل من \"دراسة الحالة\".", correctAnswer: "false", explanation: "العكس صحيح؛ دراسة الحالة أكثر تعمقاً (كيفي)، بينما المسح يركز على الوصف العام والسطحي لعدد كبير (كمي)." },
+            { id: 13, type: "tf", text: "من عيوب \"الاستبيان\" البريدي انخفاض نسبة الردود.", correctAnswer: "true", explanation: "لأنه لا يوجد تفاعل مباشر يلزم المبحوث بالرد." },
+            { id: 14, type: "tf", text: "المعرفة \"الفلسفية\" تعتمد بشكل أساسي على التجريب والملاحظة الحسية.", correctAnswer: "false", explanation: "تعتمد على التأمل العقلي والاستدلال المنطقي، أما التجريب فهو أساس المعرفة العلمية." },
+            { id: 15, type: "tf", text: "\"المتغير التابع\" هو العامل الذي يرغب الباحث في معرفة تأثيره على غيره.", correctAnswer: "false", explanation: "هذا تعريف المتغير المستقل. التابع هو \"النتيجة\" التي تتأثر." },
+            { id: 16, type: "tf", text: "تعتبر \"الكتب والمراجع\" من أدوات جمع البيانات الميدانية.", correctAnswer: "false", explanation: "هي مصادر ثانوية (مكتبية/نظرية)، أما الميدانية فهي الاستبيان والمقابلة والملاحظة." },
+            { id: 17, type: "tf", text: "البحوث \"البحتة\" (Pure Research) تهدف لحل مشكلات واقعية آنية.", correctAnswer: "false", explanation: "البحوث البحتة تهدف لتطوير العلم والنظريات، أما \"التطبيقية\" فهي التي تحل المشكلات الواقعية." },
+            { id: 18, type: "tf", text: "يتميز العلم بأنه \"يقيني\" يقين مطلق لا شك فيه.", correctAnswer: "false", explanation: "العلم حقائقه نسبية وقابلة للتعديل والتطور (احتمالية وليست مطلقة)." },
+            { id: 19, type: "tf", text: "من خصائص البحث في الخدمة الاجتماعية أنه عملية \"دائرية\".", correctAnswer: "true", explanation: "يبدأ من الواقع (مشكلة) ويعود للواقع (حلول) ثم تظهر مشكلات جديدة." },
+            { id: 20, type: "tf", text: "صياغة المشكلة على هيئة \"سؤال\" تناسب الموضوعات الاستطلاعية التي تحتاج لجمع معلومات.", correctAnswer: "true", explanation: "الأسئلة تناسب الغموض والاستكشاف أكثر من الفروض المحددة." },
+            { id: 21, type: "tf", text: "\"طلعت السروجي\" عرف البحث في الخدمة الاجتماعية بأنه طريقة \"معاونة\" للطرق الرئيسية.", correctAnswer: "true", explanation: "اعتبره أداة مساعدة لخدمة الفرد والجماعة وتنظيم المجتمع." },
+            { id: 22, type: "tf", text: "الهدف من \"مراجعة الأدبيات\" هو فقط زيادة عدد صفحات البحث.", correctAnswer: "false", explanation: "الهدف هو تجنب التكرار، بناء خلفية علمية، وتحديد الفجوات البحثية." },
+            { id: 23, type: "tf", text: "\"الكفاءة\" (Efficiency) في التقويم تعني تحقيق الأهداف بأقل تكلفة ممكنة.", correctAnswer: "true", explanation: "تربط بين المخرجات (الأهداف) والمدخلات (الموارد/التكلفة)." },
+            { id: 24, type: "tf", text: "الدراسات \"التتبعية\" (Longitudinal) تدرس الظاهرة في فترة زمنية واحدة ثابتة.", correctAnswer: "false", explanation: "تدرس تطور الظاهرة عبر فترات زمنية مختلفة (تتبع)، بعكس الدراسات \"المستعرضة\"." },
+            { id: 25, type: "tf", text: "\"وحدة التحليل\" في تحليل المحتوى قد تكون كلمة، أو جملة، أو فكرة.", correctAnswer: "true", explanation: "هذه هي الوحدات التي يقوم الباحث بعدها وتحليلها." },
+            { id: 26, type: "tf", text: "العينة \"العمدية\" هي نوع من العينات العشوائية.", correctAnswer: "false", explanation: "هي عينة غير احتمالية يختارها الباحث لغرض محدد." },
+            { id: 27, type: "tf", text: "\"الملاحظة بالمشاركة\" تعني أن يراقب الباحث المجموعة دون أن يشعروا بوجوده.", correctAnswer: "false", explanation: "هذه \"ملاحظة بسيطة/بدون مشاركة\". بالمشاركة تعني أن يعيش معهم ويشاركهم أنشطتهم." },
+            { id: 28, type: "tf", text: "من أخلاقيات الباحث العلمي \"الأمانة العلمية\" في النقل والاقتباس.", correctAnswer: "true", explanation: "يجب نسب الأفكار لأصحابها وعدم تزوير النتائج." },
+            { id: 29, type: "tf", text: "\"الفرض الصفري\" يرمز له بالرمز (H1).", correctAnswer: "false", explanation: "الفرض الصفري يرمز له بـ (H0)، والبديل بـ (H1)." },
+            { id: 30, type: "tf", text: "يساعد البحث العلمي الممارس الاجتماعي على الانتقال من \"العشوائية\" إلى \"المهنية\".", correctAnswer: "true", explanation: "يوفر قاعدة بيانات واقعية لاتخاذ قرارات سليمة بدلاً من التقديرات الشخصية." },
+
+            // === اختيار من متعدد (31-70) ===
+            { id: 31, type: "mcq", text: "نوع من العينات يعطى فيه الباحث حرية الاختيار \"بناءً على غرض معين\" هو:", options: ["العينة العشوائية البسيطة", "العينة المنتظمة", "العينة العمدية (الغرضية)", "العينة الطبقية"], correctAnswer: 2, explanation: "تندرج تحت العينات غير الاحتمالية وتعتمد على غرض الباحث." },
+            { id: 32, type: "mcq", text: "عندما نريد دراسة \"تطور\" ظاهرة ما عبر الزمن (مثل نمو الطفل)، نستخدم الدراسات:", options: ["المسحية المستعرضة", "التتبعية (التطورية)", "التجريبية", "التقويمية"], correctAnswer: 1, explanation: "لأنها تتبع التغيرات عبر الزمن." },
+            { id: 33, type: "mcq", text: "أداة البحث التي تعتمد على \"رصد السلوك كما يحدث في الواقع\" هي:", options: ["الاستبيان", "المقابلة", "تحليل المحتوى", "الملاحظة"], correctAnswer: 3, explanation: "الملاحظة هي الأداة الوحيدة التي ترصد السلوك الفعلي وقت حدوثه." },
+            { id: 34, type: "mcq", text: "في تعريفات البحث العلمي، ركز \"تاكمان\" (Tuckman) على:", options: ["حب الاستطلاع", "الوصول لإجابات أو حلول للمشكلات", "التقصي الشامل", "رفض السببية"], correctAnswer: 1, explanation: "اعتبر البحث محاولة منظمة للإجابة على الأسئلة." },
+            { id: 35, type: "mcq", text: "أي مما يلي يعتبر \"حدوداً موضوعية\" للبحث؟", options: ["محافظة الإسكندرية", "العام الجامعي 2024", "دراسة \"مشكلات الإدمان\" واستبعاد \"مشكلات الطلاق\"", "طلاب الجامعة"], correctAnswer: 2, explanation: "الحدود الموضوعية تحدد \"ماذا\" سيدرس الباحث." },
+            { id: 36, type: "mcq", text: "إذا كانت الفرضية تقول: \"لا توجد علاقة بين الذكاء والتحصيل\"، فهذا فرض:", options: ["موجه", "صفري (Null)", "بديل", "غير موجه"], correctAnswer: 1, explanation: "لأنه ينفي وجود العلاقة." },
+            { id: 37, type: "mcq", text: "من معايير التقويم، المعيار الذي يجيب على سؤال: \"هل حقق البرنامج أهدافه؟\" هو:", options: ["الجهد", "الكفاءة", "الفعالية (Effectiveness)", "الأداء"], correctAnswer: 2, explanation: "الفعالية تقيس مدى تحقيق النتائج المرجوة." },
+            { id: 38, type: "mcq", text: "أسلوب بحثي يستخدم لجمع معلومات عن \"واجبات العاملين ومسؤولياتهم\" هو:", options: ["مسح الرأي العام", "تحليل المحتوى", "تحليل الوظائف", "التجربة المعملية"], correctAnswer: 2, explanation: "هو نوع من المسح يركز على المهام الوظيفية." },
+            { id: 39, type: "mcq", text: "العلاقة بين \"النظرية\" و\"البحث\" توصف بأنها علاقة:", options: ["طردية فقط", "عكسية", "جدلية (تفاعلية)", "منفصلة"], correctAnswer: 2, explanation: "تأثير وتأثر متبادل؛ النظرية توجه البحث، والبحث يختبر النظرية." },
+            { id: 40, type: "mcq", text: "عند دراسة \"الوثائق والسجلات الرسمية\"، الأداة الأنسب هي:", options: ["الملاحظة", "تحليل المحتوى", "المقابلة", "الاستبيان"], correctAnswer: 1, explanation: "مصمم خصيصاً لتحليل المواد المكتوبة والمسجلة." },
+            { id: 41, type: "mcq", text: "المرحلة التي تسبق \"جمع البيانات\" مباشرة في خطوات البحث هي:", options: ["كتابة التقرير", "تحليل البيانات", "التخطيط وتصميم البحث", "استخلاص النتائج"], correctAnswer: 2, explanation: "يجب وضع الخطة واختيار الأدوات (المرحلة الأولى) قبل النزول للميدان (المرحلة الثانية)." },
+            { id: 42, type: "mcq", text: "العالم الذي أكد أن البحث في الخدمة الاجتماعية يهدف لـ \"تطوير البناء المعرفي\" للمهنة:", options: ["ماري ريتشموند", "ماري ماكدونالد", "فان دالين", "كرلنجر"], correctAnswer: 1, explanation: "ربطت البحث بالبناء المعرفي والنظري." },
+            { id: 43, type: "mcq", text: "عندما يختار الباحث \"كل عاشر اسم\" من قائمة الموظفين، فإنه يستخدم عينة:", options: ["عشوائية بسيطة", "عشوائية منتظمة", "عمدية", "صدفة"], correctAnswer: 1, explanation: "تعتمد على نظام محدد (مسافة ثابتة) في الاختيار." },
+            { id: 44, type: "mcq", text: "صياغة المشكلة: \"ما أثر برنامج تدريبي على كفاءة الأخصائيين؟\" هي صياغة:", options: ["لفظية تقديرية", "على هيئة سؤال", "على هيئة فرض", "تقريرية"], correctAnswer: 1, explanation: "تبدأ بأداة استفهام وتستفسر عن علاقة." },
+            { id: 45, type: "mcq", text: "\"المجموعة الضابطة\" في البحث التجريبي هي المجموعة التي:", options: ["تتعرض للمتغير المستقل (التجربة)", "لا تتعرض للمتغير المستقل", "يقوم الباحث باستبعادها", "هي نفسها العينة الاستطلاعية"], correctAnswer: 1, explanation: "تستخدم للمقارنة مع المجموعة التجريبية التي تعرضت للتأثير." },
+            { id: 46, type: "mcq", text: "أقصى طموح للعلم (أعلى أهداف العلم) هو:", options: ["الوصف", "التفسير", "التنبؤ", "التحليل"], correctAnswer: 2, explanation: "لأنه يتطلب فهم الحاضر والماضي لتوقع المستقبل، وهو قمة الهرم العلمي." },
+            { id: 47, type: "mcq", text: "يتميز البحث العلمي عن \"الحس العام\" بأنه:", options: ["ذاتي", "موضوعي ومنهجي", "عشوائي", "يعتمد على التقاليد"], correctAnswer: 1, explanation: "يبتعد عن الأهواء الشخصية ويتبع خطوات منظمة." },
+            { id: 48, type: "mcq", text: "من متطلبات الدراسة الاستطلاعية:", options: ["وجود فروض دقيقة مسبقة", "استخدام عينات ضخمة", "الرجوع لذوي الخبرة وتحليل الحالات المثيرة للاستبصار", "تعميم النتائج فوراً"], correctAnswer: 2, explanation: "لأنها تبحث في المجهول، فتعتمد على الخبراء والحالات الخاصة." },
+            { id: 49, type: "mcq", text: "أي من التالي يعتبر \"متغيراً مستقلاً\" في دراسة \"تأثير الإعلانات على زيادة المبيعات\"؟", options: ["زيادة المبيعات", "المستهلكين", "الإعلانات", "السوق"], correctAnswer: 2, explanation: "الإعلانات هي \"السبب\" أو المؤثر الذي نتحكم فيه." },
+            { id: 50, type: "mcq", text: "\"الصدق\" (Validity) في أدوات البحث يعني:", options: ["أن تعطي الأداة نفس النتائج عند التكرار", "أن تكون الأداة طويلة وشاملة", "أن تقيس الأداة فعلاً ما صممت لقياسه", "سهولة تطبيق الأداة"], correctAnswer: 2, explanation: "هذا هو التعريف العلمي للصدق." },
+            { id: 51, type: "mcq", text: "الدراسات التي تهدف إلى \"تقرير خصائص ظاهرة معينة وتحديد مدى انتشارها\":", options: ["الدراسات التجريبية", "الدراسات الوصفية", "الدراسات التاريخية", "الدراسات التفسيرية"], correctAnswer: 1, explanation: "الوصف يهتم بـ \"ما هو كائن\" وخصائصه." },
+            { id: 52, type: "mcq", text: "من عيوب \"الأسئلة المفتوحة\" في الاستبيان:", options: ["لا تعطي حرية للمبحوث", "صعوبة تصنيفها وتحليلها إحصائياً", "سهولة الإجابة عليها", "تقيد المبحوث بإجابات محددة"], correctAnswer: 1, explanation: "لأن الإجابات تكون متنوعة ونصية، مما يصعب تحويلها لأرقام." },
+            { id: 53, type: "mcq", text: "\"الاستقراء الناقص\" يعني:", options: ["دراسة كل مفردات المجتمع", "دراسة عينة (جزء) وتعميم النتائج على الكل", "الاعتماد على الخيال", "دراسة حالة واحدة فقط دون تعميم"], correctAnswer: 1, explanation: "الناقص يدرس \"البعض\" للحكم على \"الكل\"." },
+            { id: 54, type: "mcq", text: "من أنواع البحوث حسب \"الهدف النهائي\":", options: ["كمية وكيفية", "بحتة (نظرية) وتطبيقية", "ميدانية ومكتبية", "وصفية وتجريبية"], correctAnswer: 1, explanation: "هذا التصنيف يعتمد على الغرض (بناء نظرية vs حل مشكلة)." },
+            { id: 55, type: "mcq", text: "\"الفرضية البديلة\" (Alternative Hypothesis) هي التي:", options: ["تنفي وجود العلاقة", "تؤكد وجود علاقة أو فروق بين المتغيرات", "تستخدم عند عدم معرفة أي شيء", "لا يمكن اختبارها"], correctAnswer: 1, explanation: "هي البديل للفرضية الصفرية وتقر بوجود تأثير." },
+            { id: 56, type: "mcq", text: "\"المجتمع الأصلي\" للبحث هو:", options: ["العينة التي اختارها الباحث", "جميع الأفراد الذين تنطبق عليهم شروط الدراسة", "سكان الدولة بالكامل", "الأفراد الذين وافقوا على الاستبيان"], correctAnswer: 1, explanation: "هو الكل الذي تؤخذ منه العينة." },
+            { id: 57, type: "mcq", text: "من أخلاقيات البحث العلمي \"الموافقة المستنيرة\"، وتعني:", options: ["موافقة الجامعة على البحث", "موافقة المبحوث على المشاركة بعد معرفة أهداف البحث ومخاطره", "موافقة الجهات الأمنية", "موافقة المشرف"], correctAnswer: 1, explanation: "ضمان تطوعية المشاركة ووعي المشارك (مبدأ أخلاقي أساسي)." },
+            { id: 58, type: "mcq", text: "دراسة \"العلاقة بين الطلاق وجنوح الأحداث\" تعتبر دراسة:", options: ["استطلاعية", "ارتباطية (دراسة علاقات)", "تاريخية", "تقويمية"], correctAnswer: 1, explanation: "تبحث في الارتباط بين متغيرين." },
+            { id: 59, type: "mcq", text: "\"المسلمات\" (Assumptions) في البحث هي:", options: ["حقائق بديهية لا تحتاج لإثبات", "نتائج البحث النهائية", "أخطاء شائعة", "أسئلة محيرة"], correctAnswer: 0, explanation: "يبني عليها الباحث دراسته ويعتبرها صحيحة." },
+            { id: 60, type: "mcq", text: "من خطوات المنهج التجريبي \"ضبط المتغيرات\"، ويقصد به:", options: ["إلغاء المتغير المستقل", "عزل أثر العوامل الدخيلة غير المراد دراستها", "زيادة عدد العينة", "تغيير مكان التجربة"], correctAnswer: 1, explanation: "لضمان أن التأثير ناتج عن المتغير المستقل فقط." },
+            { id: 61, type: "mcq", text: "أهم ما يميز \"البحث العلمي\" عن \"المحاولة والخطأ\" هو:", options: ["السرعة", "التنظيم والمنهجية المسبقة", "التكلفة العالية", "الصدفة"], correctAnswer: 1, explanation: "البحث مخطط له، أما المحاولة والخطأ فهي عشوائية." },
+            { id: 62, type: "mcq", text: "العالم الذي قسم مراحل البحث إلى \"قطيعة، بناء، معاينة\" هو:", options: ["فان دالين", "ريموند كويفي", "وتني", "تاكمان"], correctAnswer: 1, explanation: "صاحب التصنيف الثلاثي الشهير (القطيعة، البناء، المعاينة/الاختبار)." },
+            { id: 63, type: "mcq", text: "عندما تكون العينة \"ممثلة\" للمجتمع تمثيلاً دقيقاً، يمكننا:", options: ["إلغاء البحث", "تعميم النتائج على المجتمع الأصلي", "الاكتفاء بدراسة الحالة", "تغيير المنهج"], correctAnswer: 1, explanation: "التمثيل الدقيق هو شرط التعميم." },
+            { id: 64, type: "mcq", text: "\"المسح التعليمي\" يهتم بدراسة:", options: ["الرأي العام السياسي", "النظم الإدارية والمالية والمناهج في المدارس", "الجرائم في المجتمع", "الوظائف الصناعية"], correctAnswer: 1, explanation: "يركز على البيئة التعليمية وعناصرها." },
+            { id: 65, type: "mcq", text: "من فوائد \"تحديد المفاهيم\" في البحث:", options: ["زيادة تعقيد البحث", "توحيد الفهم بين الباحث والقارئ", "إطالة مدة البحث", "تشتيت الانتباه"], correctAnswer: 1, explanation: "إزالة اللبس والغموض حول المصطلحات." },
+            { id: 66, type: "mcq", text: "\"الملاحظة البسيطة\" هي التي:", options: ["تخضع لضبط علمي دقيق", "تتم في الحياة اليومية دون تخطيط مسبق", "تستخدم أدوات تسجيل معقدة", "تتم داخل المعمل"], correctAnswer: 1, explanation: "هي الملاحظة العفوية غير العلمية." },
+            { id: 67, type: "mcq", text: "يعتبر \"اختيار موضوع البحث\" جزءاً من مرحلة:", options: ["جمع البيانات", "التخطيط (التحضيرية)", "التنفيذ", "كتابة التقرير"], correctAnswer: 1, explanation: "هي أولى خطوات الإعداد للبحث." },
+            { id: 68, type: "mcq", text: "البحث الذي يعتمد على \"جمع البيانات من الميدان مباشرة\" يسمى:", options: ["بحثاً مكتبياً", "بحثاً ميدانيّاً", "بحثاً نظرياً", "بحثاً وثائقياً"], correctAnswer: 1, explanation: "لأنه يتعامل مع الواقع ويجمع بيانات حية." },
+            { id: 69, type: "mcq", text: "\"التنبؤ\" في العلم يختلف عن \"التنجيم\" في أنه:", options: ["يعتمد على الصدفة", "يقوم على أسس ومقدمات علمية مدروسة", "دائماً صحيح 100%", "لا علاقة له بالواقع"], correctAnswer: 1, explanation: "التنبؤ العلمي استنتاج منطقي من معطيات، وليس تخميناً عشوائياً." },
+            { id: 70, type: "mcq", text: "عندما نقول \"كلما زاد الدخل، زاد الاستهلاك\"، هذه علاقة:", options: ["طردية", "عكسية", "صفرية", "غير محددة"], correctAnswer: 0, explanation: "المتغيران يسيران في نفس الاتجاه (زيادة بزيادة)." }
+        ];
+        const questions3 = [
+            // === صح وخطأ (1-30) ===
+            { id: 1, type: "tf", text: "الصياغة \"اللفظية التقديرية\" لمشكلة البحث تستخدم عندما يكون الموضوع جديداً ويحتاج لاستكشاف.", correctAnswer: "true", explanation: "تستخدم للموضوعات العامة التي تحتاج لاستكشاف وجمع معلومات عامة." },
+            { id: 2, type: "tf", text: "يعتبر \"مدحت أبو النصر\" أن البحث في الخدمة الاجتماعية يقتصر استخدامه على الأكاديميين فقط.", correctAnswer: "false", explanation: "عرفه بأنه استخدام المنهج العلمي من جانب <strong>الأكاديميين والممارسين</strong> معاً." },
+            { id: 3, type: "tf", text: "تعتبر \"المفاهيم\" (Concepts) هي اللبنات الأساسية التي تتكون منها النظرية العلمية.", correctAnswer: "true", explanation: "المفاهيم هي تمثيل مختصر للحقائق، وهي العنصر الأول في بناء النظرية." },
+            { id: 4, type: "tf", text: "الهدف من \"الضبط والتحكم\" هو مجرد معرفة أسباب الظاهرة.", correctAnswer: "false", explanation: "معرفة الأسباب هي \"التفسير\"، أما الضبط فهو <strong>السيطرة</strong> على العوامل التي تؤدي للظاهرة." },
+            { id: 5, type: "tf", text: "في التصميم التجريبي، \"المجموعة التجريبية\" هي التي لا تتعرض للمتغير المستقل.", correctAnswer: "false", explanation: "المجموعة التجريبية هي التي <strong>تتعرض</strong> للمتغير المستقل لقياس أثره، أما الضابطة فلا تتعرض له." },
+            { id: 6, type: "tf", text: "يرى \"إميل دوركايم\" أن الظواهر الاجتماعية يمكن تفسيرها باستخدام مفاهيم مثل \"الانتحار\" و\"الفردية\".", correctAnswer: "true", explanation: "استخدم هذه المفاهيم الوصفية لتفسير الظواهر الاجتماعية في دراساته." },
+            { id: 7, type: "tf", text: "البحث العلمي هو الطريقة الوحيدة للحصول على المعرفة.", correctAnswer: "false", explanation: "توجد طرق أخرى مثل الخبرة الشخصية، السلطة، والتقاليد، لكن البحث العلمي هو <strong>أدقها</strong> وأكثرها موضوعية." },
+            { id: 8, type: "tf", text: "\"القضايا\" (Propositions) في النظرية هي تعبير يتضمن مفهومين أو أكثر والعلاقة بينهما.", correctAnswer: "true", explanation: "القضايا توضح العلاقات بين المفاهيم وهي العنصر الثاني في النظرية." },
+            { id: 9, type: "tf", text: "تتميز الظواهر في العلوم الطبيعية بأنها \"أكثر تعقيداً\" من الظواهر الاجتماعية.", correctAnswer: "false", explanation: "الظواهر الاجتماعية هي التي تتسم بالتعقيد وعدم الثبات مقارنة بالطبيعية." },
+            { id: 10, type: "tf", text: "\"التفكير الاستنباطي\" يبدأ من الحقائق الكلية (العامة) ليصل إلى نتائج جزئية (خاصة).", correctAnswer: "true", explanation: "هو عكس الاستقراء؛ ينتقل من العام إلى الخاص." },
+            { id: 11, type: "tf", text: "من وظائف البحث في الخدمة الاجتماعية \"تنمية المجتمع\" ووضع خطط مستقبلية.", correctAnswer: "true", explanation: "يساهم البحث في وضع خطط ملزمة للباحثين والممارسين لتنمية المجتمع." },
+            { id: 12, type: "tf", text: "يمكن استخدام \"الفروض\" و\"التساؤلات\" معاً في نفس البحث.", correctAnswer: "true", explanation: "تجمع بعض البحوث بين الاثنين، خاصة إذا كانت الدراسة تتطلب استكشاف جانب واختبار جانب آخر." },
+            { id: 13, type: "tf", text: "\"الصدق الظاهري\" للأداة يعني عرضها على مجموعة من الخبراء والمحكمين.", correctAnswer: "true", explanation: "للتأكد من أنها تبدو صالحة لقياس ما وضعت له من وجهة نظر الخبراء." },
+            { id: 14, type: "tf", text: "المتغير الذي يؤثر في المتغير التابع ويحاول الباحث عزله يسمى \"المتغير الدخيل\".", correctAnswer: "true", explanation: "المتغيرات الدخيلة هي عوامل قد تؤثر في النتيجة ويريد الباحث تحييدها (ضبطها) لضمان دقة التجربة." },
+            { id: 15, type: "tf", text: "البحوث \"المكتبية\" تعتمد كلياً على المصادر الأولية الميدانية.", correctAnswer: "false", explanation: "تعتمد على المصادر <strong>الثانوية</strong> (الكتب، الوثائق) وليس النزول للميدان." },
+            { id: 16, type: "tf", text: "\"طلعت السروجي\" يرى أن البحث هو \"الهدف الأساسي والرئيسي\" للخدمة الاجتماعية وليس طريقة مساعدة.", correctAnswer: "false", explanation: "عرفه بأنه \"إحدى الطرق <strong>المعاونة</strong> أو المساعدة\" للطرق الرئيسية." },
+            { id: 17, type: "tf", text: "كلما كانت الفروض \"معقدة\" ومركبة، كلما كانت أفضل علمياً.", correctAnswer: "false", explanation: "من شروط الفرض الجيد \"البساطة\" والوضوح والبعد عن التعقيد." },
+            { id: 18, type: "tf", text: "\"المسح الشامل\" يدرس جميع مفردات المجتمع دون استثناء.", correctAnswer: "true", explanation: "المسح الشامل يغطي المجتمع ككل (مثل التعداد السكاني) بعكس المسح بالعينة." },
+            { id: 19, type: "tf", text: "تعتبر \"المقابلة المتعمقة\" أداة كمية تهدف لجمع أرقام وإحصاءات.", correctAnswer: "false", explanation: "هي أداة <strong>كيفية</strong> تهدف لفهم المشاعر والدوافع بعمق، وليست كمية رقمية." },
+            { id: 20, type: "tf", text: "\"عبد الحليم رضا\" عرف البحث بأنه محاولة منظمة للوصول لإجابات للأسئلة.", correctAnswer: "true", explanation: "تعريفه يركز على الوصول لإجابات وحلول للمشكلات." },
+            { id: 21, type: "tf", text: "يمكن للباحث صياغة مشكلة البحث على هيئة \"فرض\" إذا كان متأكداً من وجود علاقة ويريد اختبارها.", correctAnswer: "true", explanation: "الصياغة الفرضية تلائم المشكلات التي فيها متغيرات واضحة وعلاقات متوقعة." },
+            { id: 22, type: "tf", text: "الهدف من \"التعريف الإجرائي\" هو تحديد معنى المصطلح في القاموس اللغوي.", correctAnswer: "false", explanation: "الهدف هو تحديد كيفية <strong>قياس</strong> المصطلح في البحث (خطوات إجرائية) وليس معناه اللغوي." },
+            { id: 23, type: "tf", text: "تعتبر \"السرية\" في البحث العلمي حقاً للباحث فقط وليست للمبحوث.", correctAnswer: "false", explanation: "السرية هي حق أصيل <strong>للمبحوث</strong> لضمان عدم كشف هويته أو معلوماته الشخصية." },
+            { id: 24, type: "tf", text: "الدراسات \"التاريخية\" تركز على وصف الواقع الحالي واستشراف المستقبل.", correctAnswer: "false", explanation: "تركز على دراسة <strong>الماضي</strong> وتطور الظاهرة، أما وصف الواقع فهو للدراسات الوصفية." },
+            { id: 25, type: "tf", text: "\"النظرية\" توجه الباحث نحو الموضوعات الجديرة بالدراسة.", correctAnswer: "true", explanation: "النظرية تعمل كبوصلة تحدد للباحث الفجوات المعرفية والمجالات الهامة." },
+            { id: 26, type: "tf", text: "\"العينة العشوائية المنتظمة\" تتطلب وجود قائمة مرتبة (إطار المعاينة) بأسماء المجتمع.", correctAnswer: "true", explanation: "لكي يتمكن الباحث من اختيار المفردات بانتظام (مثلاً: رقم 5، 15، 25...) يجب وجود قائمة." },
+            { id: 27, type: "tf", text: "من أخلاقيات البحث العلمي أن يقوم الباحث بتعديل البيانات لتناسب الفروض.", correctAnswer: "false", explanation: "هذا يعتبر <strong>تزويراً</strong> ويخالف الأمانة العلمية. يجب عرض النتائج كما هي سواء اتفقت مع الفروض أم لا." },
+            { id: 28, type: "tf", text: "\"التقويم المرحلي\" يتم بعد انتهاء البرنامج بالكامل.", correctAnswer: "false", explanation: "التقويم المرحلي يتم <strong>أثناء</strong> التنفيذ لتصحيح المسار، أما \"النهائي\" يتم بعد الانتهاء." },
+            { id: 29, type: "tf", text: "يرى \"كارل بوبر\" أن العلم يبدأ بالملاحظة ثم الفرض.", correctAnswer: "false", explanation: "بوبر يرى أن العلم يبدأ بمشكلة أو فرض ثم محاولة تكذيبه، عكس الاستقرائيين." },
+            { id: 30, type: "tf", text: "تساعد \"الدراسات السابقة\" الباحث على اختيار المنهج الملائم لبحثه.", correctAnswer: "true", explanation: "من خلال الاطلاع على مناهج الباحثين السابقين في موضوعات مشابهة." },
+
+            // === اختيار من متعدد (31-70) ===
+            { id: 31, type: "mcq", text: "صاحب التعريف: \"البحث في الخدمة الاجتماعية هو الطريقة التي بواسطتها يمكن حل المشكلات المعقدة\":", options: ["ماري ماكدونالد", "بولندي", "سيدني وباتريك", "طلعت السروجي"], correctAnswer: 1, explanation: "هذا التعريف المختصر والمميز ينسب لبولندي." },
+            { id: 32, type: "mcq", text: "العالم الذي عرف البحث بأنه \"استقصاء منظم يهدف إلى معرفة يمكن توصيلها والتحقق منها\":", options: ["سيدني وباتريك", "فان دالين", "هول", "وتني"], correctAnswer: 0, explanation: "ركزا على قابلية المعرفة للتوصيل والتحقق." },
+            { id: 33, type: "mcq", text: "أي من الصياغات التالية تعتبر صياغة \"فرضية موجهة\"؟", options: ["هل توجد علاقة بين الفقر والجريمة؟", "توجد علاقة بين الفقر والجريمة.", "كلما زاد الفقر، زادت معدلات الجريمة.", "لا توجد علاقة بين الفقر والجريمة."], correctAnswer: 2, explanation: "حددت اتجاه العلاقة (زيادة بزيادة)، بينما \"ب\" غير موجهة، و\"د\" صفرية، و\"أ\" تساؤل." },
+            { id: 34, type: "mcq", text: "المكون الثالث من مكونات النظرية الاجتماعية (بعد المفاهيم والقضايا) هو:", options: ["الفروض الصفرية", "البناء المنطقي", "الاستبيان", "العينة"], correctAnswer: 1, explanation: "هو الهيكل الذي تنتظم فيه القضايا بشكل منسق." },
+            { id: 35, type: "mcq", text: "من خصائص البحث في الخدمة الاجتماعية \"السببية\"، وتعني:", options: ["البعد عن الذاتية", "العلاقة القائمة على أن لكل علة (سبب) معلول (نتيجة)", "استنتاج حقائق مستقبلية", "رصد الواقع كما هو"], correctAnswer: 1, explanation: "البحث يسعى لمعرفة الأسباب التي أدت للمشكلات." },
+            { id: 36, type: "mcq", text: "عندما يستخدم الباحث \"الصدفة\" في اختيار العينة (مثل مقابلة أول من يقابله في الشارع)، تسمى عينة:", options: ["عشوائية بسيطة", "عشوائية منتظمة", "عرضية (صدفة)", "طبقية"], correctAnswer: 2, explanation: "هي من العينات غير الاحتمالية وتعتمد على المصادفة." },
+            { id: 37, type: "mcq", text: "\"البحوث الكمية\" (Quantitative) تعتمد بشكل أساسي على:", options: ["السرد القصصي", "الأرقام والإحصاءات", "الانطباعات الشخصية", "تحليل الصور"], correctAnswer: 1, explanation: "تستخدم أدوات قياس تعطي بيانات رقمية." },
+            { id: 38, type: "mcq", text: "\"الحدود الزمنية\" للبحث تشير إلى:", options: ["الوقت الذي يستغرقه الباحث في الكتابة", "الفترة الزمنية التي يغطيها البحث (جمع البيانات)", "عمر الباحث", "وقت نشر البحث"], correctAnswer: 1, explanation: "تحدد بداية ونهاية فترة جمع المعلومات." },
+            { id: 39, type: "mcq", text: "أهم ما يميز \"التجربة\" عن غيرها من مناهج البحث هو:", options: ["الملاحظة فقط", "التدخل والضبط (التحكم في المتغيرات)", "الوصف السردي", "الاعتماد على التاريخ"], correctAnswer: 1, explanation: "الباحث يتدخل ويغير في المتغير المستقل ويضبط الظروف." },
+            { id: 40, type: "mcq", text: "\"سؤال الانطلاق\" هو المرحلة الأولى في خطوات البحث عند:", options: ["ريموند كويفي (بعد القطيعة مباشرة)", "فان دالين", "وتني", "جودت عزت"], correctAnswer: 0, explanation: "في منهجه، يبدأ بالقطيعة ثم يطرح سؤال الانطلاق." },
+            { id: 41, type: "mcq", text: "الهدف من \"المجموعة الضابطة\" في التجربة هو:", options: ["زيادة عدد المشاركين", "توفير مقارنة مرجعية لعزل تأثير العوامل الدخيلة", "التأكد من صدق الأداة", "تقليل التكلفة"], correctAnswer: 1, explanation: "لمقارنة نتائجها مع المجموعة التجريبية والتأكد من أن التغير سببه المتغير المستقل." },
+            { id: 42, type: "mcq", text: "أي مما يلي يعتبر \"مصدر ثانوياً\" للمعلومات؟", options: ["نتائج الاستبيان الذي يطبقه الباحث", "الملاحظة المباشرة", "الكتب والموسوعات", "المقابلة الشخصية"], correctAnswer: 2, explanation: "المصادر الثانوية هي التي نقلت المعلومة وليست المصدر الأصلي المباشر." },
+            { id: 43, type: "mcq", text: "الدراسة التي تهدف \"لبلورة مشكلة مجهولة للباحث\" هي الدراسة:", options: ["الوصفية", "الاستطلاعية (الكشفية)", "التجريبية", "التقويمية"], correctAnswer: 1, explanation: "تستخدم عندما يكون الموضوع غامضاً أو جديداً." },
+            { id: 44, type: "mcq", text: "\"المعرفة الحسية\" تأتي في المرتبة ....... من حيث الدقة العلمية.", options: ["الأولى (الأرقى)", "الدنيا (الأقل دقة)", "المتوسطة", "تعادل المعرفة العلمية"], correctAnswer: 1, explanation: "لأنها سطحية وغير خاضعة للتحليل العلمي." },
+            { id: 45, type: "mcq", text: "عندما نقول أن العلم \"تراكمي\"، فهذا يعني:", options: ["أنه يبدأ من الصفر دائماً", "أن العلماء يبنون على نتائج من سبقوهم (إضافة الجديد للقديم)", "أن العلم ثابت لا يتغير", "أن القديم يلغى تماماً بلا فائدة"], correctAnswer: 1, explanation: "المعرفة تتراكم كالبناء، والنظريات الجديدة تصحح أو تكمل القديمة." },
+            { id: 46, type: "mcq", text: "\"المتغير\" (Variable) هو:", options: ["شيء ثابت لا يتغير", "مفهوم يقبل القياس وله قيم متعددة (تتغير)", "فرضية مؤكدة", "قانون علمي"], correctAnswer: 1, explanation: "المتغير هو أي خاصية تختلف من فرد لآخر (مثل العمر، الدخل)." },
+            { id: 47, type: "mcq", text: "\"الدراسات المستعرضة\" (Cross-sectional) تدرس الظاهرة:", options: ["عبر فترة زمنية طويلة", "في نقطة زمنية محددة (لقطة واحدة)", "في الماضي فقط", "في المستقبل"], correctAnswer: 1, explanation: "تأخذ \"قطاعاً\" من المجتمع في وقت واحد، عكس التتبعية." },
+            { id: 48, type: "mcq", text: "من عيوب \"الملاحظة\" كأداة لجمع البيانات:", options: ["أنها غير دقيقة", "احتمال تحيز الباحث في تفسير السلوك", "لا يمكن استخدامها مع الأطفال", "تعتمد على الكلام فقط"], correctAnswer: 1, explanation: "قد يفسر الباحث ما يراه بناءً على خلفيته الخاصة (الذاتية)." },
+            { id: 49, type: "mcq", text: "\"الاستبيان المغلق\" هو الذي:", options: ["يترك للمبحوث حرية الكتابة", "يحدد إجابات مسبقة يختار منها المبحوث (نعم/لا، موافق/غير موافق)", "يوزع على فئة مغلقة", "لا يتطلب كتابة الاسم"], correctAnswer: 1, explanation: "يسهل تفريغه إحصائياً لكنه يقيد حرية المبحوث." },
+            { id: 50, type: "mcq", text: "\"مدحت أبو النصر\" عرف البحث بأنه استخدام المنهج العلمي من جانب:", options: ["الطلاب فقط", "الأكاديميين والممارسين", "المديرين", "العلماء الأجانب"], correctAnswer: 1, explanation: "دمج بين الجانب النظري (الأكاديمي) والتطبيقي (الممارس)." },
+            { id: 51, type: "mcq", text: "الخطوة الأخيرة في مراحل البحث العلمي هي:", options: ["جمع البيانات", "تحليل البيانات", "كتابة التقرير النهائي ونشر النتائج", "صياغة الفروض"], correctAnswer: 2, explanation: "بعد الوصول للنتائج وتفسيرها، يجب توثيقها ونشرها." },
+            { id: 52, type: "mcq", text: "المبدأ الذي يعني \"أن لكل ظاهرة سبباً يؤدي لحدوثها\" هو مبدأ:", options: ["الصدفة", "الحتمية (السببية)", "التلقائية", "العشوائية"], correctAnswer: 1, explanation: "العلم يقوم على أساس أن لا شيء يحدث صدفة، بل هناك أسباب (علل)." },
+            { id: 53, type: "mcq", text: "\"الصدق المرتبط بالمحك\" يعني:", options: ["مقارنة نتائج الأداة بنتائج أداة أخرى موثوقة (محك)", "عرض الأداة على خبراء", "إعادة تطبيق الأداة", "فحص محتوى الأسئلة"], correctAnswer: 0, explanation: "للتأكد من صدق الأداة الجديدة بمقارنتها بمقياس معروف وصادق." },
+            { id: 54, type: "mcq", text: "أفضل طريقة لاختيار عينة ممثلة لمجتمع \"غير متجانس\" (مقسم لفئات) هي:", options: ["العشوائية البسيطة", "العشوائية الطبقية", "العمدية", "الكرة الثلجية"], correctAnswer: 1, explanation: "تضمن تمثيل كل فئة (طبقة) بحسب حجمها في المجتمع الأصلي." },
+            { id: 55, type: "mcq", text: "\"المتغير\" الذي يضبطه الباحث ليتأكد من عدم تأثيره على التجربة يسمى:", options: ["المتغير المستقل", "المتغير التابع", "المتغير الضابط (أو الدخيل الذي تم ضبطه)", "المتغير العشوائي"], correctAnswer: 2, explanation: "يتم تثبيته لكي لا يشوش على العلاقة بين المستقل والتابع." },
+            { id: 56, type: "mcq", text: "من \"المسلمات\" (Assumptions) في البحث العلمي:", options: ["أن الطبيعة عشوائية لا نظام لها", "ثبات واطراد الظواهر الطبيعية (نسبياً)", "استحالة المعرفة", "أن الحواس تخدعنا دائماً"], correctAnswer: 1, explanation: "لولا افتراض النظام والثبات النسبي لما أمكن اكتشاف القوانين العلمية." },
+            { id: 57, type: "mcq", text: "\"تحليل البيانات\" (Data Analysis) يهدف إلى:", options: ["جمع أكبر قدر من الأوراق", "تحويل البيانات الخام إلى معلومات ذات معنى (إحصائياً أو كيفياً)", "كتابة المقدمة", "اختيار العينة"], correctAnswer: 1, explanation: "التجهيز للتفسير واستخلاص النتائج." },
+            { id: 58, type: "mcq", text: "دراسة \"الآثار الاجتماعية للبطالة على الأسرة المصرية\" تتطلب استخدام المنهج:", options: ["التجريبي (صعب التطبيق أخلاقياً)", "الوصفي (المسح الاجتماعي)", "التاريخي فقط", "الفلسفي"], correctAnswer: 1, explanation: "لرصد الواقع ووصف العلاقة والمشكلات الناتجة كما هي في المجتمع." },
+            { id: 59, type: "mcq", text: "\"الأمانة العلمية\" تقتضي من الباحث:", options: ["الإشارة إلى المصادر التي اقتبس منها", "سرقة أفكار الآخرين", "تأليف بيانات وهمية", "إخفاء النتائج السلبية"], correctAnswer: 0, explanation: "التوثيق الدقيق وحفظ الحقوق الفكرية هو جوهر الأمانة." },
+            { id: 60, type: "mcq", text: "\"سيدني وباتريك\" عرفا البحث بأنه استقصاء يهدف لمعرفة يمكن:", options: ["الاحتفاظ بها سراً", "توصيلها والتحقق منها", "بيعها", "استخدامها في السحر"], correctAnswer: 1, explanation: "العلم معرفة مشاعة (عامة) وقابلة للإثبات." },
+            { id: 61, type: "mcq", text: "تعتبر \"الملاحظة\" أداة أساسية في البحوث:", options: ["التاريخية (التي تدرس الماضي)", "الأنثروبولوجية والوصفية (لدراسة السلوك الحالي)", "المكتبية", "النظرية البحتة"], correctAnswer: 1, explanation: "لأنها تتطلب معايشة ورصد مباشر للسلوكيات والعادات." },
+            { id: 62, type: "mcq", text: "\"المسح بالعينة\" يتميز عن \"المسح الشامل\" بـ:", options: ["الدقة المطلقة", "توفير الوقت والجهد والتكلفة", "عدم وجود أخطاء معاينة", "صعوبة التنفيذ"], correctAnswer: 1, explanation: "دراسة جزء (عينة) أسرع وأرخص من دراسة الكل." },
+            { id: 63, type: "mcq", text: "\"الفرضية\" هي عبارة عن:", options: ["حقيقة مؤكدة", "تخمين ذكي أو حل مؤقت للمشكلة", "سؤال استفهامي", "نيجة نهائية"], correctAnswer: 1, explanation: "الفرض هو إجابة محتملة يتم اختبارها." },
+            { id: 64, type: "mcq", text: "\"المتغيرات الكمية\" (Quantitative Variables) هي التي:", options: ["تصف الصفات (مثل اللون، الجنس)", "يمكن التعبير عنها بأرقام (مثل العمر، الدخل، الدرجات)", "لا تتغير أبداً", "لا يمكن قياسها"], correctAnswer: 1, explanation: "تقبل القياس الرقمي والعمليات الحسابية." },
+            { id: 65, type: "mcq", text: "من أهداف \"مراجعة الدراسات السابقة\":", options: ["تقليدها حرفياً", "الكشف عن الجوانب التي لم تدرس بعد (الفجوة البحثية)", "إثبات أن الباحثين السابقين مخطئون دائماً", "زيادة عدد المراجع فقط"], correctAnswer: 1, explanation: "لكي يضيف الباحث جديداً ولا يكرر ما سبق." },
+            { id: 66, type: "mcq", text: "\"المقابلة المقننة\" (Structured Interview) هي التي:", options: ["تترك الحرية المطلقة للمبحوث في الكلام", "تعتمد على أسئلة محددة مسبقاً وبنفس الترتيب للجميع", "تتم بشكل ودي غير رسمي", "لا يتم فيها تسجيل الإجابات"], correctAnswer: 1, explanation: "لضمان توحيد المثير (السؤال) لكل المبحوثين وتسهيل المقارنة." },
+            { id: 67, type: "mcq", text: "عندما يواجه الباحث مشكلة في الوصول لمجتمع البحث بالكامل، فإنه يلجأ إلى:", options: ["إلغاء البحث", "استخدام العينات (Sampling)", "التخمين", "تأليف البيانات"], correctAnswer: 1, explanation: "العينة هي الحل العملي لدراسة المجتمعات الكبيرة أو التي يصعب حصرها." },
+            { id: 68, type: "mcq", text: "\"البحث التطبيقي\" يهدف أساساً إلى:", options: ["إشباع فضول الباحث فقط", "حل مشكلات عملية تواجه المجتمع أو المؤسسات", "بناء نظريات مجردة", "الحصول على ترقية"], correctAnswer: 1, explanation: "يركز على التطبيق والمنفعة المباشرة." },
+            { id: 69, type: "mcq", text: "\"الاستبيان البريدي\" يعتبر وسيلة:", options: ["عالية التكلفة جداً", "منخفضة التكلفة وتصل لمناطق جغرافية واسعة", "تضمن رداً سريعاً من الجميع", "تتطلب وجود الباحث مع المبحوث"], correctAnswer: 1, explanation: "لا يتطلب سفر الباحث، لكن يعيبه انخفاض نسبة الردود." },
+            { id: 70, type: "mcq", text: "يختلف \"البحث الاجتماعي\" عن \"البحث في العلوم الطبيعية\" في أن:", options: ["البحث الاجتماعي أكثر دقة", "الظواهر الاجتماعية أقل ثباتاً وأكثر تأثراً بالإرادة الإنسانية", "العلوم الطبيعية لا تستخدم المنهج العلمي", "لا يوجد فرق"], correctAnswer: 1, explanation: "تعقيد السلوك البشري يجعل التنبؤ والضبط أصعب من المادة الجامدة." }
+        ];
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function createConfetti() {
+            const container = document.getElementById('confetti-container');
+            const colors = ['#e67e22', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6', '#e74c3c'];
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    if (Math.random() > 0.5) confetti.style.borderRadius = '50%';
+                    container.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 15);
+            }
+        }
+
+        // ============================================
+        // THEME MANAGEMENT
+        // ============================================
+        const THEME_KEY = 'exam_theme';
+        function setTheme(name) {
+            document.body.classList.remove('light-mode', 'pro-mode', 'contrast-mode');
+            if (name) document.body.classList.add(name);
+            localStorage.setItem(THEME_KEY, name);
+        }
+        function loadTheme() {
+            const saved = localStorage.getItem(THEME_KEY);
+            if (saved) setTheme(saved);
+        }
+
+        // ============================================
+        // MIND MAP
+        // ============================================
+        function openMindMap() {
+            document.getElementById('landing-page').style.display = 'none';
+            document.getElementById('mindmap-page').style.display = 'block';
+        }
+
+        function closeMindMap() {
+            document.getElementById('mindmap-page').style.display = 'none';
+            document.getElementById('landing-page').style.display = 'flex';
+        }
+
+        function toggleNode(node) {
+            node.classList.toggle('collapsed');
+        }
+
+        // ============================================
+        // GLOBAL STATE
+        // ============================================
+        let shuffledQuestions = [];
+        let currentPage = 1;
+        // Pagination removed as per request, but keeping variables for safety or future use
+        const questionsPerPage = 70;
+        let totalPages = 1;
+        let timerInterval = null;
+        let userAnswers = {};
+        let score = 0;
+        let currentMode = 'practice';
+        let currentExamId = 1;
+
+        // ============================================
+        // LOCAL STORAGE
+        // ============================================
+        const STORAGE_KEY = 'exam_v5';
+        const TIME_KEY = 'exam_time_v5';
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ userAnswers, score, currentMode, currentExamId }));
+        }
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const data = JSON.parse(saved);
+                userAnswers = data.userAnswers || {};
+                score = data.score || 0;
+                currentMode = data.currentMode || 'practice';
+                currentExamId = data.currentExamId || 1;
+                return true;
+            }
+            return false;
+        }
+        function saveTime(t) { localStorage.setItem(TIME_KEY, t); }
+        function loadTime() { const t = localStorage.getItem(TIME_KEY); return t ? parseInt(t) : null; }
+        function clearState() { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(TIME_KEY); }
+
+        // ============================================
+        // MODE SWITCHING & EXAM SELECTION
+        // ============================================
+        function toggleSubMenu(examId) {
+            const menu = document.getElementById(`submenu-${examId}`);
+            // Close other menus first
+            document.querySelectorAll('.submenu').forEach(m => {
+                if (m.id !== `submenu-${examId}`) m.style.display = 'none';
+            });
+
+            if (menu.style.display === 'block') {
+                menu.style.display = 'none';
+            } else {
+                menu.style.display = 'block';
+                // Add animation class
+                menu.style.animation = 'none';
+                menu.offsetHeight;
+                menu.style.animation = 'slideUp 0.3s ease-out';
+            }
+        }
+
+        function startMode(mode, examId) {
+            currentMode = mode;
+            currentExamId = examId;
+            document.getElementById('landing-page').style.display = 'none';
+            document.getElementById('exam-interface').style.display = 'block';
+
+            const title = document.getElementById('mode-title');
+            const instructions = document.getElementById('mode-instructions');
+            const liveScore = document.getElementById('score-live-container');
+            const examName = examId === 1 ? 'الأول' : (examId === 2 ? 'الثاني' : 'الثالث');
+
+            // Force "Practice" behavior but look like "Exam"
+            title.innerHTML = `الامتحان ${examName}`;
+            instructions.innerHTML = `
+            <li>الإجابة والتعليل يظهران <strong style="color:var(--success-color)">فوراً</strong> بعد الحل.</li>
+            <li>الأسئلة مقسمة: صح/خطأ ثم اختيار من متعدد.</li>
+            `;
+            liveScore.style.display = 'block';
+
+            initExam();
+        }
+
+        function backToMenu() {
+            if (Object.keys(userAnswers).length > 0 && !confirm('سيتم فقدان إجاباتك. متأكد؟')) return;
+            stopTimer();
+            clearState();
+            userAnswers = {};
+            score = 0;
+            shuffledQuestions = [];
+            document.getElementById('questions-container').innerHTML = '';
+            document.getElementById('progress-bar').style.width = '0%';
+            document.getElementById('progress-text').textContent = '0 / 70';
+
+            document.getElementById('exam-interface').style.display = 'none';
+            document.getElementById('landing-page').style.display = 'flex';
+            document.getElementById('submit-btn').style.display = 'inline-flex';
+
+            // Reset submenus
+            document.querySelectorAll('.submenu').forEach(m => m.style.display = 'none');
+        }
+
+        // ============================================
+        // PROGRESS & SCORE
+        // ============================================
+        function updateProgress() {
+            const answered = Object.keys(userAnswers).length;
+            // Get total from current shuffled questions, not generic
+            const total = shuffledQuestions.length;
+            document.getElementById('progress-bar').style.width = (answered / total * 100) + '%';
+            document.getElementById('progress-text').textContent = `${answered} / ${total}`;
+        }
+
+        function updateLiveScore() {
+            const total = shuffledQuestions.length;
+            document.getElementById('live-score').textContent = score;
+            document.getElementById('live-total').textContent = total;
+            document.getElementById('live-percentage').textContent = total > 0 ? Math.round(score / total * 100) : 0;
+        }
+
+        // ============================================
+        // NAVIGATOR
+        // ============================================
+        function updateNavigator() {
+            const container = document.getElementById('nav-buttons');
+            if (!container) return;
+            container.innerHTML = '';
+
+            shuffledQuestions.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.classList.add('nav-btn');
+                btn.textContent = idx + 1;
+
+                if (userAnswers[q.id]) {
+                    btn.classList.add(currentMode === 'practice'
+                        ? (userAnswers[q.id].isCorrect ? 'correct' : 'wrong')
+                        : 'answered');
+                }
+
+                btn.onclick = () => {
+                    const card = document.querySelector(`.question-card[data-id="${q.id}"]`);
+                    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // ============================================
+        // ANSWER HANDLING
+        // ============================================
+        function checkAnswer(qId, ans) {
+            // Need to find question in correct array
+            let rawQuestions;
+            if (currentExamId === 3) rawQuestions = questions3;
+            else if (currentExamId === 2) rawQuestions = questions2;
+            else rawQuestions = questions1;
+
+            const q = rawQuestions.find(x => x.id === qId);
+            if (!q) return false;
+            return q.type === 'tf' ? ans === q.correctAnswer : parseInt(ans) === q.correctAnswer;
+        }
+
+        function showFeedback(qId, correct) {
+            let rawQuestions;
+            if (currentExamId === 3) rawQuestions = questions3;
+            else if (currentExamId === 2) rawQuestions = questions2;
+            else rawQuestions = questions1;
+
+            const q = rawQuestions.find(x => x.id === qId);
+            const card = document.querySelector(`.question-card[data-id="${qId}"]`);
+            const exp = document.getElementById(`exp-${qId}`);
+            const status = card.querySelector('.question-status');
+
+            card.querySelectorAll('input').forEach(i => { i.disabled = true; i.parentElement.classList.add('disabled'); });
+
+            const correctText = q.type === 'tf'
+                ? (q.correctAnswer === 'true' ? 'صح' : 'خطأ')
+                : q.options[q.correctAnswer];
+            exp.querySelector('.correct-text-answer').textContent = correctText;
+
+            if (correct) {
+                card.classList.add('correct');
+                status.textContent = '✓';
+                status.style.color = 'var(--success-color)';
+                exp.classList.add('correct-exp');
+            } else {
+                card.classList.add('wrong');
+                status.textContent = '✗';
+                status.style.color = 'var(--error-color)';
+                exp.classList.add('wrong-exp');
+                card.querySelectorAll('.option-label').forEach(lbl => {
+                    const inp = lbl.querySelector('input');
+                    const isCorrect = q.type === 'tf'
+                        ? inp.value === q.correctAnswer
+                        : parseInt(inp.value) === q.correctAnswer;
+                    if (isCorrect) lbl.classList.add('correct-answer');
+                });
+            }
+            exp.style.display = 'block';
+        }
+
+        // ============================================
+        // RENDER QUESTIONS
+        // ============================================
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            let currentType = null;
+
+            shuffledQuestions.forEach((q, idx) => {
+                // Add Section Header if type changes
+                if (q.type !== currentType) {
+                    currentType = q.type;
+                    const header = document.createElement('div');
+                    header.className = 'section-header';
+                    header.innerHTML = currentType === 'tf'
+                        ? '<h3><i class="fas fa-check-circle"></i> أسئلة الصواب والخطأ</h3>'
+                        : '<h3><i class="fas fa-list-ul"></i> أسئلة الاختيار من متعدد</h3>';
+                    container.appendChild(header);
+                }
+
+                const card = document.createElement('div');
+                card.classList.add('question-card', 'visible'); // Always visible
+                card.dataset.id = q.id;
+
+                let opts = '<div class="options-group">';
+                if (q.type === 'tf') {
+                    opts += `<label class="option-label"><input type="radio" name="q${q.id}" value="true"><span>صح</span></label>`;
+                    opts += `<label class="option-label"><input type="radio" name="q${q.id}" value="false"><span>خطأ</span></label>`;
+                } else {
+                    q.options.forEach((o, i) => {
+                        opts += `<label class="option-label"><input type="radio" name="q${q.id}" value="${i}"><span>${o}</span></label>`;
+                    });
+                }
+                opts += '</div>';
+
+                card.innerHTML = `
+            <div class="question-header">
+                <span>📝 سؤال ${idx + 1}</span>
+                <span class="question-status"></span>
+            </div>
+            <div class="question-text">${q.text}</div>
+            ${opts}
+            <div class="explanation" id="exp-${q.id}">
+                <strong>✅ الإجابة: <span class="correct-text-answer"></span></strong><br><br>
+                <strong>📖 التعليل:</strong> ${q.explanation}
+            </div>
+        `;
+                container.appendChild(card);
+            });
+
+            // Add event listeners
+            document.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.addEventListener('change', e => {
+                    const qId = parseInt(e.target.name.replace('q', ''));
+                    if (userAnswers[qId]) return;
+
+                    const ans = e.target.value;
+                    const correct = checkAnswer(qId, ans);
+
+                    e.target.parentElement.classList.add(currentMode === 'practice'
+                        ? (correct ? 'correct-answer' : 'wrong-answer')
+                        : 'selected');
+
+                    userAnswers[qId] = { answer: ans, isCorrect: correct };
+                    if (correct) score++;
+
+                    if (currentMode === 'practice') {
+                        showFeedback(qId, correct);
+                    } else {
+                        const card = e.target.closest('.question-card');
+                        card.querySelectorAll('input').forEach(i => { i.disabled = true; i.parentElement.classList.add('disabled'); });
+                    }
+
+                    saveState();
+                    updateProgress();
+                    updateLiveScore();
+                    updateNavigator();
+                });
+            });
+        }
+
+        // ============================================
+        // TIMER
+        // ============================================
+        function startTimer(initial) {
+            let timeLeft = initial;
+            const el = document.getElementById('timer');
+
+            timerInterval = setInterval(() => {
+                const h = Math.floor(timeLeft / 3600);
+                const m = Math.floor((timeLeft % 3600) / 60);
+                const s = timeLeft % 60;
+                el.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+                el.classList.toggle('warning', timeLeft <= 600 && timeLeft > 60);
+                el.classList.toggle('danger', timeLeft <= 60);
+
+                if (timeLeft <= 0) { clearInterval(timerInterval); finishExam(); }
+                if (timeLeft % 10 === 0) saveTime(timeLeft);
+                timeLeft--;
+            }, 1000);
+        }
+        function stopTimer() { if (timerInterval) clearInterval(timerInterval); }
+
+        // ============================================
+        // CONFIRM & FINISH
+        // ============================================
+        function confirmSubmit() {
+            const total = shuffledQuestions.length;
+            const pct = Math.round(score / total * 100);
+            document.getElementById('answered-count').textContent = score;
+            document.getElementById('final-score-preview').textContent = pct + '%';
+            document.getElementById('final-score-preview').classList.toggle('failed', pct < 50);
+            document.getElementById('confirm-modal').style.display = 'flex';
+        }
+        function closeConfirmModal() { document.getElementById('confirm-modal').style.display = 'none'; }
+
+        function finishExam() {
+            stopTimer();
+            closeConfirmModal();
+
+            const total = shuffledQuestions.length;
+            const pct = Math.round(score / total * 100);
+
+            // Show all feedback in exam mode
+            if (currentMode === 'exam') {
+                let rawQuestions;
+                if (currentExamId === 3) rawQuestions = questions3;
+                else if (currentExamId === 2) rawQuestions = questions2;
+                else rawQuestions = questions1;
+                shuffledQuestions.forEach(q => {
+                    const data = userAnswers[q.id];
+                    if (data) {
+                        const card = document.querySelector(`.question-card[data-id="${q.id}"]`);
+                        const sel = card.querySelector(`input[value="${data.answer}"]`);
+                        if (sel) {
+                            sel.parentElement.classList.remove('selected');
+                            sel.parentElement.classList.add(data.isCorrect ? 'correct-answer' : 'wrong-answer');
+                        }
+                        showFeedback(q.id, data.isCorrect);
+                    } else {
+                        // Unanswered logic
+                        const question = rawQuestions.find(x => x.id === q.id);
+                        const card = document.querySelector(`.question-card[data-id="${q.id}"]`);
+                        const exp = document.getElementById(`exp-${q.id}`);
+                        const correctText = question.type === 'tf'
+                            ? (question.correctAnswer === 'true' ? 'صح' : 'خطأ')
+                            : question.options[question.correctAnswer];
+                        exp.querySelector('.correct-text-answer').textContent = correctText;
+                        card.querySelectorAll('.option-label').forEach(lbl => {
+                            const inp = lbl.querySelector('input');
+                            const isCorrect = question.type === 'tf'
+                                ? inp.value === question.correctAnswer
+                                : parseInt(inp.value) === question.correctAnswer;
+                            if (isCorrect) lbl.classList.add('correct-answer');
+                        });
+                        exp.style.display = 'block';
+                        card.classList.add('wrong');
+                    }
+                });
+            }
+
+            document.getElementById('submit-btn').style.display = 'none';
+
+            if (pct >= 85) createConfetti();
+            clearState();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            setTimeout(() => {
+                alert(pct >= 50
+                    ? `🎉 مبروك! ${pct}% (${score}/${total})`
+                    : `😔 ${pct}% (${score}/${total})\nحاول مرة أخرى!`);
+            }, 400);
+        }
+
+        // ============================================
+        // INIT EXAM
+        // ============================================
+        function initExam() {
+            // Select questions based on ID
+            let rawQuestions;
+            if (currentExamId === 3) rawQuestions = questions3;
+            else if (currentExamId === 2) rawQuestions = questions2;
+            else rawQuestions = questions1;
+
+            // Separate by type
+            const tfQuestions = rawQuestions.filter(q => q.type === 'tf');
+            const mcqQuestions = rawQuestions.filter(q => q.type === 'mcq');
+
+            // Shuffle each group independently
+            const shuffledTf = shuffleArray(tfQuestions);
+            const shuffledMcq = shuffleArray(mcqQuestions);
+
+            // Combine: TF first, then MCQ
+            shuffledQuestions = [...shuffledTf, ...shuffledMcq];
+
+            renderQuestions();
+            updateNavigator();
+            updateProgress();
+            updateLiveScore();
+            startTimer(loadTime() || 7200);
+        }
+
+        // ============================================
+        // INIT
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            setTimeout(() => document.getElementById('loading-screen').classList.add('hidden'), 600);
+        });
+
+        // Global API
+        window.setTheme = setTheme;
+        window.startMode = startMode;
+        window.backToMenu = backToMenu;
+        window.openMindMap = openMindMap;
+        window.closeMindMap = closeMindMap;
+        window.showMindMapTab = showMindMapTab;
+        window.toggleNode = toggleNode;
+        window.confirmSubmit = confirmSubmit;
+        window.closeConfirmModal = closeConfirmModal;
+        window.finishExam = finishExam;
+        window.toggleSubMenu = toggleSubMenu;
+    </script>
+</body>
+
+</html>
