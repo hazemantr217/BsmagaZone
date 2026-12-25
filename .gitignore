@@ -1,0 +1,13 @@
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies & local tooling
+node_modules/
+.vercel/
+.neon/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db

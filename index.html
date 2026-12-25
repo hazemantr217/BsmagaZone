@@ -4,10 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة الامتحانات - الفرقة الثالثة | بصمجة زون</title>
+    <title>منصة الامتحانات | بصمجة زون</title>
     <link rel="icon" type="image/svg+xml" href="shared/favicon.svg">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#e67e22">
     <meta name="description"
-        content="منصة امتحانات إلكترونية للفرقة الثالثة - الترم الأول والثاني. تدرب على امتحانات المواد المختلفة وكبسولات المراجعة.">
+        content="بصمجة زون — منصة امتحانات إلكترونية وكبسولات مراجعة سريعة لليلة الامتحان، مع أرشيف الفرقة الثالثة وتصحيح الأسئلة المقالية بالذكاء الاصطناعي.">
     
     <!-- Preconnect & DNS-Prefetch for Instant Loading -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,19 +21,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
     <link rel="stylesheet" href="shared/styles.css">
 
-    <!-- High-Performance Canvas Confetti Library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
-
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-N4C1HT27G2"></script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-6GLGEW0N22"></script>
-
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag() { dataLayer.push(arguments); }
         gtag('js', new Date());
         gtag('config', 'G-N4C1HT27G2');
-        gtag('config', 'G-6GLGEW0N22');
     </script>
 
     <style>
@@ -82,7 +78,7 @@
             border-radius: 50px;
             padding: 5px;
             gap: 6px;
-            max-width: 440px;
+            max-width: 620px;
             width: 100%;
             backdrop-filter: blur(12px);
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
@@ -210,10 +206,45 @@
         /* ===== Subject Cards Grid ===== */
         .subject-cards {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 20px;
             width: 100%;
             margin-bottom: 25px;
+            align-items: stretch;
+        }
+
+        /* Center the 7th orphan card cleanly on 3-column desktop */
+        .subject-cards > .subject-card:nth-child(7):last-child {
+            grid-column: 2;
+        }
+
+        @media (max-width: 1023px) and (min-width: 601px) {
+            .subject-cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .subject-cards > .subject-card:nth-child(7):last-child {
+                grid-column: 1 / -1;
+                width: calc(50% - 10px);
+                justify-self: center;
+            }
+        }
+
+        .subject-card.bz-empty-state {
+            grid-column: 1 / -1;
+            min-height: 190px;
+            justify-content: center;
+            cursor: default;
+        }
+
+        .landing-theme-switcher button {
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        .support-contact a {
+            min-height: 44px;
+            padding: 0 8px;
         }
 
         .subject-card {
@@ -483,13 +514,20 @@
                 max-width: 100%;
                 padding: 4px;
                 gap: 4px;
+                flex-wrap: wrap;
+                border-radius: 20px;
             }
 
             .term-tab-btn {
                 padding: 8px 10px;
-                font-size: 0.84rem;
+                font-size: 0.82rem;
                 gap: 6px;
-                min-height: 42px;
+                min-height: 44px;
+                flex: 1 1 calc(50% - 4px);
+            }
+
+            .term-tab-btn.tab-year4 {
+                flex: 1 1 100%;
             }
 
             .search-filter-wrapper {
@@ -616,14 +654,18 @@
 
             <!-- Segmented Control Term Switcher -->
             <div class="term-switcher-wrapper">
-                <div class="term-switcher" role="tablist" aria-label="اختيار الترم الدراسي">
+                <div class="term-switcher" role="tablist" aria-label="اختيار الفرقة والترم الدراسي">
                     <button id="btn-term2" class="term-tab-btn active" role="tab" aria-selected="true" onclick="switchTerm('term2')">
-                        <i class="fas fa-layer-group"></i>
-                        <span>الترم الثاني (7 مواد)</span>
+                        <i class="fas fa-archive"></i>
+                        <span>أرشيف ثالثة — ترم 2</span>
                     </button>
                     <button id="btn-term1" class="term-tab-btn" role="tab" aria-selected="false" onclick="switchTerm('term1')">
                         <i class="fas fa-book-open"></i>
-                        <span>الترم الأول (7 مواد)</span>
+                        <span>أرشيف ثالثة — ترم 1</span>
+                    </button>
+                    <button id="btn-year4" class="term-tab-btn tab-year4" role="tab" aria-selected="false" onclick="switchTerm('year4')">
+                        <i class="fas fa-star"></i>
+                        <span>رابعة — ترم 1</span>
                     </button>
                 </div>
             </div>
@@ -908,6 +950,22 @@
 
             </div>
 
+            <!-- Year 4 Term 1 Cards Grid (Loaded dynamically from Neon Postgres via /api/catalog) -->
+            <div class="subject-cards" id="year4-cards" style="display: none;">
+                <div class="subject-card theme-gold bz-empty-state" id="year4-empty-card">
+                    <div class="subject-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <div class="subject-name">الفرقة الرابعة — الترم الأول قريباً جداً!</div>
+                    <div class="subject-stats">
+                        <div class="subject-stat">
+                            <i class="fas fa-database stat-icon"></i>
+                            <span>قاعدة البيانات جاهزة على Neon — أول ما تُضاف المواد والامتحانات هتظهر هنا تلقائياً</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Theme Switcher -->
             <div class="landing-theme-switcher">
                 <span>المظهر:</span>
@@ -918,16 +976,16 @@
             </div>
 
             <!-- Footer -->
-            <div class="hub-footer">
+            <footer class="hub-footer">
                 <div class="support-contact">
-                    في حالة وجود مشكلة أو اقتراح بخصوص الموقع
-                    <a href="https://wa.me/201091913836?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D9%85%D8%B4%D9%83%D9%84%D8%A9%20%D8%A3%D9%88%20%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%85%D9%88%D9%82%D8%B9%20Bsmaga-Zone"
-                        target="_blank">
+                    في حالة وجود مشكلة أو اقتراح بخصوص بصمجة زون
+                    <a href="https://wa.me/201091913836?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D9%85%D8%B4%D9%83%D9%84%D8%A9%20%D8%A3%D9%88%20%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A8%D8%B5%D9%85%D8%AC%D8%A9%20%D8%B2%D9%88%D9%86"
+                        target="_blank" rel="noopener">
                         تواصل معي <i class="fab fa-whatsapp"></i>
                     </a>
                 </div>
-                <div class="hub-footer-text">Created by Hazem Anter</div>
-            </div>
+                <div class="hub-footer-text">بصمجة زون — Created by Hazem Anter</div>
+            </footer>
 
         </div> <!-- /landing-container -->
     </div> <!-- /landing-page -->
@@ -993,15 +1051,40 @@
             updateThemeButtons(saved);
         }
 
-        // Celebration Confetti
+        // Arabic Normalizer (ignores hamza, ta-marbuta, ya/alif-maqsura, diacritics)
+        function normalizeArabicSearch(text) {
+            return String(text || '')
+                .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .replace(/١/g, '1')
+                .replace(/٢/g, '2')
+                .replace(/٣/g, '3')
+                .toLowerCase()
+                .trim();
+        }
+
+        // Native CSS Confetti (zero external CDN errors)
         function triggerConfetti() {
-            if (typeof confetti === 'function') {
-                confetti({
-                    particleCount: 75,
-                    spread: 70,
-                    origin: { y: 0.6 },
-                    colors: ['#e67e22', '#2ecc71', '#3498db', '#9b59b6', '#f1c40f', '#e74c3c']
-                });
+            const existing = document.getElementById('confetti-container');
+            const container = existing || document.createElement('div');
+            if (!existing) {
+                container.id = 'confetti-container';
+                document.body.appendChild(container);
+            }
+            const colors = ['#e67e22', '#2ecc71', '#3498db', '#9b59b6', '#f1c40f', '#e74c3c'];
+            for (let i = 0; i < 60; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'confetti';
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    if (Math.random() > 0.5) el.style.borderRadius = '50%';
+                    container.appendChild(el);
+                    setTimeout(() => el.remove(), 4000);
+                }, i * 20);
             }
         }
 
@@ -1018,62 +1101,80 @@
             }
         }
 
-        // Term Switcher Management
+        // Term Switcher Management (4th Year + Archived 3rd Year Terms)
         function switchTerm(term) {
-            const t1 = document.getElementById('term1-cards');
-            const t2 = document.getElementById('term2-cards');
-            const b1 = document.getElementById('btn-term1');
-            const b2 = document.getElementById('btn-term2');
+            const grids = {
+                term2: document.getElementById('term2-cards'),
+                term1: document.getElementById('term1-cards'),
+                year4: document.getElementById('year4-cards')
+            };
+            const btns = {
+                term2: document.getElementById('btn-term2'),
+                term1: document.getElementById('btn-term1'),
+                year4: document.getElementById('btn-year4')
+            };
+            const labels = {
+                term2: 'أرشيف الفرقة الثالثة — الترم الثاني',
+                term1: 'أرشيف الفرقة الثالثة — الترم الأول',
+                year4: 'الفرقة الرابعة — الترم الأول'
+            };
+            const selected = grids[term] ? term : 'term2';
             const badge = document.getElementById('term-badge');
 
-            // Reset search input on term switch
             clearSubjectSearch();
 
-            if (term === 'term1') {
-                if (t1) t1.style.display = 'grid';
-                if (t2) t2.style.display = 'none';
-                if (b1) {
-                    b1.classList.add('active');
-                    b1.setAttribute('aria-selected', 'true');
+            Object.keys(grids).forEach((k) => {
+                if (grids[k]) grids[k].style.display = k === selected ? 'grid' : 'none';
+                if (btns[k]) {
+                    btns[k].classList.toggle('active', k === selected);
+                    btns[k].setAttribute('aria-selected', k === selected ? 'true' : 'false');
                 }
-                if (b2) {
-                    b2.classList.remove('active');
-                    b2.setAttribute('aria-selected', 'false');
-                }
-                if (badge) badge.innerHTML = '<i class="fas fa-circle"></i> الفرقة الثالثة — الترم الأول';
-                localStorage.setItem('selected_term', 'term1');
-            } else {
-                if (t1) t1.style.display = 'none';
-                if (t2) t2.style.display = 'grid';
-                if (b2) {
-                    b2.classList.add('active');
-                    b2.setAttribute('aria-selected', 'true');
-                }
-                if (b1) {
-                    b1.classList.remove('active');
-                    b1.setAttribute('aria-selected', 'false');
-                }
-                if (badge) badge.innerHTML = '<i class="fas fa-circle"></i> الفرقة الثالثة — الترم الثاني';
-                localStorage.setItem('selected_term', 'term2');
+            });
+            if (badge) badge.innerHTML = `<i class="fas fa-circle"></i> ${labels[selected]}`;
+            localStorage.setItem('selected_term', selected);
+        }
+
+        // Optional live hydration from Neon Postgres (/api/catalog) for Year 4 subjects
+        async function hydrateYear4FromNeon() {
+            try {
+                const res = await fetch('/api/catalog');
+                if (!res.ok) return;
+                const data = await res.json();
+                const y4 = (data.terms || []).find((t) => t.slug === 'y4-t1');
+                if (!y4 || !Array.isArray(y4.subjects) || !y4.subjects.length) return;
+                const container = document.getElementById('year4-cards');
+                if (!container) return;
+                container.innerHTML = y4.subjects.map((s) => {
+                    const tag = s.is_coming_soon || !s.hub_url ? 'div' : 'a';
+                    const href = tag === 'a' ? `href="${s.hub_url}"` : 'aria-disabled="true" style="opacity:0.72;cursor:default;"';
+                    const countText = s.is_coming_soon ? 'قريباً' : (s.exam_summary_ar || `${s.exam_count || 0} امتحانات`);
+                    return `
+                        <${tag} ${href} class="subject-card ${s.theme_class || 'theme-orange'}">
+                            <div class="subject-icon"><i class="${s.icon_class || 'fas fa-book'}"></i></div>
+                            <div class="subject-name">${s.title_ar}</div>
+                            <div class="subject-stats">
+                                <div class="subject-stat"><i class="fas fa-file-alt stat-icon"></i><span>${countText}</span></div>
+                                ${s.capsule_url ? '<div class="subject-stat"><i class="fas fa-sitemap stat-icon"></i><span>كبسولة المراجعة</span></div>' : ''}
+                            </div>
+                        </${tag}>
+                    `;
+                }).join('');
+            } catch {
+                // Keep static fallback quietly when offline
             }
         }
 
-        // Instant Subject Filter
+        // Instant Arabic-Normalized Subject Filter
         function filterSubjects(val) {
-            const query = (val || '').trim().toLowerCase();
+            const query = normalizeArabicSearch(val);
             const clearBtn = document.getElementById('search-clear-btn');
             if (clearBtn) clearBtn.style.display = query ? 'flex' : 'none';
 
             const activeGrid = document.querySelector('.subject-cards:not([style*="display: none"])');
             if (!activeGrid) return;
-            const cards = activeGrid.querySelectorAll('.subject-card');
-            cards.forEach(card => {
-                const text = card.textContent.toLowerCase();
-                if (!query || text.includes(query)) {
-                    card.style.display = '';
-                } else {
-                    card.style.display = 'none';
-                }
+            activeGrid.querySelectorAll('.subject-card').forEach(card => {
+                const text = normalizeArabicSearch(card.textContent);
+                card.style.display = (!query || text.includes(query)) ? '' : 'none';
             });
         }
 
@@ -1094,6 +1195,10 @@
             checkNoticeModal();
             const savedTerm = localStorage.getItem('selected_term') || 'term2';
             switchTerm(savedTerm);
+            hydrateYear4FromNeon();
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
             setTimeout(() => {
                 const loader = document.getElementById('loading-screen');
                 if (loader) loader.classList.add('hidden');

@@ -1,0 +1,17 @@
+{
+  "name": "bsmaga-zone",
+  "version": "2.0.0",
+  "private": true,
+  "description": "بصمجة زون — منصة الامتحانات التفاعلية، الأرشيف، وتصحيح الأسئلة المقالية بالذكاء الاصطناعي",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "db:migrate": "node scripts/setup-db.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@neondatabase/serverless": "^1.2.2"
+  }
+}

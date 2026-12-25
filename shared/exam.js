@@ -1,5 +1,5 @@
 // ============================================
-// UTILITY FUNCTIONS
+// UTILITY FUNCTIONS — بصمجة زون (BsmagaZone)
 // ============================================
 function shuffleArray(array) {
     const shuffled = [...array];
@@ -10,10 +10,20 @@ function shuffleArray(array) {
     return shuffled;
 }
 
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function createConfetti() {
     const container = document.getElementById('confetti-container');
+    if (!container) return;
     const colors = ['#e67e22', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6', '#e74c3c'];
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 90; i++) {
         setTimeout(() => {
             const confetti = document.createElement('div');
             confetti.classList.add('confetti');
@@ -35,7 +45,6 @@ function setTheme(name) {
     document.body.classList.remove('light-mode', 'pro-mode', 'contrast-mode');
     if (name) document.body.classList.add(name);
     localStorage.setItem(THEME_KEY, name);
-    // Close theme dropdown after selection
     const dropdown = document.querySelector('.theme-dropdown');
     if (dropdown) dropdown.classList.remove('active');
 }
@@ -47,19 +56,14 @@ function loadTheme() {
 function toggleThemeDropdown(event) {
     if (event) event.stopPropagation();
     const dropdown = document.querySelector('.theme-dropdown');
-    if (dropdown) {
-        dropdown.classList.toggle('active');
-    }
+    if (dropdown) dropdown.classList.toggle('active');
 }
 
 function closeThemeDropdown() {
     const dropdown = document.querySelector('.theme-dropdown');
-    if (dropdown) {
-        dropdown.classList.remove('active');
-    }
+    if (dropdown) dropdown.classList.remove('active');
 }
 
-// Close theme dropdown when clicking outside
 document.addEventListener('click', function (e) {
     const dropdown = document.querySelector('.theme-dropdown');
     if (dropdown && !dropdown.contains(e.target)) {
@@ -95,6 +99,7 @@ let timerInterval = null;
 let userAnswers = {};
 let score = 0;
 let currentMode = 'practice';
+let mistakesOnlyMode = false;
 
 // ============================================
 // LOCAL STORAGE
@@ -129,7 +134,7 @@ function startExam() {
     document.getElementById('exam-interface').style.display = 'block';
 
     const liveScore = document.getElementById('score-live-container');
-    liveScore.style.display = 'block';
+    if (liveScore) liveScore.style.display = 'block';
 
     initExam();
 }
@@ -141,34 +146,59 @@ function backToMenu() {
     userAnswers = {};
     score = 0;
     shuffledQuestions = [];
-
-    // Go back to index.html
     window.location.href = 'index.html';
 }
 
 // ============================================
 // PROGRESS & SCORE
 // ============================================
+function getWrongQuestions() {
+    return shuffledQuestions.filter((q) => {
+        const ans = userAnswers[q.id];
+        return ans && ans.isCorrect === false;
+    });
+}
+
+function updateMistakesButton() {
+    const btn = document.getElementById('bz-mistakes-btn');
+    if (!btn) return;
+    const count = getWrongQuestions().length;
+    if (mistakesOnlyMode) {
+        btn.innerHTML = `<i class="fas fa-arrow-right"></i> الرجوع لكل الأسئلة`;
+        btn.disabled = false;
+        btn.classList.add('active');
+    } else {
+        btn.innerHTML = `<i class="fas fa-redo-alt"></i> ذاكر غلطاتك فقط (${count})`;
+        btn.disabled = count === 0;
+        btn.classList.remove('active');
+    }
+}
+
 function updateProgress() {
     const answered = Object.keys(userAnswers).length;
-    const total = shuffledQuestions.length;
-    document.getElementById('progress-bar').style.width = (answered / total * 100) + '%';
-    document.getElementById('progress-text').textContent = `${answered} / ${total}`;
-    // Update header score box
+    const total = shuffledQuestions.length || 1;
+    const bar = document.getElementById('progress-bar');
+    const txt = document.getElementById('progress-text');
+    if (bar) bar.style.width = (answered / total * 100) + '%';
+    if (txt) txt.textContent = `${answered} / ${shuffledQuestions.length}`;
     const headerScore = document.getElementById('header-score');
     const headerTotal = document.getElementById('header-total');
     if (headerScore) headerScore.textContent = answered;
-    if (headerTotal) headerTotal.textContent = total;
+    if (headerTotal) headerTotal.textContent = shuffledQuestions.length;
+    updateMistakesButton();
 }
 
 function updateLiveScore() {
     const total = shuffledQuestions.length;
-    document.getElementById('live-score').textContent = score;
-    document.getElementById('live-total').textContent = total;
-    document.getElementById('live-percentage').textContent = total > 0 ? Math.round(score / total * 100) : 0;
-    // Update header score box with correct answers
+    const ls = document.getElementById('live-score');
+    const lt = document.getElementById('live-total');
+    const lp = document.getElementById('live-percentage');
+    if (ls) ls.textContent = score;
+    if (lt) lt.textContent = total;
+    if (lp) lp.textContent = total > 0 ? Math.round(score / total * 100) : 0;
     const headerScore = document.getElementById('header-score');
     if (headerScore) headerScore.textContent = score;
+    updateMistakesButton();
 }
 
 // ============================================
@@ -179,8 +209,6 @@ function updateNavigator() {
     if (!container) return;
     container.innerHTML = '';
 
-    let answeredCount = 0;
-
     shuffledQuestions.forEach((q, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -188,7 +216,6 @@ function updateNavigator() {
         btn.textContent = idx + 1;
 
         if (userAnswers[q.id]) {
-            answeredCount++;
             btn.classList.add(currentMode === 'practice'
                 ? (userAnswers[q.id].isCorrect ? 'correct' : 'wrong')
                 : 'answered');
@@ -198,29 +225,22 @@ function updateNavigator() {
             const card = document.querySelector(`.question-card[data-id="${q.id}"]`);
             if (card) {
                 card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                closeMobileNavigator();
             }
         };
         container.appendChild(btn);
     });
 }
 
-// ============================================
-// MOBILE NAVIGATOR
-// ============================================
 function toggleMobileNavigator() {
     const navigator = document.getElementById('question-navigator');
-
-    if (navigator) {
-        navigator.classList.toggle('active');
-    }
+    if (navigator) navigator.classList.toggle('active');
 }
 
 function closeMobileNavigator() {
     const navigator = document.getElementById('question-navigator');
-
     if (navigator) navigator.classList.remove('active');
 }
-
 
 // ============================================
 // ANSWER HANDLING
@@ -235,24 +255,30 @@ function showFeedback(qId, correct) {
     const q = questions.find(x => x.id === qId);
     const card = document.querySelector(`.question-card[data-id="${qId}"]`);
     const exp = document.getElementById(`exp-${qId}`);
-    const status = card.querySelector('.question-status');
+    const status = card?.querySelector('.question-status');
+    if (!q || !card || !exp) return;
 
     card.querySelectorAll('input').forEach(i => { i.disabled = true; i.parentElement.classList.add('disabled'); });
 
     const correctText = q.type === 'tf'
         ? (q.correctAnswer === 'true' ? 'صح' : 'خطأ')
         : q.options[q.correctAnswer];
-    exp.querySelector('.correct-text-answer').textContent = correctText;
+    const correctSpan = exp.querySelector('.correct-text-answer');
+    if (correctSpan) correctSpan.textContent = correctText;
 
     if (correct) {
         card.classList.add('correct');
-        status.textContent = '✓';
-        status.style.color = 'var(--success-color)';
+        if (status) {
+            status.textContent = '✓';
+            status.style.color = 'var(--success-color)';
+        }
         exp.classList.add('correct-exp');
     } else {
         card.classList.add('wrong');
-        status.textContent = '✗';
-        status.style.color = 'var(--error-color)';
+        if (status) {
+            status.textContent = '✗';
+            status.style.color = 'var(--error-color)';
+        }
         exp.classList.add('wrong-exp');
         card.querySelectorAll('.option-label').forEach(lbl => {
             const inp = lbl.querySelector('input');
@@ -266,9 +292,198 @@ function showFeedback(qId, correct) {
 }
 
 // ============================================
+// STUDY ACCELERATOR BAR (WEAK-POINT LOOP + FLASHCARDS)
+// ============================================
+function ensureStudyBar() {
+    if (document.getElementById('bz-study-bar')) return;
+    const container = document.getElementById('questions-container');
+    if (!container || !container.parentElement) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'bz-study-bar';
+    bar.className = 'bz-study-bar';
+    bar.innerHTML = `
+        <button type="button" class="bz-study-btn bz-btn-flashcards" onclick="window.openFlashcards()">
+            <i class="fas fa-bolt"></i> بطاقات سريعة (Flashcards)
+        </button>
+        <button type="button" class="bz-study-btn bz-btn-mistakes" id="bz-mistakes-btn" onclick="window.toggleMistakesMode()" disabled>
+            <i class="fas fa-redo-alt"></i> ذاكر غلطاتك فقط (0)
+        </button>
+    `;
+    container.parentElement.insertBefore(bar, container);
+}
+
+window.toggleMistakesMode = function () {
+    const cards = document.querySelectorAll('.question-card');
+    const headers = document.querySelectorAll('.section-header');
+
+    if (mistakesOnlyMode) {
+        mistakesOnlyMode = false;
+        cards.forEach((c) => c.classList.add('visible'));
+        headers.forEach((h) => (h.style.display = ''));
+        updateMistakesButton();
+        return;
+    }
+
+    const wrong = getWrongQuestions();
+    if (!wrong.length) return;
+
+    mistakesOnlyMode = true;
+    const wrongIds = new Set(wrong.map((q) => String(q.id)));
+
+    headers.forEach((h) => (h.style.display = 'none'));
+    cards.forEach((card) => {
+        const id = card.dataset.id;
+        if (!wrongIds.has(id)) {
+            card.classList.remove('visible');
+            return;
+        }
+        card.classList.add('visible');
+        // Allow retrying the wrong question directly
+        card.classList.remove('correct', 'wrong');
+        const status = card.querySelector('.question-status');
+        if (status) status.textContent = '';
+        const exp = card.querySelector('.explanation');
+        if (exp) {
+            exp.style.display = 'none';
+            exp.classList.remove('correct-exp', 'wrong-exp');
+        }
+        card.querySelectorAll('input[type="radio"]').forEach((inp) => {
+            inp.disabled = false;
+            inp.checked = false;
+            inp.parentElement.classList.remove('disabled', 'correct-answer', 'wrong-answer', 'selected');
+        });
+        delete userAnswers[id];
+    });
+
+    updateMistakesButton();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+// ============================================
+// QUICK FLASHCARDS (SWIPE/FLIP FOR EXAM NIGHT)
+// ============================================
+let fcQueue = [];
+let fcFlipped = false;
+let fcMastered = 0;
+let fcTotal = 0;
+
+function ensureFlashcardModal() {
+    if (document.getElementById('bz-fc-modal')) return;
+    const modal = document.createElement('div');
+    modal.id = 'bz-fc-modal';
+    modal.className = 'bz-fc-modal';
+    modal.innerHTML = `
+        <div class="bz-fc-box" role="dialog" aria-modal="true" aria-label="بطاقات المراجعة السريعة">
+            <div class="bz-fc-top">
+                <span class="bz-fc-meta" id="bz-fc-meta">بطاقة 1 من 1</span>
+                <button type="button" class="bz-fc-close" onclick="window.closeFlashcards()" aria-label="إغلاق">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="bz-fc-card" id="bz-fc-card" onclick="window.flipFlashcard()">
+                <div class="bz-fc-label" id="bz-fc-label">السؤال</div>
+                <div class="bz-fc-text" id="bz-fc-text"></div>
+                <div class="bz-fc-hint" id="bz-fc-hint">اضغط لعرض الإجابة</div>
+            </div>
+            <div class="bz-fc-actions" id="bz-fc-actions">
+                <button type="button" class="bz-fc-btn bz-fc-btn-flip" onclick="window.flipFlashcard()">
+                    <i class="fas fa-sync-alt"></i> اعرض الإجابة
+                </button>
+            </div>
+        </div>
+    `;
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) window.closeFlashcards();
+    });
+    document.body.appendChild(modal);
+}
+
+function renderFlashcard() {
+    const meta = document.getElementById('bz-fc-meta');
+    const card = document.getElementById('bz-fc-card');
+    const label = document.getElementById('bz-fc-label');
+    const text = document.getElementById('bz-fc-text');
+    const hint = document.getElementById('bz-fc-hint');
+    const actions = document.getElementById('bz-fc-actions');
+
+    if (!fcQueue.length) {
+        meta.textContent = `أنهيت ${fcTotal} / ${fcTotal}`;
+        card.classList.add('flipped');
+        label.textContent = 'ألف مبروك يا بصمجي!';
+        text.textContent = 'راجعت كل البطاقات وحفظتها كلها 🎉 جاهز تدخل تحل الامتحان؟';
+        hint.textContent = '';
+        actions.innerHTML = `<button type="button" class="bz-fc-btn bz-fc-btn-flip" onclick="window.closeFlashcards()">تم، ارجع للامتحان</button>`;
+        createConfetti();
+        return;
+    }
+
+    const q = fcQueue[0];
+    meta.textContent = `المحفوظ: ${fcMastered} / ${fcTotal} · متبقي: ${fcQueue.length}`;
+    card.classList.toggle('flipped', fcFlipped);
+
+    if (!fcFlipped) {
+        label.textContent = q.type === 'tf' ? 'صح أم خطأ؟' : (q.type === 'essay' ? 'سؤال مقالي' : 'اختر الإجابة الصحيحة');
+        text.textContent = q.text;
+        hint.textContent = 'اضغط على البطاقة لإظهار الإجابة';
+        actions.innerHTML = `<button type="button" class="bz-fc-btn bz-fc-btn-flip" onclick="window.flipFlashcard()"><i class="fas fa-eye"></i> اعرض الإجابة</button>`;
+    } else {
+        label.textContent = 'الإجابة والتعليل';
+        let ans = '';
+        if (q.type === 'tf') ans = q.correctAnswer === 'true' ? '✓ صح' : '✗ خطأ';
+        else if (q.type === 'mcq' && Array.isArray(q.options)) ans = `✓ ${q.options[q.correctAnswer] || ''}`;
+        const cleanExp = String(q.explanation || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        text.innerHTML = `${ans ? `<div style="margin-bottom:8px;color:var(--success-color);">${escapeHtml(ans)}</div>` : ''}<div style="font-size:0.92rem;font-weight:600;opacity:0.92;">${escapeHtml(cleanExp || 'راجع الشرح في السؤال.')}</div>`;
+        hint.textContent = 'حفظتها ولا نعيدها لك تاني؟';
+        actions.innerHTML = `
+            <button type="button" class="bz-fc-btn bz-fc-btn-gotit" onclick="window.rateFlashcard(true)"><i class="fas fa-check"></i> حفظتها</button>
+            <button type="button" class="bz-fc-btn bz-fc-btn-repeat" onclick="window.rateFlashcard(false)"><i class="fas fa-redo"></i> كررها لي</button>
+        `;
+    }
+}
+
+window.openFlashcards = function () {
+    ensureFlashcardModal();
+    const wrong = getWrongQuestions();
+    const source = wrong.length > 0 ? wrong : shuffledQuestions;
+    fcQueue = shuffleArray(source).slice(0, 30);
+    fcTotal = fcQueue.length;
+    fcMastered = 0;
+    fcFlipped = false;
+    renderFlashcard();
+    document.getElementById('bz-fc-modal').classList.add('open');
+};
+
+window.closeFlashcards = function () {
+    const modal = document.getElementById('bz-fc-modal');
+    if (modal) modal.classList.remove('open');
+};
+
+window.flipFlashcard = function () {
+    if (!fcQueue.length) return;
+    fcFlipped = !fcFlipped;
+    renderFlashcard();
+};
+
+window.rateFlashcard = function (mastered) {
+    if (!fcQueue.length) return;
+    const current = fcQueue.shift();
+    if (mastered) {
+        fcMastered++;
+    } else {
+        // Put back 2 cards later so the student sees it again quickly
+        const insertAt = Math.min(fcQueue.length, 2);
+        fcQueue.splice(insertAt, 0, current);
+    }
+    fcFlipped = false;
+    renderFlashcard();
+};
+
+// ============================================
 // RENDER QUESTIONS
 // ============================================
 function renderQuestions() {
+    ensureStudyBar();
     const container = document.getElementById('questions-container');
     container.innerHTML = '';
 
@@ -302,8 +517,12 @@ function renderQuestions() {
                 opts += `<label class="option-label"><input type="radio" name="q${q.id}" value="${i}"><span>${o}</span></label>`;
             });
         } else if (q.type === 'essay') {
-            opts += `<textarea class="essay-textarea" name="q${q.id}" rows="4" placeholder="اكتب إجابتك هنا..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); background: rgba(0,0,0,0.1); color: var(--text-color); font-family: inherit; margin-bottom: 15px; resize: vertical;"></textarea>`;
-            opts += `<button type="button" class="card-btn btn-exam btn-show-answer" onclick="window.showEssayAnswer(${q.id})" style="width: 100%; justify-content: center;"><i class="fas fa-eye"></i> إظهار الإجابة النموذجية</button>`;
+            opts += `<textarea class="essay-textarea" id="essay-input-${q.id}" name="q${q.id}" rows="4" placeholder="اكتب إجابتك هنا (ولو بأسلوبك)، وبعدها اضغط تقييم بالذكاء الاصطناعي..." style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); background: rgba(0,0,0,0.12); color: var(--text-color); font-family: inherit; margin-bottom: 12px; resize: vertical; font-size: 0.95rem;"></textarea>`;
+            opts += `<div class="bz-essay-actions">
+                <button type="button" class="card-btn bz-btn-ai" id="btn-ai-${q.id}" onclick="window.gradeEssayWithAI(${q.id})"><i class="fas fa-magic"></i> صحّح إجابتي بالذكاء الاصطناعي</button>
+                <button type="button" class="card-btn btn-exam btn-show-answer" onclick="window.showEssayAnswer(${q.id})" style="min-height: 44px;"><i class="fas fa-eye"></i> إظهار الإجابة النموذجية</button>
+            </div>`;
+            opts += `<div id="ai-result-${q.id}" style="display:none;"></div>`;
         }
         opts += '</div>';
 
@@ -365,11 +584,112 @@ function renderQuestions() {
 }
 
 // ============================================
+// AI ESSAY GRADER (Calls /api/grade-essay with safe fallback)
+// ============================================
+window.gradeEssayWithAI = async function (qId) {
+    const q = questions.find((x) => x.id === qId);
+    if (!q) return;
+
+    const textarea = document.getElementById(`essay-input-${qId}`);
+    const btn = document.getElementById(`btn-ai-${qId}`);
+    const box = document.getElementById(`ai-result-${qId}`);
+    const studentAnswer = (textarea?.value || '').trim();
+
+    if (studentAnswer.length < 3) {
+        if (box) {
+            box.style.display = 'block';
+            box.className = 'bz-ai-result';
+            box.innerHTML = '<strong>✍️ اكتب إجابتك الأول</strong> — ولو سطر واحد — علشان الذكاء الاصطناعي يقدر يقيّمها لك.';
+        }
+        textarea?.focus();
+        return;
+    }
+
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التقييم...';
+    }
+    if (box) {
+        box.style.display = 'block';
+        box.className = 'bz-ai-result';
+        box.innerHTML = '<i class="fas fa-robot"></i> جاري مراجعة إجابتك ومقارنتها بالإجابة النموذجية...';
+    }
+
+    try {
+        const res = await fetch('/api/grade-essay', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                question: q.text,
+                modelAnswer: q.explanation,
+                studentAnswer,
+                examSlug: decodeURIComponent(location.pathname.split('/').pop() || '')
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error || 'تعذر التقييم الآن');
+
+        const s = Number(data.score) || 0;
+        const scoreCls = s >= 8 ? '' : (s >= 5 ? 'mid' : 'low');
+        const badgeText = data.provider === 'gemini'
+            ? '🤖 تقييم Gemini AI'
+            : (data.aiUnavailable ? '⚡ تقييم سريع (الذكاء الاصطناعي مشغول)' : '⚡ تقييم بالكلمات المفتاحية');
+
+        const strengthsHtml = Array.isArray(data.strengths) && data.strengths.length
+            ? `<div><strong>✅ نقاط صح عندك:</strong><ul class="bz-ai-list">${data.strengths.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`
+            : '';
+        const missingHtml = Array.isArray(data.missing_points) && data.missing_points.length
+            ? `<div><strong>⚠️ نقاط محتاج تضيفها:</strong><ul class="bz-ai-list">${data.missing_points.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`
+            : '';
+
+        box.innerHTML = `
+            <div class="bz-ai-header">
+                <span class="bz-ai-score ${scoreCls}">الدرجة: ${s} / 10</span>
+                <span class="bz-ai-badge">${badgeText}</span>
+            </div>
+            <div style="font-weight:700;margin-bottom:6px;">${escapeHtml(data.verdict || '')}</div>
+            ${data.feedback ? `<p style="margin-bottom:8px;">${escapeHtml(data.feedback)}</p>` : ''}
+            ${strengthsHtml}
+            ${missingHtml}
+            ${data.tip ? `<div class="bz-ai-tip">💡 نصيحة ليلة الامتحان: ${escapeHtml(data.tip)}</div>` : ''}
+        `;
+
+        // Also count the essay question as attempted
+        if (!userAnswers[qId]) {
+            const passed = s >= 5;
+            userAnswers[qId] = { answer: 'essay_ai', isCorrect: passed, aiScore: s };
+            if (passed) score++;
+            const card = document.querySelector(`.question-card[data-id="${qId}"]`);
+            const status = card?.querySelector('.question-status');
+            if (card) card.classList.add(passed ? 'correct' : 'wrong');
+            if (status) {
+                status.textContent = `${s}/10`;
+                status.style.color = passed ? 'var(--success-color)' : 'var(--warning-color)';
+            }
+            saveState();
+            updateProgress();
+            updateLiveScore();
+            updateNavigator();
+        }
+    } catch (err) {
+        if (box) {
+            box.innerHTML = `<strong>⚠️ ${escapeHtml(err?.message || 'حدث خطأ أثناء الاتصال بالخادم')}</strong><br>يمكنك الضغط على «إظهار الإجابة النموذجية» للمراجعة فوراً.`;
+        }
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-magic"></i> أعد تقييم الإجابة';
+        }
+    }
+};
+
+// ============================================
 // TIMER
 // ============================================
 function startTimer(initial) {
     let timeLeft = initial;
     const el = document.getElementById('timer');
+    if (!el) return;
 
     timerInterval = setInterval(() => {
         const h = Math.floor(timeLeft / 3600);
@@ -392,7 +712,7 @@ function stopTimer() { if (timerInterval) clearInterval(timerInterval); }
 // ============================================
 function confirmSubmit() {
     const total = shuffledQuestions.length;
-    const pct = Math.round(score / total * 100);
+    const pct = total > 0 ? Math.round(score / total * 100) : 0;
     document.getElementById('answered-count').textContent = score;
     document.getElementById('final-score-preview').textContent = pct + '%';
     document.getElementById('final-score-preview').classList.toggle('failed', pct < 50);
@@ -405,7 +725,7 @@ function finishExam() {
     closeConfirmModal();
 
     const total = shuffledQuestions.length;
-    const pct = Math.round(score / total * 100);
+    const pct = total > 0 ? Math.round(score / total * 100) : 0;
 
     if (currentMode === 'exam') {
         shuffledQuestions.forEach(q => {
@@ -439,16 +759,19 @@ function finishExam() {
         });
     }
 
-    document.getElementById('submit-btn').style.display = 'none';
+    const submitBtn = document.getElementById('submit-btn');
+    if (submitBtn) submitBtn.style.display = 'none';
 
     if (pct >= 85) createConfetti();
     clearState();
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
+    const wrongCount = getWrongQuestions().length;
     setTimeout(() => {
+        const extra = wrongCount > 0 ? `\nعندك ${wrongCount} سؤال غلط — تقدر تضغط «ذاكر غلطاتك فقط» فوق وتراجعهم فوراً!` : '';
         alert(pct >= 50
-            ? `🎉 مبروك! ${pct}% (${score}/${total})`
-            : `😔 ${pct}% (${score}/${total})\nحاول مرة أخرى!`);
+            ? `🎉 مبروك! ${pct}% (${score}/${total})${extra}`
+            : `😔 ${pct}% (${score}/${total})\nحاول مرة أخرى!${extra}`);
     }, 400);
 }
 
@@ -465,6 +788,7 @@ function initExam() {
     const shuffledEssay = window.disableShuffle ? essayQuestions : shuffleArray(essayQuestions);
 
     shuffledQuestions = [...shuffledTf, ...shuffledMcq, ...shuffledEssay];
+    mistakesOnlyMode = false;
 
     renderQuestions();
     updateNavigator();
@@ -479,9 +803,7 @@ function initExam() {
 document.addEventListener('DOMContentLoaded', () => {
     loadTheme();
 
-    // Auto-start exam if questions array exists (exam pages)
     if (typeof questions !== 'undefined' && questions.length > 0) {
-        // Hide landing page and start exam directly
         const landingPage = document.getElementById('landing-page');
         if (landingPage) landingPage.style.display = 'none';
 
@@ -494,17 +816,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    setTimeout(() => document.getElementById('loading-screen').classList.add('hidden'), 600);
+    setTimeout(() => document.getElementById('loading-screen')?.classList.add('hidden'), 600);
 });
 
-// Global API
-window.showEssayAnswer = function(qId) {
-    if (userAnswers[qId]) return;
+window.showEssayAnswer = function (qId) {
     const exp = document.getElementById(`exp-${qId}`);
     if (exp) {
         exp.style.display = 'block';
         exp.classList.add('correct-exp');
     }
+
+    if (userAnswers[qId]) return;
 
     const card = document.querySelector(`.question-card[data-id="${qId}"]`);
     if (card) {
@@ -524,7 +846,7 @@ window.showEssayAnswer = function(qId) {
 
     userAnswers[qId] = { answer: 'essay_viewed', isCorrect: true };
     score++;
-    
+
     saveState();
     updateProgress();
     updateLiveScore();
@@ -542,4 +864,3 @@ window.closeConfirmModal = closeConfirmModal;
 window.finishExam = finishExam;
 window.toggleMobileNavigator = toggleMobileNavigator;
 window.closeMobileNavigator = closeMobileNavigator;
-

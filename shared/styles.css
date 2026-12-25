@@ -1883,3 +1883,351 @@ footer {
     color: #128c7e;
     text-decoration: underline;
 }
+
+/* ============================================ */
+/* BSMAGAZONE V2 — MOBILE UX, AI GRADER, FLASHCARDS & WEAK-POINT LOOP */
+/* ============================================ */
+
+@media (max-width: 600px) {
+    #exam-interface {
+        padding-top: 72px;
+        padding-bottom: 135px;
+    }
+
+    header {
+        padding: 8px 10px;
+    }
+
+    .header-content {
+        gap: 6px;
+    }
+
+    .back-btn,
+    #theme-toggle-btn {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    header h1 {
+        font-size: 0.85rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+    }
+
+    #timer-container,
+    .score-box {
+        padding: 6px 8px;
+        font-size: 0.78rem;
+        gap: 4px;
+        white-space: nowrap;
+    }
+
+    .mobile-nav-toggle {
+        bottom: 68px;
+        left: 12px;
+        width: 44px;
+        height: 44px;
+        font-size: 1rem;
+        opacity: 0.92;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    footer {
+        padding: 8px 10px;
+        gap: 10px;
+        min-height: 56px;
+    }
+
+    footer #submit-btn {
+        min-height: 44px;
+        padding: 8px 18px;
+        font-size: 0.88rem;
+    }
+
+    .nav-btn {
+        min-width: 36px;
+        min-height: 36px;
+    }
+}
+
+/* Study Accelerator Toolbar (Weak-Point Loop & Flashcards) */
+.bz-study-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 18px;
+    justify-content: center;
+}
+
+.bz-study-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-color);
+    color: var(--text-color);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.bz-study-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--primary-color);
+}
+
+.bz-study-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.bz-study-btn.bz-btn-flashcards {
+    border-color: rgba(241, 196, 15, 0.45);
+    color: #f1c40f;
+}
+
+body.light-mode .bz-study-btn.bz-btn-flashcards {
+    color: #b7791f;
+}
+
+.bz-study-btn.bz-btn-mistakes {
+    border-color: rgba(231, 76, 60, 0.5);
+    color: #ff6b6b;
+}
+
+.bz-study-btn.bz-btn-mistakes.active {
+    background: rgba(231, 76, 60, 0.2);
+    border-color: var(--error-color);
+}
+
+body.light-mode .bz-study-btn.bz-btn-mistakes {
+    color: #c0392b;
+}
+
+/* AI Essay Grader UI */
+.bz-essay-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+@media (max-width: 480px) {
+    .bz-essay-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+.bz-btn-ai {
+    background: linear-gradient(135deg, #6c5ce7, #8e44ad);
+    color: #ffffff;
+    min-height: 44px;
+}
+
+.bz-btn-ai:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+.bz-ai-result {
+    margin-top: 12px;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid rgba(142, 68, 173, 0.4);
+    background: rgba(108, 92, 231, 0.1);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    animation: slideUp 0.3s ease-out;
+}
+
+.bz-ai-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.bz-ai-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    background: rgba(46, 204, 113, 0.2);
+    color: var(--success-color);
+}
+
+.bz-ai-score.mid {
+    background: rgba(241, 196, 15, 0.2);
+    color: var(--warning-color);
+}
+
+.bz-ai-score.low {
+    background: rgba(231, 76, 60, 0.2);
+    color: var(--error-color);
+}
+
+.bz-ai-badge {
+    font-size: 0.72rem;
+    padding: 2px 10px;
+    border-radius: 50px;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    opacity: 0.85;
+}
+
+.bz-ai-list {
+    margin: 6px 0 8px;
+    padding-right: 18px;
+}
+
+.bz-ai-tip {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-color);
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+/* Flashcards Modal */
+.bz-fc-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2500;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.bz-fc-modal.open {
+    display: flex;
+}
+
+.bz-fc-box {
+    width: 100%;
+    max-width: 520px;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow-lg);
+    animation: scaleIn 0.25s ease;
+}
+
+.bz-fc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+}
+
+.bz-fc-meta {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.bz-fc-close {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background: var(--glass-bg);
+    color: var(--text-color);
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.bz-fc-card {
+    min-height: 220px;
+    padding: 22px 18px;
+    border-radius: 16px;
+    border: 2px solid rgba(230, 126, 34, 0.45);
+    background: linear-gradient(145deg, rgba(230, 126, 34, 0.1), rgba(52, 152, 219, 0.06));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.25s ease, transform 0.2s ease;
+}
+
+.bz-fc-card.flipped {
+    border-color: rgba(46, 204, 113, 0.65);
+    background: linear-gradient(145deg, rgba(46, 204, 113, 0.14), rgba(52, 152, 219, 0.08));
+}
+
+.bz-fc-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    opacity: 0.75;
+    margin-bottom: 10px;
+}
+
+.bz-fc-text {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.75;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.bz-fc-hint {
+    font-size: 0.78rem;
+    opacity: 0.65;
+    margin-top: 12px;
+}
+
+.bz-fc-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.bz-fc-btn {
+    min-height: 46px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: #fff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.bz-fc-btn-repeat {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+}
+
+.bz-fc-btn-gotit {
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+}
+
+.bz-fc-btn-flip {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+}
+

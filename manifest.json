@@ -1,0 +1,19 @@
+{
+  "name": "بصمجة زون — منصة الامتحانات",
+  "short_name": "بصمجة زون",
+  "description": "منصة بصمجة زون للامتحانات التفاعلية، كبسولات المراجعة، الأرشيف، وتصحيح الأسئلة المقالية بالذكاء الاصطناعي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#e67e22",
+  "icons": [
+    {
+      "src": "shared/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
