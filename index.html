@@ -213,9 +213,11 @@
             align-items: stretch;
         }
 
-        /* Center the 7th orphan card cleanly on 3-column desktop */
-        .subject-cards > .subject-card:nth-child(7):last-child {
-            grid-column: 2;
+        /* Center the 7th orphan card cleanly on 3-column desktop only */
+        @media (min-width: 1024px) {
+            .subject-cards > .subject-card:nth-child(7):last-child {
+                grid-column: 2;
+            }
         }
 
         @media (max-width: 1023px) and (min-width: 601px) {
@@ -464,13 +466,24 @@
             left: 24px;
         }
 
-        /* Footer Section */
+        /* Footer Section — override fixed exam footer from shared/styles.css */
+        footer.hub-footer,
         .hub-footer {
+            position: static;
+            bottom: auto;
+            left: auto;
+            right: auto;
+            background: transparent;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            flex-direction: column;
+            gap: 8px;
             margin-top: 15px;
-            padding-top: 20px;
+            padding: 20px 0 10px;
             border-top: 1px solid var(--border-color);
             width: 100%;
             text-align: center;
+            z-index: auto;
         }
 
         .hub-footer-text {
@@ -499,6 +512,12 @@
                 grid-template-columns: 1fr;
                 gap: 14px;
                 width: 100%;
+            }
+
+            .subject-cards > .subject-card:nth-child(7):last-child {
+                grid-column: auto;
+                width: 100%;
+                justify-self: stretch;
             }
 
             .subject-card {
