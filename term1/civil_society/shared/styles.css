@@ -1691,3 +1691,11 @@
     color: #128c7e;
     text-decoration: underline;
 }
+
+/* === Unify Term 1 Buttons & Contrast with Term 2 === */
+.btn-exam,
+.btn-practice,
+.btn-mindmap,
+.card-btn {
+    color: #ffffff;
+}
