@@ -301,14 +301,14 @@ async function logEvaluation(sql, examSlug, provider, score) {
 async function callGeminiWithFallback({ apiKey, prompt }) {
   const attempts = [
     {
-      model: 'gemini-helium',
-      timeout: 11000,
-      generation_config: { thinking_level: 'minimal', max_output_tokens: 700 }
+      model: 'gemini-3.5-flash-lite',
+      timeout: 10000,
+      generation_config: { max_output_tokens: 700 }
     },
     {
-      model: 'gemini-3.5-flash-lite',
-      timeout: 9000,
-      generation_config: { max_output_tokens: 700 }
+      model: 'gemini-helium',
+      timeout: 10000,
+      generation_config: { thinking_level: 'minimal', max_output_tokens: 700 }
     }
   ];
 
