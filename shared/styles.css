@@ -1954,6 +1954,53 @@ footer {
     }
 }
 
+@media (max-width: 420px) {
+    #exam-interface {
+        padding-top: 112px;
+    }
+
+    .header-content {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        row-gap: 6px;
+    }
+
+    .back-btn {
+        order: 1;
+    }
+
+    header h1 {
+        order: 2;
+        flex: 1 1 auto;
+        text-align: center;
+        font-size: 0.95rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 0 4px;
+    }
+
+    .theme-dropdown {
+        order: 3;
+    }
+
+    .score-box {
+        order: 4;
+        flex: 0 1 auto;
+        margin-right: auto;
+        padding: 5px 10px;
+        font-size: 0.8rem;
+    }
+
+    #timer-container {
+        order: 5;
+        flex: 0 1 auto;
+        margin-left: auto;
+        padding: 5px 10px;
+        font-size: 0.8rem;
+    }
+}
+
 /* Study Accelerator Toolbar (Weak-Point Loop & Flashcards) */
 .bz-study-bar {
     display: flex;

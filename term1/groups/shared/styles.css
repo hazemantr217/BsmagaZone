@@ -1818,3 +1818,44 @@ footer {
         font-size: 0.9rem;
     }
 }@media (max-width: 1024px) {  .mindmap-page-header {    justify-content: space-between;    position: relative;  }  .mindmap-page-header .quick-nav {    width: 100%;    order: 10;    margin-top: 5px;    transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.3s ease;    max-height: 200px;    overflow: hidden;    opacity: 1;  }  .mindmap-page-header .quick-nav.collapsed {    max-height: 0;    opacity: 0;    margin-top: 0;    pointer-events: none;  }  .quick-nav-toggle {    display: none;  }}@media (max-width: 768px) {  .quick-nav-toggle {    display: flex;    align-items: center;    justify-content: center;    width: 100%;    background: var(--surface-color);    border: none;    border-top: 1px solid var(--border-color);    border-bottom: 1px solid var(--border-color);    color: var(--text-muted);    padding: 4px 0;    cursor: pointer;    font-size: 0.9rem;    transition: all 0.3s ease;    order: 12;    margin-top: 4px;    display: none;  }  .quick-nav-toggle.visible {    display: flex;  }  .quick-nav-toggle:hover {    background: var(--bg-color);    color: var(--primary-color);  }  .quick-nav-toggle i {    transition: transform 0.3s ease;  }  .quick-nav-toggle.collapsed i {    transform: rotate(180deg);  }}
+
+
+/* === BsmagaZone Mobile Contrast Fixes === */
+.back-to-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-color);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    padding: 9px 18px;
+    min-height: 44px;
+    border-radius: 50px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-color);
+    transition: all 0.25s ease;
+}
+
+.back-to-home:hover {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #ffffff;
+}
+
+.support-contact a {
+    color: #25d366;
+    text-decoration: none;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 0 6px;
+}
+
+.support-contact a:hover {
+    color: #128c7e;
+    text-decoration: underline;
+}
