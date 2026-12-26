@@ -2295,6 +2295,17 @@ body.light-mode .bz-study-btn.bz-btn-mistakes {
     gap: 10px;
 }
 
+.bz-quota-hint {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: var(--text-muted, #cbd5e1);
+    text-align: center;
+}
+
+body.light-mode .bz-quota-hint {
+    color: #475569;
+}
+
 @media (max-width: 480px) {
     .bz-essay-actions {
         grid-template-columns: 1fr;

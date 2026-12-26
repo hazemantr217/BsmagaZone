@@ -76,8 +76,17 @@ CREATE TABLE IF NOT EXISTS essay_evaluations (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS ai_rate_limits (
+  bucket_key TEXT NOT NULL,
+  day_key TEXT NOT NULL,
+  request_count INT NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (bucket_key, day_key)
+);
+
 CREATE INDEX IF NOT EXISTS idx_subjects_term_id ON subjects(term_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_exams_subject_id ON exams(subject_id, exam_number);
 CREATE INDEX IF NOT EXISTS idx_questions_exam_id ON questions(exam_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_flashcards_subject_id ON flashcards(subject_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_essay_evals_created_at ON essay_evaluations(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ai_rate_limits_day ON ai_rate_limits(day_key);

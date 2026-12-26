@@ -522,6 +522,7 @@ function renderQuestions() {
                 <button type="button" class="card-btn bz-btn-ai" id="btn-ai-${q.id}" onclick="window.gradeEssayWithAI(${q.id})"><i class="fas fa-magic"></i> صحّح إجابتي بالذكاء الاصطناعي</button>
                 <button type="button" class="card-btn btn-exam btn-show-answer" onclick="window.showEssayAnswer(${q.id})" style="min-height: 44px;"><i class="fas fa-eye"></i> إظهار الإجابة النموذجية</button>
             </div>`;
+            opts += `<div class="bz-quota-hint" id="ai-quota-${q.id}">الحد اليومي للتصحيح بالذكاء الاصطناعي: 15 محاولة يومياً</div>`;
             opts += `<div id="ai-result-${q.id}" style="display:none;"></div>`;
         }
         opts += '</div>';
@@ -618,6 +619,7 @@ window.gradeEssayWithAI = async function (qId) {
     try {
         const res = await fetch('/api/grade-essay', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 question: q.text,
@@ -627,6 +629,17 @@ window.gradeEssayWithAI = async function (qId) {
             })
         });
         const data = await res.json();
+        if (data?.quota && typeof data.quota.remaining === 'number') {
+            document.querySelectorAll('.bz-quota-hint').forEach((el) => {
+                el.textContent = `متبقي لك اليوم: ${data.quota.remaining} من ${data.quota.limit} محاولة بالذكاء الاصطناعي`;
+            });
+        }
+        if (res.status === 429) {
+            if (box) {
+                box.innerHTML = `<strong>⏳ ${escapeHtml(data?.error || 'وصلت للحد اليومي للتصحيح بالذكاء الاصطناعي.')}</strong>`;
+            }
+            return;
+        }
         if (!res.ok) throw new Error(data?.error || 'تعذر التقييم الآن');
 
         const s = Number(data.score) || 0;
