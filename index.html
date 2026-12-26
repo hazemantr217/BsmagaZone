@@ -19,7 +19,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
-    <link rel="stylesheet" href="shared/styles.css">
+    <link rel="stylesheet" href="shared/styles.css?v=3">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-N4C1HT27G2"></script>
@@ -1355,6 +1355,18 @@
             });
         }
 
+        function hideLoader(immediate) {
+            const loader = document.getElementById('loading-screen');
+            if (!loader) return;
+            if (immediate) {
+                loader.classList.add('hidden');
+                loader.style.display = 'none';
+                return;
+            }
+            loader.classList.add('hidden');
+            setTimeout(() => { loader.style.display = 'none'; }, 280);
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             loadTheme();
             checkNoticeModal();
@@ -1362,12 +1374,15 @@
             selectView(savedView);
             hydrateYear4FromApi();
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
+                navigator.serviceWorker.register('./sw.js').then((reg) => reg.update()).catch(() => {});
             }
-            setTimeout(() => {
-                const loader = document.getElementById('loading-screen');
-                if (loader) loader.classList.add('hidden');
-            }, 350);
+            setTimeout(() => hideLoader(false), 120);
+        });
+
+        // Ensure bfcache / back-button return never leaves a dimmed overlay or paused background effects
+        window.addEventListener('pageshow', (e) => {
+            loadTheme();
+            if (e.persisted) hideLoader(true);
         });
 
         window.selectView = selectView;

@@ -1,5 +1,5 @@
 // BsmagaZone Service Worker — Offline support for night-before-exam studying
-const CACHE_NAME = 'bsmaga-zone-v2';
+const CACHE_NAME = 'bsmaga-zone-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -35,8 +35,14 @@ self.addEventListener('fetch', (event) => {
   // Only handle same-origin requests
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML pages so updates show up immediately, falling back to cache offline
-  if (req.headers.get('accept')?.includes('text/html') || url.pathname.endsWith('.html') || url.pathname === '/') {
+  // Network-first for HTML, CSS, and JS so visual updates & effects appear immediately on first load
+  if (
+    req.headers.get('accept')?.includes('text/html') ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname === '/'
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -46,7 +52,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+        .catch(() => caches.match(req).then((cached) => cached || (req.headers.get('accept')?.includes('text/html') ? caches.match('./index.html') : undefined)))
     );
     return;
   }
