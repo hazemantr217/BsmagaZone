@@ -1,5 +1,5 @@
 // BsmagaZone Service Worker — Offline support for night-before-exam studying
-const CACHE_NAME = 'bsmaga-zone-v3';
+const CACHE_NAME = 'bsmaga-zone-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
