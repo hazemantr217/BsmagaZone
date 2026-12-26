@@ -41,16 +41,6 @@ async function seedCatalog() {
       sort_order: 1
     },
     {
-      slug: 'y4-t2',
-      year_number: 4,
-      term_number: 2,
-      title_ar: 'الفرقة الرابعة — الترم الثاني',
-      short_label_ar: 'الترم الثاني',
-      is_archived: false,
-      is_default: false,
-      sort_order: 2
-    },
-    {
       slug: 'y3-t2',
       year_number: 3,
       term_number: 2,
@@ -58,7 +48,7 @@ async function seedCatalog() {
       short_label_ar: 'ثالثة — ترم 2',
       is_archived: true,
       is_default: false,
-      sort_order: 3
+      sort_order: 2
     },
     {
       slug: 'y3-t1',
@@ -68,7 +58,7 @@ async function seedCatalog() {
       short_label_ar: 'ثالثة — ترم 1',
       is_archived: true,
       is_default: false,
-      sort_order: 4
+      sort_order: 3
     }
   ];
 
@@ -96,7 +86,7 @@ async function seedCatalog() {
     { slug: 'models-groups', title_ar: 'نماذج ونظريات للعمل مع الجماعات', icon: 'fas fa-users-cog', theme: 'theme-orange', hub_url: 'subject4.html', capsule_url: 'الخريطة_الذهنية_جماعات.html', summary: '3 امتحانات', sort: 4, exams: ['امتحان-جماعات1.html', 'امتحان-جماعات2.html', 'امتحان-جماعات3.html'] },
     { slug: 'special-needs', title_ar: 'الخدمة الاجتماعية في مجال ذوي الاحتياجات الخاصة', icon: 'fas fa-wheelchair', theme: 'theme-orange', hub_url: 'subject5.html', capsule_url: 'الخريطة_الذهنية_ذوي.html', summary: '3 امتحانات', sort: 5, exams: ['امتحان-ذوي1.html', 'امتحان-ذوي2.html', 'امتحان-ذوي3.html'] },
     { slug: 'program-evaluation', title_ar: 'تقويم البرامج والمشروعات الاجتماعية', icon: 'fas fa-chart-line', theme: 'theme-orange', hub_url: 'subject6.html', capsule_url: 'الخريطة_الذهنية_تقويم.html', summary: '3 امتحانات', sort: 6, exams: ['امتحان-تقويم1.html', 'امتحان-تقويم2.html', 'امتحان-تقويم3.html'] },
-    { slug: 'community-development', title_ar: 'تنمية المجتمعات المحلية', icon: 'fas fa-leaf', theme: 'theme-gold', hub_url: 'subject7.html', capsule_url: 'الخريطة_الذهنية_تنمية.html', summary: '4 امتحانات', sort: 7, exams: ['امتحان-تنمية1.html', 'امتحان-تنمية2.html', 'امتحان-تنمية3.html', 'امتحان-تنمية-سابق.html'] }
+    { slug: 'community-development', title_ar: 'تنمية المجتمعات المحلية', icon: 'fas fa-leaf', theme: 'theme-orange', hub_url: 'subject7.html', capsule_url: 'الخريطة_الذهنية_تنمية.html', summary: '4 امتحانات', sort: 7, exams: ['امتحان-تنمية1.html', 'امتحان-تنمية2.html', 'امتحان-تنمية3.html', 'امتحان-تنمية-سابق.html'] }
   ];
 
   // Official Term 1 subjects (3rd year, archived — exact names matching reference screenshot)

@@ -792,18 +792,6 @@
                 <p class="subtitle">اختر المادة للبدء في المذاكرة والتدريب على الامتحانات</p>
             </div>
 
-            <!-- Segmented Control Term Switcher: Year 4 (default primary view) -->
-            <div class="term-switcher-wrapper" id="year4-switcher-wrap">
-                <div class="term-switcher" role="tablist" aria-label="اختيار ترم الفرقة الرابعة">
-                    <button id="btn-y4-t1" class="term-tab-btn active" role="tab" aria-selected="true" onclick="selectView('y4-t1')">
-                        <span>الترم الأول</span>
-                    </button>
-                    <button id="btn-y4-t2" class="term-tab-btn" role="tab" aria-selected="false" onclick="selectView('y4-t2')">
-                        <span>الترم الثاني</span>
-                    </button>
-                </div>
-            </div>
-
             <!-- Segmented Control Term Switcher: Archive (3rd Year — Term 1 & Term 2) -->
             <div class="term-switcher-wrapper" id="archive-switcher-wrap" style="display: none;">
                 <div class="term-switcher" role="tablist" aria-label="اختيار ترم أرشيف الفرقة الثالثة">
@@ -943,7 +931,7 @@
                 </a>
 
                 <!-- Subject 7: تنمية المجتمعات المحلية -->
-                <a href="subject7.html" class="subject-card theme-gold" id="subject-7">
+                <a href="subject7.html" class="subject-card theme-orange" id="subject-7">
                     <div class="subject-icon">
                         <i class="fas fa-leaf"></i>
                     </div>
@@ -1116,21 +1104,6 @@
                 </div>
             </div>
 
-            <!-- Year 4 Term 2 Cards Grid -->
-            <div class="subject-cards" id="y4-t2-cards" style="display: none;">
-                <div class="subject-card theme-orange bz-empty-state" id="year4-t2-empty-card">
-                    <div class="subject-icon">
-                        <i class="fas fa-calendar-alt"></i>
-                    </div>
-                    <div class="subject-name">الفرقة الرابعة — الترم الثاني قريباً</div>
-                    <div class="subject-stats">
-                        <div class="subject-stat">
-                            <span>سيتم إضافة مواد وامتحانات الترم الثاني لاحقاً</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <!-- Theme Switcher -->
             <div class="landing-theme-switcher">
                 <span>المظهر:</span>
@@ -1266,8 +1239,8 @@
             }
         }
 
-        // View Management: Primary (Year 4: Term 1 & Term 2) + Side Archive (Year 3: Term 1 & Term 2)
-        const VALID_VIEWS = ['y4-t1', 'y4-t2', 'y3-t1', 'y3-t2'];
+        // View Management: Primary (Year 4 — Term 1) + Side Archive (Year 3: Term 1 & Term 2)
+        const VALID_VIEWS = ['y4-t1', 'y3-t1', 'y3-t2'];
         let currentView = 'y4-t1';
 
         function selectView(view) {
@@ -1277,32 +1250,28 @@
 
             const grids = {
                 'y4-t1': document.getElementById('y4-t1-cards'),
-                'y4-t2': document.getElementById('y4-t2-cards'),
                 'y3-t1': document.getElementById('term1-cards'),
                 'y3-t2': document.getElementById('term2-cards')
             };
             const btns = {
-                'y4-t1': document.getElementById('btn-y4-t1'),
-                'y4-t2': document.getElementById('btn-y4-t2'),
                 'y3-t1': document.getElementById('btn-term1'),
                 'y3-t2': document.getElementById('btn-term2')
             };
             const badgeText = {
                 'y4-t1': 'الفرقة الرابعة — الترم الأول',
-                'y4-t2': 'الفرقة الرابعة — الترم الثاني',
                 'y3-t1': 'أرشيف الفرقة الثالثة — الترم الأول',
                 'y3-t2': 'أرشيف الفرقة الثالثة — الترم الثاني'
             };
 
             clearSubjectSearch();
 
-            const y4Wrap = document.getElementById('year4-switcher-wrap');
             const arcWrap = document.getElementById('archive-switcher-wrap');
-            if (y4Wrap) y4Wrap.style.display = isArchive ? 'none' : 'flex';
             if (arcWrap) arcWrap.style.display = isArchive ? 'flex' : 'none';
 
             Object.keys(grids).forEach((k) => {
                 if (grids[k]) grids[k].style.display = k === target ? 'grid' : 'none';
+            });
+            Object.keys(btns).forEach((k) => {
                 if (btns[k]) {
                     btns[k].classList.toggle('active', k === target);
                     btns[k].setAttribute('aria-selected', k === target ? 'true' : 'false');
@@ -1330,33 +1299,31 @@
             }
         }
 
-        // Dynamic loader for Year 4 Terms (stays quiet with clean fallback when empty/offline)
+        // Dynamic loader for Year 4 Term 1 (stays quiet with clean fallback when empty/offline)
         async function hydrateYear4FromApi() {
             try {
                 const res = await fetch('/api/catalog');
                 if (!res.ok) return;
                 const data = await res.json();
-                for (const slug of ['y4-t1', 'y4-t2']) {
-                    const termObj = (data.terms || []).find((t) => t.slug === slug);
-                    if (!termObj || !Array.isArray(termObj.subjects) || !termObj.subjects.length) continue;
-                    const container = document.getElementById(`${slug}-cards`);
-                    if (!container) continue;
-                    container.innerHTML = termObj.subjects.map((s) => {
-                        const tag = s.is_coming_soon || !s.hub_url ? 'div' : 'a';
-                        const href = tag === 'a' ? `href="${s.hub_url}"` : 'aria-disabled="true" style="opacity:0.72;cursor:default;"';
-                        const countText = s.is_coming_soon ? 'قريباً' : (s.exam_summary_ar || `${s.exam_count || 0} امتحانات`);
-                        return `
-                            <${tag} ${href} class="subject-card ${s.theme_class || 'theme-orange'}">
-                                <div class="subject-icon"><i class="${s.icon_class || 'fas fa-book'}"></i></div>
-                                <div class="subject-name">${s.title_ar}</div>
-                                <div class="subject-stats">
-                                    <div class="subject-stat"><i class="fas fa-file-alt stat-icon"></i><span>${countText}</span></div>
-                                    ${s.capsule_url ? '<div class="subject-stat"><i class="fas fa-sitemap stat-icon"></i><span>كبسولة المراجعة</span></div>' : ''}
-                                </div>
-                            </${tag}>
-                        `;
-                    }).join('');
-                }
+                const termObj = (data.terms || []).find((t) => t.slug === 'y4-t1');
+                if (!termObj || !Array.isArray(termObj.subjects) || !termObj.subjects.length) return;
+                const container = document.getElementById('y4-t1-cards');
+                if (!container) return;
+                container.innerHTML = termObj.subjects.map((s) => {
+                    const tag = s.is_coming_soon || !s.hub_url ? 'div' : 'a';
+                    const href = tag === 'a' ? `href="${s.hub_url}"` : 'aria-disabled="true" style="opacity:0.72;cursor:default;"';
+                    const countText = s.is_coming_soon ? 'قريباً' : (s.exam_summary_ar || `${s.exam_count || 0} امتحانات`);
+                    return `
+                        <${tag} ${href} class="subject-card ${s.theme_class || 'theme-orange'}">
+                            <div class="subject-icon"><i class="${s.icon_class || 'fas fa-book'}"></i></div>
+                            <div class="subject-name">${s.title_ar}</div>
+                            <div class="subject-stats">
+                                <div class="subject-stat"><i class="fas fa-file-alt stat-icon"></i><span>${countText}</span></div>
+                                ${s.capsule_url ? '<div class="subject-stat"><i class="fas fa-sitemap stat-icon"></i><span>كبسولة المراجعة</span></div>' : ''}
+                            </div>
+                        </${tag}>
+                    `;
+                }).join('');
             } catch {
                 // Keep clean coming-soon fallback silently
             }
