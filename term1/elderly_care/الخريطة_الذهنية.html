@@ -4,465 +4,1508 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الخدمة الاجتماعية في مجال رعاية المسنين — كبسولة المراجعة</title>
+    <title>الخدمة الاجتماعية في مجال رعاية المسنين - كبسولة المراجعة الشاملة</title>
     <link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
-    <link rel="stylesheet" href="../../shared/styles.css">
+    <link rel="stylesheet" href="../../shared/styles.css?v=4">
     <style>
-        .cap-header {
-            position: sticky;
-            top: 0;
-            z-index: 200;
-            background: var(--surface-color);
-            backdrop-filter: blur(18px);
-            border-bottom: 1px solid var(--border-color);
-            padding: 10px 14px;
+        :root {
+            --bg-color: #0f1115;
+            --card-bg: rgba(20, 24, 33, 0.96);
         }
-        .cap-header-inner {
-            max-width: 980px;
+
+        body.light-mode {
+            --bg-color: #f4f7fb;
+            --card-bg: #ffffff;
+        }
+
+        body.pro-mode {
+            --bg-color: #0f2027;
+            --card-bg: rgba(15, 32, 39, 0.96);
+        }
+
+        body.contrast-mode {
+            --bg-color: #000000;
+            --card-bg: #141414;
+        }
+
+        .bg-animation .shape {
+            opacity: 0.03;
+        }
+
+        /* Smart Header */
+        #smart-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(20, 24, 33, 0.95);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 4px 28px rgba(0, 0, 0, 0.28);
+            padding: 0.7rem 1rem;
+        }
+
+        body.light-mode #smart-header {
+            background: rgba(255, 255, 255, 0.96);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        body.contrast-mode #smart-header {
+            background: #0a0a0a;
+            border-bottom: 1px solid #555;
+        }
+
+        .header-inner {
+            max-width: 1400px;
             margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .header-top {
             display: flex;
             align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.6rem;
         }
-        .cap-title {
-            flex: 1;
-            min-width: 180px;
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+
+        .header-title-text {
             font-size: 1.05rem;
+            margin: 0;
             font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-color);
         }
-        .cap-title span {
+
+        .header-title-text i {
+            color: var(--primary-color);
+            flex-shrink: 0;
+        }
+
+        .back-btn,
+        .header-toggle-btn {
+            min-width: 44px;
+            min-height: 44px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.25s ease;
+            text-decoration: none;
+        }
+
+        .header-toggle-btn {
             color: var(--primary-color);
         }
-        .cap-wrap {
-            max-width: 980px;
-            margin: 0 auto;
-            padding: 18px 14px 50px;
+
+        .back-btn:hover,
+        .header-toggle-btn:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
         }
-        .cap-search {
+
+        .header-collapsible {
+            overflow: hidden;
+            max-height: 600px;
+            opacity: 1;
+            transition: max-height 0.35s ease, opacity 0.25s ease;
+        }
+
+        .header-collapsible.collapsed {
+            max-height: 0;
+            opacity: 0;
+        }
+
+        .cap-search-wrap {
+            max-width: 520px;
+            margin: 0.2rem auto 0.6rem;
+        }
+
+        .cap-search-input {
             width: 100%;
-            min-height: 44px;
+            min-height: 40px;
             border-radius: 50px;
             border: 1px solid var(--border-color);
-            background: var(--surface-color);
-            color: var(--text-color);
-            padding: 10px 18px;
-            font-family: 'Cairo', sans-serif;
-            font-size: 0.95rem;
-            margin-bottom: 14px;
-        }
-        .cap-tabs {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 18px;
-        }
-        .cap-tab {
-            min-height: 44px;
-            padding: 8px 14px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            background: var(--surface-color);
+            background: rgba(255, 255, 255, 0.06);
             color: var(--text-color);
             font-family: 'Cairo', sans-serif;
             font-size: 0.85rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
+            padding: 7px 16px;
+            outline: none;
         }
-        .cap-tab.active, .cap-tab:hover {
-            background: var(--primary-color);
+
+        .cap-search-input:focus {
             border-color: var(--primary-color);
-            color: #fff;
         }
-        .cap-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-            gap: 14px;
+
+        body.light-mode .cap-search-input {
+            background: #f1f5f9;
+            color: #1a202c;
         }
-        .cap-card {
-            background: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-right: 4px solid var(--primary-color);
-            border-radius: 14px;
-            padding: 16px;
-            line-height: 1.75;
-        }
-        .cap-card.green { border-right-color: var(--success-color); }
-        .cap-card.blue { border-right-color: var(--info-color); }
-        .cap-card.gold { border-right-color: var(--warning-color); }
-        .cap-card h3 {
-            font-size: 1rem;
-            font-weight: 800;
-            margin-bottom: 10px;
-            color: var(--primary-color);
-        }
-        .cap-card.green h3 { color: var(--success-color); }
-        .cap-card.blue h3 { color: var(--info-color); }
-        .cap-card.gold h3 { color: var(--warning-color); }
-        .cap-card ul {
-            padding-right: 18px;
-            font-size: 0.92rem;
-        }
-        .cap-card li { margin-bottom: 5px; }
-        .cap-table-wrap {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            margin-top: 8px;
-        }
-        .cap-table {
-            width: 100%;
-            min-width: 480px;
-            border-collapse: collapse;
-            font-size: 0.88rem;
-        }
-        .cap-table th, .cap-table td {
-            border: 1px solid var(--border-color);
-            padding: 9px 10px;
-            text-align: right;
-            vertical-align: top;
-        }
-        .cap-table th {
-            background: rgba(230, 126, 34, 0.16);
-            font-weight: 800;
-        }
-        .cap-badge {
-            display: inline-block;
-            padding: 2px 9px;
-            border-radius: 50px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            background: rgba(230, 126, 34, 0.18);
-            color: var(--primary-color);
-            margin: 2px;
-        }
-        .cap-section { display: none; }
-        .cap-section.active { display: block; animation: slideUp 0.25s ease; }
-        .cap-cta-bar {
+
+        .nav-grid-container {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 24px;
+            gap: 0.38rem;
             justify-content: center;
         }
+
+        .nav-pill {
+            min-height: 36px;
+            padding: 0.35rem 0.72rem;
+            border-radius: 50px;
+            border: none;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+        }
+
+        .nav-pill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+        }
+
+        .nav-pill[data-color="1"] { background: linear-gradient(135deg, #FFD700, #B8860B); color: #1a1200; }
+        .nav-pill[data-color="2"] { background: linear-gradient(135deg, #ff9900, #ff5500); }
+        .nav-pill[data-color="3"] { background: linear-gradient(135deg, #11998e, #2bb673); }
+        .nav-pill[data-color="4"] { background: linear-gradient(135deg, #00b4db, #0083b0); }
+        .nav-pill[data-color="5"] { background: linear-gradient(135deg, #ee0979, #ff6a00); }
+        .nav-pill[data-color="6"] { background: linear-gradient(135deg, #8e2de2, #4a00e0); }
+        .nav-pill[data-color="7"] { background: linear-gradient(135deg, #f12711, #f5af19); }
+        .nav-pill[data-color="8"] { background: linear-gradient(135deg, #00c6ff, #0072ff); }
+        .nav-pill[data-color="9"] { background: linear-gradient(135deg, #f80759, #bc4e9c); }
+        .nav-pill[data-color="10"] { background: linear-gradient(135deg, #e65c00, #d4a017); }
+        .nav-pill[data-color="11"] { background: linear-gradient(135deg, #02aab0, #00897b); }
+        .nav-pill[data-color="12"] { background: linear-gradient(135deg, #3a1c71, #d76d77); }
+        .nav-pill[data-color="13"] { background: linear-gradient(135deg, #4568dc, #b06ab3); }
+        .nav-pill[data-color="14"] { background: linear-gradient(135deg, #c31432, #89216b); }
+        .nav-pill[data-color="15"] { background: linear-gradient(135deg, #11998e, #b8860b); }
+        .nav-pill[data-color="17"] {
+            background: linear-gradient(135deg, #f12711, #f5af19);
+            font-weight: 800;
+            border: 1px solid #ffd700;
+        }
+
+        .nav-pill.control {
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            min-height: 40px;
+            padding: 0.35rem 0.9rem;
+        }
+
+        .nav-pill.control:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .header-controls-row {
+            margin-top: 0.55rem;
+            padding-top: 0.5rem;
+            border-top: 1px dashed var(--border-color);
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        /* Content & Grid */
+        #content-area {
+            position: relative;
+            z-index: 1;
+            padding-top: 230px;
+            padding-bottom: 50px;
+        }
+
+        .network-view {
+            padding: 1rem;
+        }
+
+        .network-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.4rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        .network-center {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #d4af37 0%, #85581A 100%);
+            border-radius: 20px;
+            padding: 1.5rem 1.8rem;
+            text-align: center;
+            color: #ffffff;
+            box-shadow: 0 10px 36px rgba(212, 175, 55, 0.28);
+        }
+
+        .network-center h2 {
+            font-size: 1.45rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+        }
+
+        .network-center p {
+            margin: 0.45rem 0 0;
+            opacity: 0.94;
+            font-size: 0.92rem;
+        }
+
+        .network-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .network-card.full-span {
+            grid-column: 1 / -1;
+        }
+
+        .network-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+        }
+
+        .network-card-header {
+            padding: 0.95rem 1.2rem;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            cursor: pointer;
+            min-height: 58px;
+        }
+
+        .network-card-header h3 {
+            margin: 0;
+            font-size: 0.96rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            line-height: 1.45;
+        }
+
+        .network-card-header i.toggle-icon {
+            transition: transform 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .network-card.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        .network-card.collapsed .network-card-body {
+            display: none;
+        }
+
+        .network-card-body {
+            padding: 1rem 1.15rem;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            color: var(--text-color);
+        }
+
+        /* Card Header Gradients & Subtle Rings */
+        .network-card[data-branch="1"] .network-card-header { background: linear-gradient(135deg, #d4a017, #8b6914); }
+        .network-card[data-branch="2"] .network-card-header { background: linear-gradient(135deg, #ff9900, #ff5500); }
+        .network-card[data-branch="3"] .network-card-header { background: linear-gradient(135deg, #11998e, #2bb673); }
+        .network-card[data-branch="4"] .network-card-header { background: linear-gradient(135deg, #00b4db, #0083b0); }
+        .network-card[data-branch="5"] .network-card-header { background: linear-gradient(135deg, #ee0979, #ff6a00); }
+        .network-card[data-branch="6"] .network-card-header { background: linear-gradient(135deg, #8e2de2, #4a00e0); }
+        .network-card[data-branch="7"] .network-card-header { background: linear-gradient(135deg, #f12711, #f5af19); }
+        .network-card[data-branch="8"] .network-card-header { background: linear-gradient(135deg, #00c6ff, #0072ff); }
+        .network-card[data-branch="9"] .network-card-header { background: linear-gradient(135deg, #f80759, #bc4e9c); }
+        .network-card[data-branch="10"] .network-card-header { background: linear-gradient(135deg, #e65c00, #d4a017); }
+        .network-card[data-branch="11"] .network-card-header { background: linear-gradient(135deg, #02aab0, #00897b); }
+        .network-card[data-branch="12"] .network-card-header { background: linear-gradient(135deg, #3a1c71, #d76d77); }
+        .network-card[data-branch="13"] .network-card-header { background: linear-gradient(135deg, #4568dc, #b06ab3); }
+        .network-card[data-branch="14"] .network-card-header { background: linear-gradient(135deg, #c31432, #89216b); }
+        .network-card[data-branch="15"] .network-card-header { background: linear-gradient(135deg, #11998e, #b8860b); }
+        .network-card[data-branch="17"] .network-card-header { background: linear-gradient(135deg, #f12711, #f5af19); }
+
+        .network-card[data-branch="1"] { box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.28); }
+        .network-card[data-branch="2"] { box-shadow: 0 0 0 2px rgba(255, 153, 0, 0.28); }
+        .network-card[data-branch="3"] { box-shadow: 0 0 0 2px rgba(17, 153, 142, 0.28); }
+        .network-card[data-branch="4"] { box-shadow: 0 0 0 2px rgba(0, 180, 219, 0.28); }
+        .network-card[data-branch="5"] { box-shadow: 0 0 0 2px rgba(238, 9, 121, 0.28); }
+        .network-card[data-branch="6"] { box-shadow: 0 0 0 2px rgba(142, 45, 226, 0.28); }
+        .network-card[data-branch="7"] { box-shadow: 0 0 0 2px rgba(241, 39, 17, 0.28); }
+        .network-card[data-branch="8"] { box-shadow: 0 0 0 2px rgba(0, 198, 255, 0.28); }
+        .network-card[data-branch="9"] { box-shadow: 0 0 0 2px rgba(248, 7, 89, 0.28); }
+        .network-card[data-branch="10"] { box-shadow: 0 0 0 2px rgba(230, 92, 0, 0.28); }
+        .network-card[data-branch="11"] { box-shadow: 0 0 0 2px rgba(2, 170, 176, 0.28); }
+        .network-card[data-branch="12"] { box-shadow: 0 0 0 2px rgba(58, 28, 113, 0.32); }
+        .network-card[data-branch="13"] { box-shadow: 0 0 0 2px rgba(69, 104, 220, 0.3); }
+        .network-card[data-branch="14"] { box-shadow: 0 0 0 2px rgba(195, 20, 50, 0.3); }
+        .network-card[data-branch="15"] { box-shadow: 0 0 0 2px rgba(17, 153, 142, 0.3); }
+        .network-card[data-branch="17"] {
+            box-shadow: 0 0 18px rgba(245, 175, 25, 0.45);
+            animation: goldGlow 2.4s infinite alternate;
+        }
+
+        @keyframes goldGlow {
+            0% { box-shadow: 0 0 6px rgba(241, 39, 17, 0.35); }
+            100% { box-shadow: 0 0 22px rgba(245, 175, 25, 0.72); }
+        }
+
+        /* Comparison Tables */
+        .card-note {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            margin-bottom: 0.85rem;
+            text-align: center;
+        }
+
+        .table-responsive-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 560px;
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #d4af37, #85581A);
+            color: #ffffff;
+            padding: 0.75rem 0.65rem;
+            font-weight: 800;
+            font-size: 0.84rem;
+            text-align: center;
+        }
+
+        .comparison-table td {
+            padding: 0.7rem 0.75rem;
+            font-size: 0.84rem;
+            line-height: 1.65;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+            text-align: right;
+        }
+
+        .comparison-table td.center-cell {
+            text-align: center;
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table tr:nth-child(even) td {
+            background: rgba(212, 175, 55, 0.055);
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(212, 175, 55, 0.13);
+        }
+
+        .cell-gold { color: #f1c40f; font-weight: 800; text-align: center !important; }
+        .cell-orange { color: #ff8c42; font-weight: 700; text-align: center !important; }
+        .cell-green { color: #38ef7d; font-weight: 700; text-align: center !important; }
+        .cell-blue { color: #38bdf8; font-weight: 700; text-align: center !important; }
+        .cell-purple { color: #c084fc; font-weight: 700; text-align: center !important; }
+        .cell-red { color: #fb7185; font-weight: 800; text-align: center !important; }
+
+        body.light-mode .cell-gold { color: #9a6b00; }
+        body.light-mode .cell-orange { color: #c2410c; }
+        body.light-mode .cell-green { color: #15803d; }
+        body.light-mode .cell-blue { color: #0369a1; }
+        body.light-mode .cell-purple { color: #6d28d9; }
+        body.light-mode .cell-red { color: #be123c; }
+
+        .info-box {
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            font-size: 0.86rem;
+            line-height: 1.6;
+            margin-bottom: 0.85rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .info-box.success {
+            background: rgba(46, 204, 113, 0.12);
+            border-color: rgba(46, 204, 113, 0.4);
+        }
+
+        .info-box.danger {
+            background: rgba(231, 76, 60, 0.12);
+            border-color: rgba(231, 76, 60, 0.4);
+        }
+
+        /* Cheat Codes Card */
+        .cheat-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .cheat-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.7rem;
+            padding: 0.8rem 1.1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.86rem;
+        }
+
+        .cheat-item:last-child { border-bottom: none; }
+
+        .cheat-left {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .cheat-badge {
+            background: var(--primary-color);
+            color: #ffffff;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.76rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .cheat-arrow {
+            color: var(--primary-color);
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .cheat-output {
+            background: rgba(212, 175, 55, 0.15);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            padding: 0.32rem 0.85rem;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.84rem;
+            white-space: nowrap;
+            color: #f1c40f;
+        }
+
+        body.light-mode .cheat-output {
+            color: #8b5a00;
+            background: rgba(212, 175, 55, 0.18);
+        }
+
+        .cap-cta-bar {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-top: 0.6rem;
+        }
+
         .cap-cta {
-            min-height: 44px;
-            padding: 10px 18px;
+            min-height: 46px;
+            padding: 0.7rem 1.25rem;
             border-radius: 12px;
             text-decoration: none;
-            color: #fff;
-            font-weight: 700;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.9rem;
             background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 0.5rem;
+            box-shadow: 0 6px 18px rgba(230, 126, 34, 0.28);
+            transition: transform 0.2s ease;
         }
-        body.light-mode .cap-card {
-            background: #ffffff;
-            color: #1a202c;
-        }
-        @media (max-width: 480px) {
-            .cap-grid { grid-template-columns: 1fr; }
+
+        .cap-cta:hover { transform: translateY(-2px); }
+
+        @media (max-width: 768px) {
+            .network-grid { grid-template-columns: 1fr; }
+            .header-title-text { font-size: 0.9rem; }
+            .nav-pill { min-height: 40px; font-size: 0.72rem; }
+            .network-card-body { padding: 0.8rem; }
+            .cheat-item {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .cheat-left { text-align: center; flex-direction: column; }
+            .cheat-arrow { transform: rotate(90deg); }
         }
     </style>
 </head>
 
 <body>
-    <div class="cap-header">
-        <div class="cap-header-inner">
-            <a href="index.html" class="back-btn" title="العودة للمادة" aria-label="العودة للمادة">
-                <i class="fas fa-arrow-right"></i>
-            </a>
-            <div class="cap-title">كبسولة المراجعة: <span>رعاية المسنين</span></div>
-            <button type="button" class="back-btn" onclick="cycleTheme()" title="تغيير المظهر" aria-label="تغيير المظهر">
-                <i class="fas fa-palette"></i>
-            </button>
+    <div id="loading-screen">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <h2>جاري تحميل المراجعة...</h2>
         </div>
     </div>
 
-    <main class="cap-wrap">
-        <input type="text" id="cap-search" class="cap-search" placeholder="ابحث سريعاً عن فصل، نظرية، تاريخ، أو تعريف (مثال: هافغورست، الكهل، 1975)..." oninput="filterCapsule(this.value)">
+    <div class="bg-animation">
+        <div class="shape circle shape-1"></div>
+        <div class="shape square shape-2"></div>
+        <div class="shape circle shape-3"></div>
+        <div class="shape square shape-4"></div>
+    </div>
 
-        <div class="cap-tabs" role="tablist">
-            <button class="cap-tab active" onclick="showTab('all', this)">الكل (ليلة الامتحان)</button>
-            <button class="cap-tab" onclick="showTab('ch1', this)">ف1: المفاهيم والخصائص</button>
-            <button class="cap-tab" onclick="showTab('ch2', this)">ف2: النظريات (17)</button>
-            <button class="cap-tab" onclick="showTab('ch3', this)">ف3: الاحتياجات والحقوق</button>
-            <button class="cap-tab" onclick="showTab('ch4', this)">ف4: المشكلات والقضايا</button>
-            <button class="cap-tab" onclick="showTab('ch5', this)">ف5: الرعاية والمؤسسات</button>
-            <button class="cap-tab" onclick="showTab('ch6', this)">ف6: دور الخدمة الاجتماعية</button>
-            <button class="cap-tab" onclick="showTab('dates', this)">أرقام وتواريخ مهمة</button>
+    <header id="smart-header">
+        <div class="header-inner">
+            <div class="header-top">
+                <div class="header-left">
+                    <a href="index.html" class="back-btn" title="العودة للمادة" aria-label="العودة للمادة">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <h1 class="header-title-text">
+                        <i class="fas fa-project-diagram"></i>
+                        <span>كبسولة المراجعة — رعاية المسنين</span>
+                    </h1>
+                </div>
+                <button id="header-toggle-btn" class="header-toggle-btn" title="توسيع/طي القائمة" aria-label="توسيع أو طي القائمة" onclick="toggleHeader()">
+                    <i class="fas fa-chevron-up"></i>
+                </button>
+            </div>
+
+            <div class="header-collapsible" id="header-collapsible">
+                <div class="cap-search-wrap">
+                    <input type="text" id="cap-search" class="cap-search-input" placeholder="ابحث سريعاً عن مفهوم، نظرية، عالم، أو تاريخ (مثال: الكهل، هافغورست، 1975)..." oninput="filterCards(this.value)">
+                </div>
+                <div class="nav-grid-container">
+                    <button class="nav-pill" data-color="1" onclick="scrollToCard(1)">1. المراحل العمرية</button>
+                    <button class="nav-pill" data-color="2" onclick="scrollToCard(2)">2. أنماط المتقاعدين</button>
+                    <button class="nav-pill" data-color="3" onclick="scrollToCard(3)">3. الخصائص الـ 4</button>
+                    <button class="nav-pill" data-color="4" onclick="scrollToCard(4)">4. مجالات الشيخوخة</button>
+                    <button class="nav-pill" data-color="5" onclick="scrollToCard(5)">5. النظريات (1–9)</button>
+                    <button class="nav-pill" data-color="6" onclick="scrollToCard(6)">6. النظريات (10–17)</button>
+                    <button class="nav-pill" data-color="7" onclick="scrollToCard(7)">7. الاحتياجات الـ 7</button>
+                    <button class="nav-pill" data-color="8" onclick="scrollToCard(8)">8. الحقوق والمبادئ</button>
+                    <button class="nav-pill" data-color="9" onclick="scrollToCard(9)">9. المشكلات الـ 7</button>
+                    <button class="nav-pill" data-color="10" onclick="scrollToCard(10)">10. الإساءة والتقاعد</button>
+                    <button class="nav-pill" data-color="11" onclick="scrollToCard(11)">11. التوافق والتكيف</button>
+                    <button class="nav-pill" data-color="12" onclick="scrollToCard(12)">12. عمليات الرعاية الـ 5</button>
+                    <button class="nav-pill" data-color="13" onclick="scrollToCard(13)">13. المؤسسات الـ 15</button>
+                    <button class="nav-pill" data-color="14" onclick="scrollToCard(14)">14. الخدمة الاجتماعية</button>
+                    <button class="nav-pill" data-color="15" onclick="scrollToCard(15)">15. التواريخ والأرقام</button>
+                    <button class="nav-pill" data-color="17" onclick="scrollToCard(17)"><i class="fas fa-key"></i> 16. شفرات الامتحان</button>
+                </div>
+
+                <div class="header-controls-row">
+                    <button class="nav-pill control" onclick="expandAll()"><i class="fas fa-expand"></i> توسيع الكل</button>
+                    <button class="nav-pill control" onclick="collapseAll()"><i class="fas fa-compress"></i> طي الكل</button>
+                    <button class="nav-pill control" onclick="cycleTheme()"><i class="fas fa-palette"></i> تغيير المظهر</button>
+                </div>
+            </div>
         </div>
+    </header>
 
-        <!-- الفصل الأول -->
-        <section class="cap-section active" data-tab="ch1">
-            <div class="cap-grid">
-                <div class="cap-card">
-                    <h3>مراحل كبر السن لغوياً (سؤال امتحان مضمون)</h3>
-                    <div class="cap-table-wrap">
-                        <table class="cap-table">
-                            <thead><tr><th>المرحلة</th><th>الفئة العمرية</th></tr></thead>
-                            <tbody>
-                                <tr><td><strong>الكهل</strong></td><td>من 60 إلى 75 عاماً</td></tr>
-                                <tr><td><strong>الشيخ</strong></td><td>من 75 إلى 85 عاماً</td></tr>
-                                <tr><td><strong>الهرم</strong></td><td>85 عاماً فأكثر</td></tr>
-                                <tr><td><strong>المعمر</strong></td><td>من بلغ سن المائة (100+)</td></tr>
-                            </tbody>
-                        </table>
+    <main id="content-area">
+        <div class="network-view">
+            <div class="network-grid">
+
+                <div class="network-center">
+                    <h2><i class="fas fa-heart"></i> الخدمة الاجتماعية في مجال رعاية المسنين</h2>
+                    <p>كبسولة المراجعة الشاملة لليلة الامتحان — 16 قسماً منظماً في جداول مقارنة + التواريخ والأرقام + شفرات الحل السريع</p>
+                </div>
+
+                <!-- 1. المراحل العمرية والمفاهيم -->
+                <div class="network-card" data-branch="1" id="card-1">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>1. المراحل اللغوية لكبر السن والمفاهيم الأساسية (الفصل الأول)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
-                    <p style="margin-top:8px;"><strong>المسن قانونياً:</strong> كل من تخطى عمره <strong>65 عاماً فأكثر</strong>.<br>
-                    <strong>المتقاعد:</strong> من ترك وظيفته إجبارياً (سن التقاعد) أو اختيارياً (ظروف صحية).</p>
+                    <div class="network-card-body">
+                        <p class="card-note">موضع سؤال مضمون في الاختيار من متعدد وصح/خطأ للتمييز بين الأعمار والمصطلحات</p>
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>المفهوم / المرحلة</th>
+                                        <th>الفئة العمرية أو التعريف</th>
+                                        <th>ملاحظة امتحان <i class="fas fa-exclamation-circle" style="color: gold;"></i></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="cell-gold">الكهل</td>
+                                        <td>من امتد عمره من سن <span dir="ltr">60</span> إلى <span dir="ltr">75</span> عاماً.</td>
+                                        <td>أولى مراحل كبر السن لغوياً.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-orange">الشيخ</td>
+                                        <td>من كان سنه من <span dir="ltr">75</span> إلى <span dir="ltr">85</span> عاماً.</td>
+                                        <td>المرحلة الثانية (احذر الخلط مع الكهل).</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-red">الهرم</td>
+                                        <td>من كان في سن <span dir="ltr">85</span> عاماً فأكثر.</td>
+                                        <td>يُطلق لغوياً أيضاً على من تجاوز الثلاثين (مجازاً بالمنهج).</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-purple">المعمّر</td>
+                                        <td>من بلغ سن المائة (<span dir="ltr">100+</span> عاماً).</td>
+                                        <td>المرحلة الرابعة والأخيرة لغوياً.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-green">المسن (قانونياً)</td>
+                                        <td>كل من تخطى عمره <span dir="ltr">65</span> عاماً فأكثر.</td>
+                                        <td>سؤال رسمي من المذكرة — احفظ الرقم <b>65</b>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-blue">الشخص المتقاعد</td>
+                                        <td>من ترك وظيفته <b>إجبارياً</b> (بلوغ سن التقاعد) أو <b>اختيارياً</b> (ظروف صحية).</td>
+                                        <td>سؤال رسمي من المذكرة — التقاعد نوعان: إجباري واختياري.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="info-box success" style="margin-top: 0.75rem; margin-bottom: 0;">
+                            <b><i class="fas fa-lightbulb"></i> ملامح مفهوم المسنين:</b> العمر الزمني <b>غير كافٍ وحده</b> لتفسير تغيرات الكبر، وعملية التقدم في العمر ليست ثابتة السرعة، ولا ترتبط كل مظاهرها بالتدهور والنقصان.
+                        </div>
+                    </div>
                 </div>
 
-                <div class="cap-card green">
-                    <h3>أنماط المتقاعدين الـ 5</h3>
-                    <ul>
-                        <li><strong>النمط الناضج:</strong> يقبل التقاعد بسهولة دون ندم على ما فات.</li>
-                        <li><strong>أصحاب المقعد الهزاز:</strong> يرحبون بالتقاعد كمرحلة استرخاء.</li>
-                        <li><strong>ذوو الدروع:</strong> أسلوب حياة منظم بالنشاط للدفاع ضد التقدم في العمر.</li>
-                        <li><strong>الغاضبون:</strong> لا يقبلون فكرة الكبر ويلومون الآخرين.</li>
-                        <li><strong>كارهو أنفسهم:</strong> يلومون أنفسهم على كل فشل لحق بهم.</li>
-                    </ul>
+                <!-- 2. أنماط المتقاعدين الـ 5 -->
+                <div class="network-card" data-branch="2" id="card-2">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>2. أنماط المتقاعدين الخمسة (الفصل الأول)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <p class="card-note">يُفرّق الامتحان بين كل نمط بطريقة تعامله مع التقاعد وتوجيه اللوم</p>
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>النمط</th>
+                                        <th>الوصف المنهجي</th>
+                                        <th>كلمة السر للحل</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="cell-green">1. النمط الناضج</td>
+                                        <td>يتقبل التقاعد بسهولة دون ندم على ما فات، دون صراع نفسي.</td>
+                                        <td><b>تقبل + بدون ندم</b> (مسنون ناجحون).</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-blue">2. أصحاب المقعد الهزاز</td>
+                                        <td>يرحبون بالتقاعد كمرحلة استرخاء وتحرر من المسؤولية.</td>
+                                        <td><b>استرخاء + تحرر</b> (مسنون ناجحون).</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-gold">3. ذوو الدروع (المدرّعون)</td>
+                                        <td>يتبعون أسلوب حياة منظماً بالنشاط كحيل دفاعية ضد القلق والتقدم في العمر.</td>
+                                        <td><b>نشاط منظم + وقاية</b> (مسنون ناجحون).</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-orange">4. الغاضبون</td>
+                                        <td>لا يستطيعون مواجهة فكرة الكبر والتقدم في العمر ويلومون الآخرين.</td>
+                                        <td><b>يلومون الآخرين</b> (سوء تقبل).</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-red">5. كارهو أنفسهم</td>
+                                        <td>يوجهون اللوم لأنفسهم على كل فشل لحق بهم في حياتهم.</td>
+                                        <td><b>يلومون أنفسهم</b> (سوء تقبل).</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="cap-card blue">
-                    <h3>خصائص المسنين الـ 4</h3>
-                    <ul>
-                        <li><strong>الجسمية:</strong> مرتبطة بالأجهزة الفسيولوجية/العضوية (ضعف، بطء، أمراض مزمنة، تغيرات كلى/هضم/دم، انحناء ظهر).</li>
-                        <li><strong>العقلية:</strong> قدرة على التعلم، ضعف الذاكرة/النسيان، بطء الملاحقة، زيادة التخيّل، الزهايمر، وتكامل المتناقضات.</li>
-                        <li><strong>النفسية:</strong> انعدام الأمن، الفتور والملل، ذهان الشيخوخة، العصبية، التعصب للماضي، الشك، العناد.</li>
-                        <li><strong>الاجتماعية:</strong> انسحاب اجتماعي، انشغال بالحياة الخاصة، عزلة، صعوبة الاندماج، فقدان الأمن الاجتماعي.</li>
-                    </ul>
+                <!-- 3. خصائص المسنين الـ 4 -->
+                <div class="network-card" data-branch="3" id="card-3">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>3. خصائص المسنين الأربعة (مقارنة شاملة)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>الجانب</th>
+                                        <th>التعريف الدقيق</th>
+                                        <th>أبرز المظاهر (كلمات مفتاحية)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="cell-orange">الجسمية</td>
+                                        <td>الخصائص المرتبطة بـ <b>الأجهزة الفسيولوجية أو العضوية</b>.</td>
+                                        <td>تدهور صحة، بطء حركة، ضعف القبض، أمراض مزمنة (سكر)، تغيرات كلى/هضم/دم، انحناء ظهر، تجاعيد.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-blue">العقلية</td>
+                                        <td>وظائف العقل من تذكر وتفكير وتخيل وإدراك وحفظ وتعلم وذكاء.</td>
+                                        <td>بقاء القدرة على التعلم، ضعف ذاكرة ونسيان، <b>زيادة النشاط التخيلي</b>، الزهايمر، تكامل المتناقضات.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-purple">النفسية</td>
+                                        <td>مجموعة الاضطرابات النفسية التي تحدث في مرحلة الشيخوخة.</td>
+                                        <td>انعدام الأمن، الفتور والملل، ذهان الشيخوخة، العصبية، التعصب للماضي، الشك والريبة، العناد.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-green">الاجتماعية</td>
+                                        <td>التغيرات المرتبطة بالسلوك الاجتماعي وعلاقات المسن بالمحيطين.</td>
+                                        <td>انسحاب اجتماعي، انشغال بالحياة الخاصة، عزلة وانزواء، صعوبة الاندماج، فقدان الأمن الاجتماعي.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="cap-card gold">
-                    <h3>أنماط التوافق الاجتماعي ومجالات الشيخوخة</h3>
-                    <ul>
-                        <li><strong>النمط المتكامل:</strong> تفاعل إيجابي وتنظيم للحياة والبحث عن أدوار جديدة.</li>
-                        <li><strong>النمط المضطرب:</strong> قلة تعاني من الضغوط وأمراض الشيخوخة غير العادية.</li>
-                        <li><strong>مجالات الشيخوخة (5):</strong> التوافق الاجتماعي، الأسرة، الاندماج في المجتمع، النشاط والعمل، العلاقات الاجتماعية.</li>
-                    </ul>
+                <!-- 4. مجالات الشيخوخة والتوافق -->
+                <div class="network-card" data-branch="4" id="card-4">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>4. مجالات الشيخوخة وأنماط التوافق الاجتماعي</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>المجال / النمط</th>
+                                        <th>المضمون الرئيسي في المنهج</th>
+                                        <th>ملاحظة حاسمة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="cell-green">النمط المتكامل</td>
+                                        <td>تفاعل إيجابي وتنظيم لحياة المسن وبحث عن أدوار جديدة.</td>
+                                        <td>هو النمط الإيجابي للتوافق الاجتماعي.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-red">النمط المضطرب</td>
+                                        <td>قلة من كبار السن يعانون ضغوطاً وأمراض شيخوخة غير عادية.</td>
+                                        <td>احذر الخلط بينه وبين المتكامل.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-gold">الزواج والأسرة</td>
+                                        <td>معظم الرجال متزوجون ويتمسكون بالزوجة للرعاية؛ وأغلب المسنين يعيشون بأسرهم الأصلية.</td>
+                                        <td>يفضل المسن البقاء في بيته وحيداً عن غيره.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-blue">الاندماج والنشاط</td>
+                                        <td>الواقع يثبت أن أغلب المسنين يعيشون حياة اجتماعية عادية ويحولون التقاعد لنشاط بديل.</td>
+                                        <td>يرفض فرض الانسحاب الكلي لكل المسنين.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-purple">العلاقات الاجتماعية</td>
+                                        <td>قد تقل الصداقات بسبب وفاة الأصدقاء لكن يمكن تكوين علاقات اجتماعية بديلة.</td>
+                                        <td>مجالات الشيخوخة <b>5 مجالات</b> إجمالاً.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
+
+                <!-- 5. نظريات الشيخوخة (1–9) -->
+                <div class="network-card full-span" data-branch="5" id="card-5">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>5. نظريات تفسير الشيخوخة — المجموعة الأولى (1 إلى 9) (الفصل الثاني)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>النظرية</th>
+                                        <th>العالم / التاريخ</th>
+                                        <th>الفكرة الأساسية في المنهج</th>
+                                        <th>الكلمة المفتاحية / النقد بالامتحان</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="cell-gold">1. الشخصية والتوافق</td>
+                                        <td class="center-cell">—</td>
+                                        <td>الشيخوخة مرحلة نمو تبدأ منذ الميلاد؛ الناجحون 3 فئات (الناضجون، الكراسي الهزازة، المدرعون).</td>
+                                        <td>عوامل سوء التكيف: <b>التوقف عن العمل + ضعف الصحة + انخفاض الوضع الاقتصادي</b>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-orange">2. الأزمة</td>
+                                        <td class="center-cell">—</td>
+                                        <td>يتأزم المسن بالتخلي عن أدواره؛ أنماط: <b>العادي</b> (نشط وقلق) و<b>اللامبالي</b> (ينكفئ حفاظاً على ذاته).</td>
+                                        <td>مجموعتان: ترى تغير الدور يؤثر في الذات، وترى أثره اقتصادياً فقط.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-green">3. النشاط</td>
+                                        <td class="center-cell"><b>روبرت هافغورست</b><br>(1963)</td>
+                                        <td>النشاط الاجتماعي أساس الرضا المعيشي في كل الأعمار، والشيخوخة المثلى بمقاومة تقلص النشاط.</td>
+                                        <td>غير الرسمية (أصدقاء/أقارب) <b>تعزز الرضا</b> | الرسمية <b>عكسياً</b>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-blue">4. الاستمرار</td>
+                                        <td class="center-cell">—</td>
+                                        <td>آخر خطوة لاستكمال نمو الشخصية؛ يميل المسن لجعل حياته مشابهة لما قبل الشيخوخة.</td>
+                                        <td>الموازنة بين السلوك المتطور والسلوك الأقل تطوراً.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-purple">5. التبادل الاجتماعي</td>
+                                        <td class="center-cell">—</td>
+                                        <td>تقوم العلاقة بين المسن والمجتمع على <b>الأخذ والعطاء والتكلفة والعائد</b>.</td>
+                                        <td>عدم المساواة نوعان: نقص ما يستحق، أو حصول طرف على أكثر مما يقدم.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-red">6. الانفصالية</td>
+                                        <td class="center-cell">نقدها: <b>دود</b></td>
+                                        <td>انسحاب تدريجي متبادل بين المسن والمجتمع باعتباره عملية حتمية.</td>
+                                        <td><b>انتقدها دود:</b> الانفصال ليس عن رضا متبادل كما تدّعي النظرية.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-gold">7. الأقلية المحرومة</td>
+                                        <td class="center-cell"><b>بارون</b></td>
+                                        <td>كبار السن يشبهون الأقليات التي تتعرض للتفرقة والتمييز والاضطهاد.</td>
+                                        <td>أطلقت مفهوم <b>التعصب ضد الكبار</b> (مثل العنصرية السلالية).</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-blue">8. الاعتماد المتبادل</td>
+                                        <td class="center-cell">—</td>
+                                        <td>كل شريك يملك تأثيرات ومشاعر تنعكس إيجاباً أو سلباً على العلاقة بين المعتمد والمعتمد عليه.</td>
+                                        <td>تنتفي السلبية عندما يشعر المسن بالأمان والطمأنينة لا بالتفضل.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-orange">9. التعلم الاجتماعي</td>
+                                        <td class="center-cell">—</td>
+                                        <td>التنشئة الاجتماعية الخاطئة وعدم التقدير والوفاء تدفع لسوء معاملة كبار السن.</td>
+                                        <td>كلمة السر: <b>التنشئة الخاطئة</b> ونقص الاحترام.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. نظريات الشيخوخة (10–17) -->
+                <div class="network-card full-span" data-branch="6" id="card-6">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>6. نظريات تفسير الشيخوخة — المجموعة الثانية (10 إلى 17) (الفصل الثاني)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>النظرية</th>
+                                        <th>العالم / الإشارة</th>
+                                        <th>الفكرة الأساسية في المنهج</th>
+                                        <th>الكلمة المفتاحية للامتحان</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="cell-green">10. الدور</td>
+                                        <td class="center-cell">—</td>
+                                        <td>تكيف المسن يعتمد على قدرته على <b>تقبل التغير في أدواره الاجتماعية</b>.</td>
+                                        <td>يفقد المسن كثيراً من أدواره السابقة مع التقدم في العمر.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-red">11. العجز والقوة</td>
+                                        <td class="center-cell">—</td>
+                                        <td>الاضطهاد يرتبط بعجز المسن وحاجته للآخرين وفقدانه للقوة داخل أسرته.</td>
+                                        <td>قد تتولد فكرة <b>الانتقام</b> ممن أساء قديماً عند ضعفه حالياً.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-orange">12. العنف العائلي</td>
+                                        <td class="center-cell">نهاية السبعينات</td>
+                                        <td>معظم الإيذاء والإهمال يحدث <b>داخل المحيط الأسري</b> بسبب الضغوط والتكاليف الباهظة.</td>
+                                        <td>التوتر العائلي أحد أهم عوامل سوء المعاملة.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-purple">13. النوع الاجتماعي</td>
+                                        <td class="center-cell">(النسوية)</td>
+                                        <td>كبار السن من <b>النساء أكثر عرضة</b> لسوء المعاملة مقارنة بالرجال.</td>
+                                        <td>يربط سوء معاملة النساء المسنات بالعنف العائلي.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-blue">14. التحرر من الالتزامات</td>
+                                        <td class="center-cell">—</td>
+                                        <td>الانسحاب النفسي والاجتماعي للمسن عملية: عامة، حتمية، داخلية، شرط للتوافق، متزايدة.</td>
+                                        <td><b>5 صفات حاسمة</b> — كلها مطلوبة في صح/خطأ.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-gold">15. النفسية</td>
+                                        <td class="center-cell"><b>إريكسون</b> + <b>بيك</b></td>
+                                        <td>إريكسون: الشيخوخة آخر مراحل النمو النفسي. بيك (<span dir="ltr">60+</span>): الحكمة فوق القوة، تغير الجنس، المرونة العاطفية والعقلية.</td>
+                                        <td>أزمة الهوية + أنماط بيك الأربعة.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-green">16. فك الاشتباك/الانسحاب</td>
+                                        <td class="center-cell">—</td>
+                                        <td>تحرر من العلاقات لا يحدث من المجتمع فقط بل <b>من جانب المسن نفسه</b> (نحو الداخل).</td>
+                                        <td>توجه الاستجابة نحو المثيرات الداخلية بدلاً من الخارجية.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-orange">17. التنموية</td>
+                                        <td class="center-cell">—</td>
+                                        <td>تتميز كل مرحلة بقدرات متنامية، وتتأثر الحياة بـ <b>نقاط التحول العاطفية</b>.</td>
+                                        <td>كل نقطة تحول تنهي مرحلة لتبدأ أخرى.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. احتياجات المسنين الـ 7 -->
+                <div class="network-card" data-branch="7" id="card-7">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>7. احتياجات المسنين السبعة (الفصل الثالث)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <p class="card-note"><b>تعريفها (سؤال رسمي):</b> ضرورات فردية مترتبة على الخصائص البيولوجية والنفسية وطبيعة العلاقات المميزة لمرحلة الشيخوخة</p>
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>الاحتياج</th>
+                                        <th>أهم المتطلبات بالمنهج</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="cell-gold">1. اقتصادية</td><td>دخل يناسب زيادة الأسعار، تيسيرات مالية، وإشراك المسنين في التنمية.</td></tr>
+                                    <tr><td class="cell-green">2. اجتماعية</td><td>إنشاء دور الرعاية، توصيل الخدمات للأسر، وتعزيز العلاقات لإزالة الوحشة.</td></tr>
+                                    <tr><td class="cell-red">3. صحية</td><td>الوقاية المبكرة، علوم التغذية، و<b>طب الكبار</b> (لا يزال متخلفاً في بعض المعاهد).</td></tr>
+                                    <tr><td class="cell-orange">4. ترويحية</td><td>أجلّ وأسمى ترويح: <b>الحب في الله عز وجل</b> + استثمار وقت الفراغ ونادي المسنين.</td></tr>
+                                    <tr><td class="cell-blue">5. سكنية</td><td>إعفاءات ضريبية أو أولويات سكنية نظراً لانخفاض الدخل.</td></tr>
+                                    <tr><td class="cell-purple">6. ثقافية</td><td>المكتبات العامة والمكتبات الملحقة بدور المسنين لتلبية الاحتياجات التربوية.</td></tr>
+                                    <tr><td class="cell-green">7. نفسية</td><td>تقريب الفجوة بين الأجيال (أجداد/آباء/أحفاد) وبرامج الإعداد للتقاعد.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8. الحقوق ومبادئ الأمم المتحدة الـ 5 -->
+                <div class="network-card" data-branch="8" id="card-8">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>8. حقوق المسنين ومبادئ الأمم المتحدة الـ 5 (1991)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <p class="card-note">ضمانات وحريات أساسية <b>غير قابلة للتجزئة أو المفاوضة</b> في ضوء الشرائع السماوية والتشريعات الوضعية</p>
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>المبدأ (1991)</th>
+                                        <th>الشرط اللازم لتحققه</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="cell-gold">1. الاستقلالية</td><td>غذاء وماء ومأوى كافٍ + إتاحة <b>فرصة العمل</b> لكبار السن.</td></tr>
+                                    <tr><td class="cell-green">2. المشاركة</td><td>الاندماج في المجتمع + تهيئة فرص <b>خدمة المجتمع المحلي</b>.</td></tr>
+                                    <tr><td class="cell-blue">3. الرعاية</td><td>الاستفادة من <b>رعاية الأسرة</b> + الحصول على الرعاية الصحية.</td></tr>
+                                    <tr><td class="cell-purple">4. تحقيق الذات</td><td>فرص تنمية الإمكانات + الاستفادة من موارد المجتمع.</td></tr>
+                                    <tr><td class="cell-orange">5. الكرامة</td><td>العيش في <b>كرامة وأمن</b> + معاملة منصفة بغض النظر عن العمر أو الجنس.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="info-box success" style="margin-top: 0.7rem; margin-bottom: 0;">
+                            <b>مستويات الرعاية الصحية للمسنين:</b> (أ) الرعاية الصحية الأولية | (ب) خدمات <b>طب الشيخوخة</b> (طاقم متعدد التخصصات: طبيب + ممرضة + أخصائي اجتماعي).
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 9. مشكلات المسنين الـ 7 -->
+                <div class="network-card" data-branch="9" id="card-9">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>9. مشكلات المسنين السبعة وأسبابها (الفصل الرابع)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <p class="card-note">الأسباب 3: <b>حيوية</b> (ضعف جسمي) · <b>نفسية</b> (فهم خاطئ) · <b>بيئية</b> (تقاعد ودخل)</p>
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>المشكلة</th>
+                                        <th>أهم المظاهر / المصطلحات الحاسمة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="cell-red">1. صحية</td><td>تصلب الشرايين، السكر، ارتفاع الضغط، آلام المفاصل، وسوء التغذية.</td></tr>
+                                    <tr><td class="cell-purple">2. نفسية</td><td>الاكتئاب (قد يدفع للانتحار)، الذنب، القلق، <b>النكوص</b> (تقليد الشباب)، <b>الكبت</b>، الوسواس القهري.</td></tr>
+                                    <tr><td class="cell-orange">3. عاطفية وجنسية</td><td><b>التصابي</b> (زواج المسن بفتاة صغيرة)، <b>القعود</b> (سن اليأس للمرأة)، العنوسة/العزوبية.</td></tr>
+                                    <tr><td class="cell-blue">4. عقلية</td><td>ضعف الذاكرة، النسيان، بطء التفكير، واضطرابات <b>البارانويا</b>.</td></tr>
+                                    <tr><td class="cell-green">5. دينية</td><td>نقص الكتب الدينية وعدم توافر أماكن العبادة المناسبة.</td></tr>
+                                    <tr><td class="cell-gold">6. وقت الفراغ</td><td>فراغ كبير مصحوب بالضعف العام وقلة الأنشطة.</td></tr>
+                                    <tr><td class="cell-red">7. المعالجة الدوائية</td><td>تعدد الأمراض يؤدي لكثرة الأدوية و<b>إساءة استعمالها</b>.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 10. سوء المعاملة والتقاعد -->
+                <div class="network-card" data-branch="10" id="card-10">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>10. سوء المعاملة ومراحل التقاعد الست (الفصل الرابع)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>القضية</th>
+                                        <th>التصنيف والتفاصيل المنهجية</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="cell-red">أسباب الإساءة</td>
+                                        <td>الإهمال، الإساءة البدنية، الإساءة الجنسية، <b>انتهاك الحقوق</b> (إجباره على ترك منزله)، <b>الاستغلال المالي</b> (سوء تصرف في الملكية/احتيال).</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-orange">مجالات الإساءة (3)</td>
+                                        <td><b>عائلي</b> (مع الزوجة/الأقارب) · <b>مؤسسي</b> (ألفاظ بذيئة بدور الرعاية) · <b>ذاتي</b> (إهمال النفس).</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-gold">أنواع التقاعد (2)</td>
+                                        <td><b>إجباري:</b> وفق سن المعاش القانوني | <b>اختياري:</b> قبل سن المعاش (موارد مالية/راحة/عمل آخر).</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-blue">مراحل التقاعد (6)</td>
+                                        <td>
+                                            1. <b>ما قبل التقاعد</b> (مبكرة + ثانية) &nbsp;|&nbsp;
+                                            2. <b>السعادة</b> (حسن الحال)<br>
+                                            3. <b>الانسحاب</b> (بطء وتشاؤم) &nbsp;|&nbsp;
+                                            4. <b>إعادة التوجيه/التبصر</b> (بدائل واقعية)<br>
+                                            5. <b>الاستقرار</b> &nbsp;|&nbsp;
+                                            6. <b>المرحلة النهائية</b>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 11. التوافق والتكيف -->
+                <div class="network-card" data-branch="11" id="card-11">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>11. قضيتا التوافق والتكيف (مقارنة حاسمة)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>المفهوم</th>
+                                        <th>التعريف الرسمي</th>
+                                        <th>الأنواع والاتجاهات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="cell-green">التوافق</td>
+                                        <td>النشاط الذي يبذله الكائن الحي للمواءمة بين مطالبه ومطالب بيئته.</td>
+                                        <td><b>3 اتجاهات:</b> فردي، اجتماعي، تكاملي.<br><b>6 أنواع:</b> اجتماعي (التواصل)، بيولوجي (تنظيم نفسي ذاتي)، نفسي، أسري، زواجي، مهني وعملي.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-blue">التكيف</td>
+                                        <td>تفاعل مستمر بين الشخص وبيئته فكلٌّ منهما يفرض مطالبه على الآخر.</td>
+                                        <td>يتم <b>بإرادة المسن</b>، مستمر ما بقيت الحياة، يتأثر بالوراثة، ويقيس درجة الصحة النفسية.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 12. عمليات رعاية المسنين الـ 5 -->
+                <div class="network-card" data-branch="12" id="card-12">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>12. عمليات رعاية المسنين الخمس (الفصل الخامس)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>العملية</th>
+                                        <th>التعريف والأمثلة العملية</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="cell-gold">1. المساندة</td><td>دعم نفسي واجتماعي يومي (<b>افعل:</b> الابتسامة والإحسان | <b>لا تفعل:</b> لا تتذمر ولا تنهرهما).</td></tr>
+                                    <tr><td class="cell-green">2. التشجيع</td><td>تحفيز المسن على ممارسة أدواره الاجتماعية، واحترام رأيه، ومصاحبته في الزيارات.</td></tr>
+                                    <tr><td class="cell-blue">3. المساعدة</td><td>مساعدة <b>مالية</b> عند نقص الدخل (مال، حج وعمرة، علاج، سداد ديون، معيشة).</td></tr>
+                                    <tr><td class="cell-red">4. الحماية</td><td>وقاية المسن من كل ما يؤذيه في <b>نفسه أو ماله أو عرضه أو دينه</b>.</td></tr>
+                                    <tr><td class="cell-purple">5. الخدمة</td><td>رعاية المسن <b>المقعد أو العاجز</b> عن قضاء حاجاته الأساسية (وضوء، طعام، ملبس، حمام).</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 13. المؤسسات الـ 15 -->
+                <div class="network-card full-span" data-branch="13" id="card-13">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>13. أنواع مؤسسات رعاية المسنين الـ 15 (الفصل الخامس — موضع أرقام وتخفيضات)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>المؤسسة / المشروع</th>
+                                        <th>الشروط / الأرقام / التفاصيل الذهبية</th>
+                                        <th>الخدمة الرئيسية</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="cell-gold">الدور الإيوائية</td><td><b>60+ سنة</b> + خلو من الأمراض المعدية + زيارة طبيب <b>مرتين أسبوعياً</b>.</td><td>إقامة ورعاية طبية واجتماعية وثقافية وترفيهية وعلاج بالعمل (ملف إداري + ملف اجتماعي).</td></tr>
+                                    <tr><td class="cell-green">أندية المسنين</td><td>مراكز رعاية <b>نهارية</b> بدأت عام <b>1977</b>.</td><td>برامج اجتماعية وصحية وثقافية وترويحية وحج وعمرة.</td></tr>
+                                    <tr><td class="cell-orange">مشروع الأسر المضيفة</td><td>رجل <b>60+</b> / سيدة <b>50+</b> · 5 محافظات (القاهرة، الإسكندرية، الجيزة، القليوبية، السويس).</td><td>استضافة بأجر شهري داخل أسرة حسنة السمعة وخالية من الأمراض.</td></tr>
+                                    <tr><td class="cell-blue">التأمين الاجتماعي</td><td>قانون <b>79 لسنة 1975</b> + قرار رئيس الجمهورية <b>77 لسنة 1981</b>.</td><td>توصيل المعاشات لسن 65+ والعاجزين + تخفيضات (سكك حديدية ومسارح ومعارض <b>50%</b>، رحلات <b>20%</b>، طيران <b>5%</b> دولي / <b>10%</b> داخلي).</td></tr>
+                                    <tr><td class="cell-purple">جليس المسن</td><td>مؤهل <b>متوسط</b> + مقابلة + دورة نظرية وعملية <b>6 أشهر</b> (جمعية تدعيم الأسرة + الهلال الأحمر).</td><td>رعاية ومرافقة المسن داخل المنزل.</td></tr>
+                                    <tr><td class="cell-green">مكاتب خدمة المسنين</td><td>حوالي <b>27 مكتباً</b> تابعة للدور والأندية.</td><td>وجبات جاهزة، رعاية صحية ومنزلية، ودفع الفواتير بمساعدة الشباب.</td></tr>
+                                    <tr><td class="cell-blue">العلاج الطبيعي والبريد</td><td><b>30 وحدة</b> علاج طبيعي + أيام صرف مخصصة بمكاتب البريد.</td><td>لياقة بدنية + تحويل المعاش بشيكات بريدية.</td></tr>
+                                    <tr><td class="cell-gold">اللجنة العليا والمعاهد والمراكز</td><td>المعهد القومي (<b>القاهرة</b>) · مركز الرعاية (<b>حلوان</b>) · قسم طب المسنين <b>1988</b> (<b>عين شمس</b>).</td><td>تخطيط وتنسيق، تدريب متخصصين، بحوث، واستشارات.</td></tr>
+                                    <tr><td class="cell-orange">بنك ناصر والمستشفيات</td><td>قانون <b>112 لسنة 1980</b> · قرض زواج البنات <b>6 أمثال المعاش</b>.</td><td>معاشات استثنائية وإعانات وقروض + معاهد التغذية والسكر والرمد والقلب.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 14. الخدمة الاجتماعية وطرقها الـ 3 -->
+                <div class="network-card full-span" data-branch="14" id="card-14">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>14. مراحل الخدمة الاجتماعية ودور طرقها الثلاث مع المسنين (الفصل السادس)</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="info-box danger">
+                            <b><i class="fas fa-exclamation-triangle"></i> أخطاء الجهود العربية:</b> النظر للمسنين كفئة متجانسة · عزلهم عن الحياة · تصور المشكلة كتخصصية فقط · اعتبارهم غير قابلين للتغيير · حصر العمل معهم وحدهم.
+                        </div>
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>الطريقة / المرحلة</th>
+                                        <th>المضمون والأقسام</th>
+                                        <th>موضع سؤال امتحان</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="cell-gold">المراحل التاريخية (3)</td><td>1) الأهلية العلاجية (تأخرها: <b>براون وأودي</b>) · 2) الإنسانية المتكاملة · 3) التأثير في السياسة.</td><td>مؤتمر البيت الأبيض والمسنين عام <b>1971</b> (مثال للتخطيط للمدافعة).</td></tr>
+                                    <tr><td class="cell-green">خدمة الفرد</td><td>دور الإيواء · نوادي المسنين · أقسام المسنين (إدارات الأسرة والطفولة).</td><td><b>الملف الإداري</b> (المستندات والوثائق) ≠ <b>الملف الاجتماعي</b> (البحث الاجتماعي، الاستقبال، التتبع، الصحية، النفسية، كارت العهدة).</td></tr>
+                                    <tr><td class="cell-blue">خدمة الجماعة</td><td>4 أنشطة: <b>رياضي</b> (مشي) · <b>اجتماعي</b> (رحلات/تسلية) · <b>فني</b> (حفلات/رسم/موسيقى) · <b>ثقافي</b> (ندوات/محاضرات/مجلات حائط).</td><td>احذر الخلط بين النشاط الفني والثقافي!</td></tr>
+                                    <tr><td class="cell-purple">تنظيم المجتمع</td><td>5 منظورات (منها 6 خدمات لـ <b>إليزابيث هيتمان</b>) + 4 أدوار للمنظم.</td><td><b>الممكّن:</b> تهيئة · <b>المدافع:</b> حقوق · <b>المنسق:</b> تجميع موارد · <b>المخطط:</b> تحديد احتياجات.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 15. جدول التواريخ والأرقام الذهبية -->
+                <div class="network-card full-span" data-branch="15" id="card-15">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>15. جدول التواريخ والأرقام والنسب الذهبية لليلة الامتحان</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body">
+                        <div class="table-responsive-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>السنة / الرقم</th>
+                                        <th>الحدث أو الدلالة</th>
+                                        <th>السنة / الرقم</th>
+                                        <th>الحدث أو الدلالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="cell-gold"><span dir="ltr">1835</span></td><td>إنشاء وزارة الأوقاف بمصر</td>
+                                        <td class="cell-blue"><span dir="ltr">1975</span></td><td>وثيقة هلسنكي + قانون التأمين الاجتماعي رقم 79</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-orange"><span dir="ltr">1929 / 1931</span></td><td>حركة الرواد / أول مجلة اجتماعية بالقاهرة</td>
+                                        <td class="cell-green"><span dir="ltr">1977 / 1978</span></td><td>أندية المسنين بمصر / قانون رعاية المسنين الأمريكي</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-purple"><span dir="ltr">1930 / 1937</span></td><td>الجمعية المصرية للدراسات / أول مدرسة خدمة اجتماعية</td>
+                                        <td class="cell-red"><span dir="ltr">1980 / 1981</span></td><td>قانون التأمين الشامل 112 / الميثاق الأفريقي وقرار 77</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-green"><span dir="ltr">1948 / 1950</span></td><td>الإعلان العالمي لحقوق الإنسان / أول قانون ضمان اجتماعي</td>
+                                        <td class="cell-gold"><span dir="ltr">1988 / 1991</span></td><td>طب المسنين بعين شمس / مبادئ الأمم المتحدة الـ 5</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="cell-blue"><span dir="ltr">1963 / 1971</span></td><td>نظرية النشاط (هافغورست) / مؤتمر البيت الأبيض</td>
+                                        <td class="cell-orange"><span dir="ltr">1994 / 2001</span></td><td>إعلان الأمم المتحدة / استراتيجية الشيخوخة وتشريعات العرب</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 16. شفرات حل الامتحان في ثوانٍ معدودة -->
+                <div class="network-card full-span" data-branch="17" id="card-17">
+                    <div class="network-card-header" onclick="toggleNetworkCard(this.parentElement)">
+                        <h3>16. شفرات (مفاتيح) حل الامتحان في ثوانٍ معدودة 🔑</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="network-card-body" style="padding: 0;">
+                        <div class="info-box success" style="margin: 1rem; text-align: center;">
+                            <strong>🔑 كود الامتحان السري:</strong> التقط الإجابة الصحيحة فوراً بمجرد قراءة كلمات السؤال!
+                        </div>
+                        <ul class="cheat-list">
+                            <li class="cheat-item">
+                                <div class="cheat-left"><span class="cheat-badge">1</span><span>من امتد عمره من 60 إلى 75 / من 75 إلى 85 / 85+ / 100+</span></div>
+                                <span class="cheat-arrow"><i class="fas fa-arrow-left"></i></span>
+                                <span class="cheat-output">الكهل / الشيخ / الهرم / المعمّر</span>
+                            </li>
+                            <li class="cheat-item">
+                                <div class="cheat-left"><span class="cheat-badge">2</span><span>كل من تخطى عمره 65 عاماً فأكثر (قانونياً)</span></div>
+                                <span class="cheat-arrow"><i class="fas fa-arrow-left"></i></span>
+                                <span class="cheat-output">المسن</span>
+                            </li>
+                            <li class="cheat-item">
+                                <div class="cheat-left"><span class="cheat-badge">3</span><span>يلوم الآخرين / يلوم نفسه / نشاط منظم / استرخاء / دون ندم</span></div>
+                                <span class="cheat-arrow"><i class="fas fa-arrow-left"></i></span>
+                                <span class="cheat-output">غاضبون / كارهو نفس / مدرعون / مقعد هزاز / ناضج</span>
+                            </li>
+                            <li class="cheat-item">
+                                <div class="cheat-left"><span class="cheat-badge">4</span><span>أجهزة فسيولوجية أو عضوية</span></div>
+                                <span class="cheat-arrow"><i class="fas fa-arrow-left"></i></span>
+                                <span class="cheat-output">الخصائص الجسمية</span>
+                            </li>
+                            <li class="cheat-item">
+                                <div class="cheat-left"><span class="cheat-badge">5</span><span>النشاط الاجتماعي أساس الرضا (<span dir="ltr">1963</span>)</span></div>
+                                <span class="cheat-arrow"><i class="fas fa-arrow-left"></i></span>
+                                <span class="cheat-output">نظرية النشاط (هافغورست)</span>
+                            </li>
+                            <li class="cheat-item">
+                                <div class="cheat-left"><span class="cheat-badge">6</span><span>انتقد الانفصالية وقال ليست برضا متبادل</span></div>
+                                <span class="cheat-arrow"><i class="fas fa-arrow-left"></i></span>
+                                <span class="cheat-output">العالم دود</span>
+                            </li>
+                            <li class="cheat-item">
+                                <div class="cheat-left"><span class="cheat-badge">7</span><span>الأقلية المحرومة والتعصب ضد الكبار</span></div>
+                                <span class="cheat-arrow"><i class="fas fa-arrow-left"></i></span>
+                                <span class="cheat-output">بارون</span>
+                            </li>
+                            <li class="cheat-item">
+                                <div class="cheat-left"><span class="cheat-badge">8</span><span>سوء تصرف مالي واحتيال في ملكية المسن</span></div>
+                                <span class="cheat-arrow"><i class="fas fa-arrow-left"></i></span>
+                                <span class="cheat-output">الاستغلال المالي</span>
+                            </li>
+                            <li class="cheat-item">
+                                <div class="cheat-left"><span class="cheat-badge">9</span><span>مواءمة بين مطالبه وبيئته / تفاعل مستمر بينهما</span></div>
+                                <span class="cheat-arrow"><i class="fas fa-arrow-left"></i></span>
+                                <span class="cheat-output">التوافق / التكيف</span>
+                            </li>
+                            <li class="cheat-item">
+                                <div class="cheat-left"><span class="cheat-badge">10</span><span>مساندة نفسياً واجتماعياً / وقاية من الأذى / دعم مالي / رعاية مقعد</span></div>
+                                <span class="cheat-arrow"><i class="fas fa-arrow-left"></i></span>
+                                <span class="cheat-output">مساندة / حماية / مساعدة / خدمة</span>
+                            </li>
+                            <li class="cheat-item">
+                                <div class="cheat-left"><span class="cheat-badge">11</span><span>ضمان حقوق المسنين / تجميع موارد المنظمات / تحديد احتياجات</span></div>
+                                <span class="cheat-arrow"><i class="fas fa-arrow-left"></i></span>
+                                <span class="cheat-output">دور المدافع / المنسق / المخطط</span>
+                            </li>
+                            <li class="cheat-item" style="background: rgba(212, 175, 55, 0.1);">
+                                <div class="cheat-left"><span class="cheat-badge" style="background: #f1c40f; color: #000;">12</span><span>أوراق البحث الاجتماعي والتتبع والصحيفة النفسية وكارت العهدة</span></div>
+                                <span class="cheat-arrow"><i class="fas fa-arrow-left"></i></span>
+                                <span class="cheat-output" style="background: #f1c40f; color: #000; border-color: #f1c40f;">الملف الاجتماعي (وليس الإداري!)</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="cap-cta-bar">
+                    <a href="امتحان1.html" class="cap-cta"><i class="fas fa-play"></i> ابدأ الامتحان الأول (ف1–ف2)</a>
+                    <a href="امتحان2.html" class="cap-cta"><i class="fas fa-play"></i> ابدأ الامتحان الثاني (ف3–ف4)</a>
+                    <a href="امتحان3.html" class="cap-cta"><i class="fas fa-play"></i> ابدأ الامتحان الثالث (ف5–ف6)</a>
+                </div>
+
             </div>
-        </section>
-
-        <!-- الفصل الثاني -->
-        <section class="cap-section active" data-tab="ch2" style="margin-top:16px;">
-            <div class="cap-grid">
-                <div class="cap-card">
-                    <h3>ملخص سريع لنظريات الشيخوخة (1–9)</h3>
-                    <ul>
-                        <li><strong>الشخصية والتوافق:</strong> المسنون الناجحون 3 فئات (الناضجون، الكراسي الهزازة، المدرعون) مقابل (الغاضبون، كارهو النفس).</li>
-                        <li><strong>الأزمة:</strong> يتأزم المسن بتخليه عن أدواره؛ نمطان: <em>العادي</em> (نشط ويزداد قلقه) و<em>اللامبالي</em> (ينكفئ حفاظاً على ذاته).</li>
-                        <li><strong>النشاط (روبرت هافغورست 1963):</strong> النشاط الاجتماعي أساس الرضا؛ المقاومة للانسحاب تعزز السعادة.</li>
-                        <li><strong>الاستمرار:</strong> يميل المسن لجعل حياته مشابهة لما قبل الشيخوخة.</li>
-                        <li><strong>التبادل الاجتماعي:</strong> العلاقات تقوم على الأخذ والعطاء والتكلفة والعائد.</li>
-                        <li><strong>الانفصالية:</strong> انسحاب تدريجي متبادل بين المسن والمجتمع — <em>انتقدها (دود)</em> لأن الانفصال ليس برضا متبادل.</li>
-                        <li><strong>الأقلية المحرومة (بارون):</strong> كبار السن عرضة للتمييز (مفهوم التعصب ضد الكبار).</li>
-                        <li><strong>الاعتماد المتبادل:</strong> قوة العلاقة تعتمد على مشاعر المعتمدين والمعتمد عليهم.</li>
-                        <li><strong>التعلم الاجتماعي:</strong> التنشئة الخاطئة قد تسبب سوء المعاملة وعدم التقدير.</li>
-                    </ul>
-                </div>
-
-                <div class="cap-card green">
-                    <h3>ملخص سريع لنظريات الشيخوخة (10–17)</h3>
-                    <ul>
-                        <li><strong>الدور:</strong> التكيف يعتمد على تقبل تغير الأدوار الاجتماعية مع الكبر.</li>
-                        <li><strong>العجز والقوة:</strong> ضعف المسن وعجزه يعرضه للاضطهاد والتحجيم؛ قد يثير رد فعل انتقامي من أخطاء الماضي.</li>
-                        <li><strong>العنف العائلي (نهاية السبعينات):</strong> معظم الإساءة والإهمال يحدث داخل الأسرة بسبب الضغوط والتكاليف والتوتر العائلي.</li>
-                        <li><strong>النوع الاجتماعي (النسوية):</strong> النساء المسنات أكثر عرضة لسوء المعاملة.</li>
-                        <li><strong>التحرر من الالتزامات:</strong> انسحاب عام، حتمي، داخلي، شرط للتوافق الناجح، ومتزايد.</li>
-                        <li><strong>النفسية (إريكسون + بيك):</strong> الشيخوخة آخر مراحل النمو النفسي؛ وأنماط <em>بيك</em> (من 60 حتى النهاية): الحكمة فوق القوة، تغير الجنس، المرونة العاطفية والعقلية.</li>
-                        <li><strong>فك الاشتباك/الانسحاب:</strong> تحرر من العلاقات يبدأ من المسن مع انتقال الاستجابة نحو الداخل.</li>
-                        <li><strong>التنموية:</strong> نقاط التحول العاطفي تنهي مرحلة لتبدأ أخرى.</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- الفصل الثالث -->
-        <section class="cap-section active" data-tab="ch3" style="margin-top:16px;">
-            <div class="cap-grid">
-                <div class="cap-card blue">
-                    <h3>احتياجات المسنين الـ 7</h3>
-                    <p>
-                        <span class="cap-badge">1. اقتصادية</span>
-                        <span class="cap-badge">2. اجتماعية</span>
-                        <span class="cap-badge">3. صحية</span>
-                        <span class="cap-badge">4. ترويحية</span>
-                        <span class="cap-badge">5. سكنية</span>
-                        <span class="cap-badge">6. ثقافية</span>
-                        <span class="cap-badge">7. نفسية</span>
-                    </p>
-                    <ul style="margin-top:8px;">
-                        <li><strong>تعريف حقوق المسن:</strong> ضمانات تحدد للمسن باعتباره عضواً في المجتمع في ضوء الشرائع السماوية والتشريعات الوضعية.</li>
-                        <li><strong>مستويات الرعاية الصحية:</strong> (أ) الرعاية الصحية الأولية، (ب) خدمات طب الشيخوخة (طقم متعدد التخصصات: طبيب + ممرضة + أخصائي اجتماعي).</li>
-                    </ul>
-                </div>
-
-                <div class="cap-card gold">
-                    <h3>مبادئ الأمم المتحدة الـ 5 لحقوق كبار السن (1991)</h3>
-                    <ul>
-                        <li><strong>1. الاستقلالية:</strong> غذاء وماء ومأوى وفرصة عمل.</li>
-                        <li><strong>2. المشاركة:</strong> الاندماج وخدمة المجتمع المحلي.</li>
-                        <li><strong>3. الرعاية:</strong> الاستفادة من رعاية الأسرة والرعاية الصحية.</li>
-                        <li><strong>4. تحقيق الذات:</strong> فرص تنمية الإمكانات والاستفادة من موارد المجتمع.</li>
-                        <li><strong>5. الكرامة:</strong> العيش في أمن وكرامة ومعاملة منصفة دون تمييز.</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- الفصل الرابع -->
-        <section class="cap-section active" data-tab="ch4" style="margin-top:16px;">
-            <div class="cap-grid">
-                <div class="cap-card">
-                    <h3>مشكلات المسنين الـ 7</h3>
-                    <ul>
-                        <li><strong>صحية:</strong> تصلب شرايين، سكر، ضغط، مفاصل، سوء تغذية.</li>
-                        <li><strong>نفسية:</strong> اكتئاب (قد يدفع للانتحار)، شعور بالذنب، قلق، <em>نكوص</em> (تقليد الشباب)، فقدان التكيف، <em>كبت</em>، وسواس قهري.</li>
-                        <li><strong>عاطفية وجنسية:</strong> <em>تصابي</em> (زواج المسن من فتاة صغيرة)، <em>قعود</em> (سن اليأس)، عنوسة/عزوبية.</li>
-                        <li><strong>عقلية:</strong> ضعف ذاكرة، نسيان، بطء تفكير، <em>بارانويا</em>.</li>
-                        <li><strong>دينية:</strong> نقص الكتب الدينية وأماكن العبادة المناسبة.</li>
-                        <li><strong>وقت الفراغ + المعالجة الدوائية:</strong> فراغ كبير وإساءة استعمال الأدوية لتعدد الأمراض.</li>
-                    </ul>
-                </div>
-
-                <div class="cap-card green">
-                    <h3>القضايا الـ 4 المرتبطة بالمسنين</h3>
-                    <ul>
-                        <li><strong>1. سوء المعاملة:</strong> إهمال، إساءة بدنية، جنسية، انتهاك حقوق، <em>استغلال مالي</em> (سوء تصرف في الملكية واحتيال). المجالات: <em>عائلي، مؤسسي، ذاتي</em>.</li>
-                        <li><strong>2. التقاعد (6 مراحل):</strong> (1) ما قبل التقاعد (فترة مبكرة/ثانية)، (2) السعادة، (3) الانسحاب، (4) إعادة التوجيه/التبصر، (5) الاستقرار، (6) المرحلة النهائية. نوعان: إجباري واختياري.</li>
-                        <li><strong>3. التوافق:</strong> مواءمة بين مطالب الكائن ومطالب بيئته. الاتجاهات: فردي، اجتماعي، تكاملي. الأنواع (6): اجتماعي، بيولوجي، نفسي، أسري، زواجي، مهني وعملي.</li>
-                        <li><strong>4. التكيف:</strong> تفاعل مستمر بين الشخص وبيئته لتحقيق أهدافه وتخفيض التوتر.</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- الفصل الخامس -->
-        <section class="cap-section active" data-tab="ch5" style="margin-top:16px;">
-            <div class="cap-grid">
-                <div class="cap-card">
-                    <h3>عمليات رعاية المسنين الـ 5</h3>
-                    <ul>
-                        <li><strong>المساندة:</strong> دعم نفسي واجتماعي (تفعل: الابتسامة/الإحسان | لا تفعل: لا تتذمر/لا تنهرهما).</li>
-                        <li><strong>التشجيع:</strong> تحفيز المسن على ممارسة أدواره واحترام رأيه.</li>
-                        <li><strong>المساعدة:</strong> دعم مالي (مال، حج وعمرة، علاج، سداد ديون، مصاريف المعيشة).</li>
-                        <li><strong>الحماية:</strong> وقاية المسن من كل ما يؤذيه في نفسه وماله وعرضه ودينه.</li>
-                        <li><strong>الخدمة:</strong> رعاية المسن المقعد أو العاجز عن قضاء حاجاته الأساسية.</li>
-                    </ul>
-                </div>
-
-                <div class="cap-card blue">
-                    <h3>أهم أنواع المؤسسات الـ 15</h3>
-                    <ul>
-                        <li><strong>الدور الإيوائية:</strong> 60+ سنة، خالٍ من الأمراض المعدية (مجاناً أو بأجر متدرج).</li>
-                        <li><strong>أندية المسنين:</strong> مراكز نهارية (بدأتها الوزارة عام <strong>1977</strong>).</li>
-                        <li><strong>مشروع الأسر المضيفة:</strong> استضافة بأجر شهري؛ رجل 60+ / سيدة 50+؛ تجريبي في 5 محافظات (القاهرة، الإسكندرية، الجيزة، القليوبية، السويس).</li>
-                        <li><strong>جليس المسن:</strong> مؤهل متوسط + تدريب <strong>6 أشهر</strong> (مع جمعية تدعيم الأسرة والهلال الأحمر).</li>
-                        <li><strong>مكاتب خدمة المسنين:</strong> وجبات ورعاية منزلية (~<strong>27</strong> مكتباً).</li>
-                        <li><strong>أخرى:</strong> التأمين الاجتماعي، العلاج الطبيعي (~<strong>30</strong> وحدة)، البريد، اللجنة العليا، المعاهد القومية، مركز حلوان، مراكز الأبحاث، الجمعية العامة، بنك ناصر، المستشفيات المتخصصة.</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- الفصل السادس -->
-        <section class="cap-section active" data-tab="ch6" style="margin-top:16px;">
-            <div class="cap-grid">
-                <div class="cap-card green">
-                    <h3>مراحل الخدمة الاجتماعية مع المسنين (3)</h3>
-                    <ul>
-                        <li><strong>1. الخدمات الأهلية العلاجية:</strong> تعامل مع موارد تقليدية دون ضمان الاستخدام (علّل تأخرها "براون وأودي").</li>
-                        <li><strong>2. الخدمات الإنسانية المتكاملة:</strong> استشارة، جماعة اجتماعية، وتخطيط مجتمعي.</li>
-                        <li><strong>3. التأثير في السياسة:</strong> تطوير الخدمات والسياسات والتخطيط للمدافعة (مؤتمر البيت الأبيض <strong>1971</strong>).</li>
-                    </ul>
-                </div>
-
-                <div class="cap-card gold">
-                    <h3>دور الطرق الـ 3 للخدمة الاجتماعية</h3>
-                    <ul>
-                        <li><strong>خدمة الفرد:</strong> في دور الإيواء نوعان من السجلات: <em>ملف إداري</em> (مستندات الحالة) و<em>ملف اجتماعي</em> (بحث اجتماعي، صحيفة استقبال، استمارة تتبع، صحية، نفسية، كارت العهدة).</li>
-                        <li><strong>خدمة الجماعة:</strong> 4 أنشطة: <em>رياضي</em> (مشي)، <em>اجتماعي</em> (رحلات/تسلية)، <em>فني</em> (حفلات/رسم/موسيقى)، <em>ثقافي</em> (ندوات/محاضرات/مجلات حائط).</li>
-                        <li><strong>تنظيم المجتمع:</strong> أدوار المنظم الـ 4: <em>الممكّن، المدافع، المنسق، المخطط</em> + أنشطة <em>إليزابيث هيتمان</em> الـ 6.</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- أرقام وتواريخ مهمة -->
-        <section class="cap-section active" data-tab="dates" style="margin-top:16px;">
-            <div class="cap-card">
-                <h3>جدول التواريخ والأرقام الذهبية لليلة الامتحان</h3>
-                <div class="cap-table-wrap">
-                    <table class="cap-table">
-                        <thead><tr><th>السنة / الرقم</th><th>الدلالة في المنهج</th></tr></thead>
-                        <tbody>
-                            <tr><td><strong>1835</strong></td><td>إنشاء وزارة الأوقاف (بداية الشكل الرسمي للرعاية في مصر)</td></tr>
-                            <tr><td><strong>1929 / 1931</strong></td><td>حركة المحلات الاجتماعية (الرواد 1929) / أول مجلة اجتماعية بالقاهرة (1931)</td></tr>
-                            <tr><td><strong>1930 / 1937</strong></td><td>الجمعية المصرية للدراسات الاجتماعية (1930) / أول مدرسة للخدمة الاجتماعية (1937)</td></tr>
-                            <tr><td><strong>1948 / 1950</strong></td><td>الإعلان العالمي لحقوق الإنسان (1948) / أول قانون ضمان اجتماعي بمصر (1950)</td></tr>
-                            <tr><td><strong>1963</strong></td><td>نظرية النشاط (روبرت هافغورست)</td></tr>
-                            <tr><td><strong>1971</strong></td><td>مؤتمر البيت الأبيض والمسنين</td></tr>
-                            <tr><td><strong>1975</strong></td><td>وثيقة هلسنكي الختامية + قانون التأمين الاجتماعي المصري رقم 79 لسنة 1975</td></tr>
-                            <tr><td><strong>1977 / 1978</strong></td><td>إنشاء أندية المسنين بمصر (1977) / قانون رعاية المسنين الأمريكي (1978)</td></tr>
-                            <tr><td><strong>1980 / 1981</strong></td><td>قانون التأمين الشامل رقم 112 (1980) / الميثاق الأفريقي وقرار 77 لتخفيضات أصحاب المعاشات (1981)</td></tr>
-                            <tr><td><strong>1988 / 1991</strong></td><td>قسم طب وصحة المسنين بعين شمس (1988) / مبادئ الأمم المتحدة الـ 5 (1991)</td></tr>
-                            <tr><td><strong>1994 / 2001</strong></td><td>إعلان الأمم المتحدة (1994) / استراتيجية الشيخوخة وتشريعات الدول العربية (2001)</td></tr>
-                            <tr><td><strong>25% → 50%</strong></td><td>تخفيض السكك الحديدية (25% ثم 50%)، المسارح والمتاحف والمعارض (50%)، الطيران (5% دولي، 10% داخلي)</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <div class="cap-cta-bar">
-            <a href="امتحان1.html" class="cap-cta"><i class="fas fa-play"></i> ابدأ الامتحان الأول (ف1–ف2)</a>
-            <a href="امتحان2.html" class="cap-cta"><i class="fas fa-play"></i> الامتحان الثاني (ف3–ف4)</a>
-            <a href="امتحان3.html" class="cap-cta"><i class="fas fa-play"></i> الامتحان الثالث (ف5–ف6)</a>
         </div>
     </main>
 
     <script>
         const THEME_KEY = 'exam_theme';
-        const THEMES = ['', 'light-mode', 'pro-mode', 'contrast-mode'];
-        function applyTheme(name) {
+        const themes = ['', 'light-mode', 'pro-mode', 'contrast-mode'];
+        let headerExpanded = true;
+
+        function setTheme(name) {
             document.body.classList.remove('light-mode', 'pro-mode', 'contrast-mode');
             if (name) document.body.classList.add(name);
             localStorage.setItem(THEME_KEY, name);
         }
+
         function cycleTheme() {
             const cur = localStorage.getItem(THEME_KEY) || '';
-            const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
-            applyTheme(next);
+            setTheme(themes[(themes.indexOf(cur) + 1) % themes.length]);
         }
-        function showTab(tab, btn) {
-            document.querySelectorAll('.cap-tab').forEach((b) => b.classList.remove('active'));
-            if (btn) btn.classList.add('active');
-            document.querySelectorAll('.cap-section').forEach((sec) => {
-                sec.classList.toggle('active', tab === 'all' || sec.dataset.tab === tab);
-            });
+
+        function syncContentPadding() {
+            const hdr = document.getElementById('smart-header');
+            const area = document.getElementById('content-area');
+            if (hdr && area) {
+                area.style.paddingTop = (hdr.offsetHeight + 16) + 'px';
+            }
         }
+
+        function toggleHeader(forceState) {
+            const col = document.getElementById('header-collapsible');
+            const icon = document.querySelector('#header-toggle-btn i');
+            headerExpanded = typeof forceState === 'boolean' ? forceState : !headerExpanded;
+            col.classList.toggle('collapsed', !headerExpanded);
+            if (icon) icon.className = headerExpanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+            setTimeout(syncContentPadding, 360);
+            syncContentPadding();
+        }
+
+        function toggleNetworkCard(card) {
+            card.classList.toggle('collapsed');
+        }
+
+        function expandAll() {
+            document.querySelectorAll('.network-card').forEach((c) => c.classList.remove('collapsed'));
+        }
+
+        function collapseAll() {
+            document.querySelectorAll('.network-card').forEach((c) => c.classList.add('collapsed'));
+        }
+
+        function scrollToCard(branchId) {
+            const card = document.querySelector(`.network-card[data-branch="${branchId}"]`);
+            if (!card) return;
+            card.style.display = '';
+            card.classList.remove('collapsed');
+            if (window.innerWidth <= 768 && headerExpanded) {
+                toggleHeader(false);
+            }
+            setTimeout(() => {
+                const hdrHeight = document.getElementById('smart-header').offsetHeight;
+                const y = card.getBoundingClientRect().top + window.scrollY - hdrHeight - 14;
+                window.scrollTo({ top: y, behavior: 'smooth' });
+            }, window.innerWidth <= 768 ? 180 : 0);
+        }
+
         function norm(s) {
-            return String(s || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase();
+            return String(s || '')
+                .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .toLowerCase()
+                .trim();
         }
-        function filterCapsule(val) {
-            const q = norm(val).trim();
-            document.querySelectorAll('.cap-section').forEach((sec) => {
-                if (!q) { sec.style.display = ''; return; }
-                const match = norm(sec.textContent).includes(q);
-                sec.style.display = match ? 'block' : 'none';
-                if (match) sec.classList.add('active');
-            });
-            document.querySelectorAll('.cap-card').forEach((c) => {
-                c.style.display = (!q || norm(c.textContent).includes(q)) ? '' : 'none';
+
+        function filterCards(val) {
+            const q = norm(val);
+            document.querySelectorAll('.network-card').forEach((card) => {
+                if (!q) {
+                    card.style.display = '';
+                    return;
+                }
+                const match = norm(card.textContent).includes(q);
+                card.style.display = match ? '' : 'none';
+                if (match) card.classList.remove('collapsed');
             });
         }
+
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const st = window.pageYOffset || document.documentElement.scrollTop;
+            if (st > lastScroll && st > 120 && headerExpanded) {
+                toggleHeader(false);
+            }
+            lastScroll = Math.max(0, st);
+        }, { passive: true });
+
+        function hideLoader() {
+            const loader = document.getElementById('loading-screen');
+            if (loader) {
+                loader.classList.add('hidden');
+                setTimeout(() => { loader.style.display = 'none'; }, 260);
+            }
+        }
+
+        window.addEventListener('resize', syncContentPadding);
+        window.addEventListener('load', syncContentPadding);
+        window.addEventListener('pageshow', () => {
+            hideLoader();
+            syncContentPadding();
+        });
+
         document.addEventListener('DOMContentLoaded', () => {
-            applyTheme(localStorage.getItem(THEME_KEY) || '');
+            setTheme(localStorage.getItem(THEME_KEY) || '');
+            syncContentPadding();
+            setTimeout(() => {
+                hideLoader();
+                syncContentPadding();
+            }, 150);
         });
     </script>
 </body>
