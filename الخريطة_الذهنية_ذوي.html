@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الخدمة الاجتماعية في مجال ذوي الاحتياجات - كبسولة المراجعة</title>
     <link rel="icon" type="image/svg+xml" href="shared/favicon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -1173,6 +1173,37 @@
 
             .mobile-text {
                 display: inline !important;
+            }
+        }
+    
+        /* Responsive & Readability Fixes */
+        .network-grid {
+            align-items: start;
+        }
+        .network-card {
+            background: rgba(20, 24, 33, 0.94);
+        }
+        body.light-mode .network-card {
+            background: rgba(255, 255, 255, 0.96);
+        }
+        .network-card-body {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+        .back-btn, .header-toggle-btn {
+            min-width: 44px;
+            min-height: 44px;
+        }
+        .nav-pill {
+            min-height: 44px;
+        }
+        @media (max-width: 600px) {
+            .network-card-body {
+                padding: 0.75rem !important;
+            }
+            .network-card-body table {
+                min-width: 560px;
+                font-size: 0.88rem;
             }
         }
     </style>

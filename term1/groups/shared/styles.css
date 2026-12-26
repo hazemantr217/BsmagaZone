@@ -1867,3 +1867,18 @@ footer {
 .card-btn {
     color: #ffffff;
 }
+
+/* Match Term 2 full-width & balanced 2x2 cards */
+.landing-container {
+    margin: auto;
+}
+.mode-cards {
+    width: 100%;
+}
+@media (min-width: 768px) {
+    .mode-cards:has(> :nth-child(4):last-child) {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 760px;
+        margin-inline: auto;
+    }
+}

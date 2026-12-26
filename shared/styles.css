@@ -378,10 +378,7 @@ body {
     max-width: 960px;
     width: 100%;
     text-align: center;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    margin: auto;
 }
 
 .back-to-home {
@@ -433,6 +430,7 @@ body {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 15px;
+    width: 100%;
     margin-bottom: 20px;
 }
 
@@ -1882,6 +1880,117 @@ footer {
 .support-contact a:hover {
     color: #128c7e;
     text-decoration: underline;
+}
+
+/* ==========================================
+   Restored UI/UX & Responsive Fixes (from origin/main)
+   ========================================== */
+.option-label.correct-answer input[type="radio"],
+.option-label.wrong-answer input[type="radio"] {
+    display: none;
+}
+
+.explanation {
+    color: var(--text-color);
+    padding: 14px 16px;
+}
+.explanation.correct-exp {
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.22), rgba(46, 204, 113, 0.1));
+}
+.explanation.wrong-exp {
+    background: linear-gradient(135deg, rgba(231, 76, 60, 0.22), rgba(231, 76, 60, 0.1));
+}
+.explanation strong {
+    display: inline-block;
+    margin-bottom: 4px;
+    color: var(--text-color);
+}
+.explanation .correct-text-answer {
+    display: inline-block;
+    margin-bottom: 4px;
+}
+
+#score-live-container,
+#live-percentage {
+    unicode-bidi: isolate;
+}
+.score-pct-wrap {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+}
+
+.landing-theme-switcher button,
+.theme-btn,
+.back-btn {
+    min-width: 44px;
+    min-height: 44px;
+}
+.support-contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    min-height: 44px;
+}
+
+footer.hub-footer {
+    position: static;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 0 0;
+}
+
+@media (min-width: 768px) {
+    .mode-cards:has(> :nth-child(4):last-child) {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 760px;
+        margin-inline: auto;
+    }
+
+    #question-navigator {
+        width: 92px;
+    }
+    #exam-interface {
+        padding-left: 110px;
+    }
+    .nav-btn {
+        min-width: 34px;
+        min-height: 34px;
+        font-size: 0.82rem;
+    }
+}
+
+@media (max-width: 767px) {
+    #question-navigator {
+        width: 152px;
+        max-width: 152px;
+        top: 78px;
+        bottom: 130px;
+    }
+    .nav-btn {
+        min-width: 36px;
+        min-height: 36px;
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+    header {
+        position: relative;
+    }
+    #question-navigator {
+        top: 10px;
+        bottom: 70px;
+        height: auto;
+    }
 }
 
 /* ============================================ */

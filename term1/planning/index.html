@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 
 <head>
@@ -1728,6 +1728,13 @@
             color: #1a202c;
             border-color: rgba(0, 0, 0, 0.14);
         }
+        @media (min-width: 768px) {
+            .mode-cards:has(> :nth-child(4):last-child) {
+                grid-template-columns: repeat(2, 1fr);
+                max-width: 760px;
+                margin-inline: auto;
+            }
+        }
         @media (max-width: 600px) {
             .mode-cards {
                 grid-template-columns: 1fr;
@@ -1769,33 +1776,6 @@
             </div>
 
             <div class="mode-cards">
-                <div class="mode-card exam-card">
-                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
-                    <h2>الامتحان الأول</h2>
-                    <div class="card-buttons">
-                        <button class="card-btn btn-exam" onclick="startMode('practice', 1)">
-                            <i class="fas fa-book-reader"></i> الامتحان الأول
-                        </button>
-                    </div>
-                </div>
-                <div class="mode-card exam-card">
-                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
-                    <h2>الامتحان الثاني</h2>
-                    <div class="card-buttons">
-                        <button class="card-btn btn-exam" onclick="startMode('practice', 2)">
-                            <i class="fas fa-book-reader"></i> الامتحان الثاني
-                        </button>
-                    </div>
-                </div>
-                <div class="mode-card exam-card">
-                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
-                    <h2>الامتحان الثالث</h2>
-                    <div class="card-buttons">
-                        <button class="card-btn btn-exam" onclick="startMode('practice', 3)">
-                            <i class="fas fa-book-reader"></i> الامتحان الثالث
-                        </button>
-                    </div>
-                </div>
                 <div class="mode-card mindmap-card">
                     <div class="card-icon"><i class="fas fa-sitemap"></i></div>
                     <h2>كبسولة المراجعة</h2>
@@ -1806,6 +1786,35 @@
                     </div>
                 </div>
 
+                <div class="mode-card exam-card">
+                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                    <h2>الامتحان الأول</h2>
+                    <div class="card-buttons">
+                        <button class="card-btn btn-exam" onclick="startMode('practice', 1)">
+                            <i class="fas fa-book-reader"></i> الامتحان الأول
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mode-card exam-card">
+                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                    <h2>الامتحان الثاني</h2>
+                    <div class="card-buttons">
+                        <button class="card-btn btn-exam" onclick="startMode('practice', 2)">
+                            <i class="fas fa-book-reader"></i> الامتحان الثاني
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mode-card exam-card">
+                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                    <h2>الامتحان الثالث</h2>
+                    <div class="card-buttons">
+                        <button class="card-btn btn-exam" onclick="startMode('practice', 3)">
+                            <i class="fas fa-book-reader"></i> الامتحان الثالث
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <div class="landing-theme-switcher">

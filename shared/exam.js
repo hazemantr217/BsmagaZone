@@ -304,7 +304,7 @@ function ensureStudyBar() {
     bar.className = 'bz-study-bar';
     bar.innerHTML = `
         <button type="button" class="bz-study-btn bz-btn-flashcards" onclick="window.openFlashcards()">
-            <i class="fas fa-bolt"></i> بطاقات سريعة (Flashcards)
+            <i class="fas fa-bolt"></i> بطاقات مراجعة سريعة
         </button>
         <button type="button" class="bz-study-btn bz-btn-mistakes" id="bz-mistakes-btn" onclick="window.toggleMistakesMode()" disabled>
             <i class="fas fa-redo-alt"></i> ذاكر غلطاتك فقط (0)
