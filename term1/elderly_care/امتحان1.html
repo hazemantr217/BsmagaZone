@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رعاية المسنين - الامتحان الأول (الفصل 1 و2)</title>
+    <link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link rel="stylesheet" href="../../shared/styles.css">
+</head>
+
+<body>
+    <div id="loading-screen">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <h2>جاري تحميل الامتحان...</h2>
+            <p>تجهيز الأسئلة</p>
+        </div>
+    </div>
+
+    <div id="confetti-container"></div>
+    <div class="bg-animation">
+        <div class="shape circle shape-1"></div>
+        <div class="shape square shape-2"></div>
+        <div class="shape circle shape-3"></div>
+        <div class="shape square shape-4"></div>
+    </div>
+
+    <div id="landing-page">
+        <div class="landing-container">
+            <div class="landing-header">
+                <h1><i class="fas fa-graduation-cap"></i> رعاية المسنين — الامتحان الأول</h1>
+                <p>الفصل الأول والثاني (المفاهيم والخصائص والنظريات)</p>
+            </div>
+            <div class="mode-cards">
+                <div class="mode-card exam-card" onclick="startExam()">
+                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                    <h2>ابدأ الامتحان</h2>
+                    <p>صح وخطأ + اختيار من متعدد + مقالي</p>
+                    <div class="card-buttons">
+                        <button class="card-btn btn-exam"><i class="fas fa-play"></i> ابدأ الآن</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="exam-interface" style="display: none;">
+        <div id="progress-bar-container">
+            <div id="progress-bar"></div>
+            <span id="progress-text">0 / 32</span>
+        </div>
+
+        <header>
+            <div class="header-content">
+                <button class="back-btn" onclick="backToMenu()" title="العودة" aria-label="العودة"><i class="fas fa-arrow-right"></i></button>
+                <div class="theme-dropdown">
+                    <button type="button" id="theme-toggle-btn" title="المظهر" aria-label="المظهر" onclick="toggleThemeDropdown(event)"><i class="fas fa-palette"></i></button>
+                    <div class="theme-menu">
+                        <button onclick="setTheme('')"><i class="fas fa-moon"></i> داكن</button>
+                        <button onclick="setTheme('light-mode')"><i class="fas fa-sun"></i> فاتح</button>
+                        <button onclick="setTheme('pro-mode')"><i class="fas fa-gem"></i> Pro</button>
+                        <button onclick="setTheme('contrast-mode')"><i class="fas fa-adjust"></i> تباين</button>
+                    </div>
+                </div>
+                <h1>الامتحان الأول</h1>
+                <div class="score-box" id="header-score-box">
+                    <i class="fas fa-chart-pie"></i>
+                    <span class="score-value" id="header-score">0</span>/<span id="header-total">32</span>
+                </div>
+                <div id="timer-container">
+                    <i class="fas fa-clock"></i>
+                    <span id="timer">02:00:00</span>
+                </div>
+            </div>
+        </header>
+
+        <div id="question-navigator">
+            <div class="nav-header"><i class="fas fa-list-ol"></i><span>الأسئلة</span></div>
+            <div id="nav-buttons"></div>
+        </div>
+
+        <button class="mobile-nav-toggle" onclick="toggleMobileNavigator()" title="قائمة الأسئلة" aria-label="قائمة الأسئلة">
+            <i class="fas fa-list-ol"></i>
+        </button>
+
+        <div class="container">
+            <div class="exam-instructions">
+                <h2><i class="fas fa-info-circle"></i> ملاحظات</h2>
+                <ul>
+                    <li>الإجابة والتعليل يظهران <strong>فوراً</strong> بعد الحل.</li>
+                    <li>الفصل الأول والثاني: المفاهيم، أنماط المتقاعدين، الخصائص، والنظريات الـ 17.</li>
+                </ul>
+            </div>
+            <div id="questions-container"></div>
+        </div>
+
+        <footer>
+            <div class="score-live" id="score-live-container">
+                <span>النتيجة: </span>
+                <strong id="live-score">0</strong>/<strong id="live-total">32</strong>
+                <span class="score-pct-wrap">(<span id="live-percentage">0</span>%)</span>
+            </div>
+            <button id="submit-btn" onclick="confirmSubmit()">
+                <i class="fas fa-flag-checkered"></i> إنهاء
+            </button>
+        </footer>
+    </div>
+
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content">
+            <div class="finish-icon"><i class="fas fa-flag-checkered"></i></div>
+            <h2>إنهاء الامتحان؟</h2>
+            <div class="final-score-preview">
+                <div class="score-big" id="final-score-preview">0%</div>
+            </div>
+            <p>الإجابات الصحيحة: <strong id="answered-count">0</strong></p>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeConfirmModal()">رجوع</button>
+                <button class="btn-confirm" onclick="finishExam()">تأكيد الإنهاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // صح وخطأ (15)
+            { id: 1, type: 'tf', text: 'تعددت تعريفات المسن بسبب اختلاف التخصصات ووجهات النظر وتنوع المترادفات لكلمة المسن.', correctAnswer: 'true', explanation: 'صواب — تعدد التعريفات يرجع لاختلاف التخصصات ووجهات النظر وتنوع المترادفات اللغوية.' },
+            { id: 2, type: 'tf', text: 'كلمة «الهرم» تطلق على من كان عمره من 60 إلى 75 عاماً.', correctAnswer: 'false', explanation: 'خطأ — من 60 إلى 75 عاماً هو «الكهل»، أما «الهرم» فمن كان في سن 85 عاماً فأكثر.' },
+            { id: 3, type: 'tf', text: '«المعمر» لغوياً هو من بلغ سن المائة عام.', correctAnswer: 'true', explanation: 'صواب — المراحل اللغوية: الكهل (60–75)، الشيخ (75–85)، الهرم (85+)، المعمر (100+).' },
+            { id: 4, type: 'tf', text: 'عُرّف المسن قانونياً بأنه كل من تخطى عمره 65 عاماً فأكثر.', correctAnswer: 'true', explanation: 'صواب — التعريف القانوني للمسن هو من تخطى 65 عاماً فأكثر.' },
+            { id: 5, type: 'tf', text: 'أصحاب «المقعد الهزاز» هم الذين لا يستطيعون مواجهة فكرة التقدم في العمر ويلومون الآخرين.', correctAnswer: 'false', explanation: 'خطأ — من يرفض الكبر ويلوم الآخرين هم «الغاضبون»، أما أصحاب المقعد الهزاز فيرحبون بالتقاعد كمرحلة استرخاء.' },
+            { id: 6, type: 'tf', text: '«ذوو الدروع» يتبعون أسلوب حياة منظماً بالنشاط ليدافعوا به ضد التقدم في العمر.', correctAnswer: 'true', explanation: 'صواب — ذوو الدروع يعتمدون على النشاط المنظم كدفاع وقائي ضد مخاطر الشيخوخة.' },
+            { id: 7, type: 'tf', text: 'من الملامح المميزة لمفهوم المسنين أن العمر الزمني وحده يكفي لتفسير كل التغيرات.', correctAnswer: 'false', explanation: 'خطأ — العمر الزمني غير كافٍ وحده لتفسير تلك التغيرات.' },
+            { id: 8, type: 'tf', text: 'الخصائص العقلية للمسن تشمل زيادة النشاط التخيلي وبقاء القدرة على التعلم رغم ضعف الذاكرة.', correctAnswer: 'true', explanation: 'صواب — رغم ضعف الذاكرة والنسيان، يحتفظ المسن بالقدرة على التعلم ويزداد لديه النشاط التخيلي.' },
+            { id: 9, type: 'tf', text: 'في «النمط المضطرب» للتوافق الاجتماعي ينظم المسن حياته ويبحث عن أدوار جديدة.', correctAnswer: 'false', explanation: 'خطأ — هذا وصف «النمط المتكامل»، أما المضطرب فيضم قلة تعاني من الضغوط وأمراض الشيخوخة غير العادية.' },
+            { id: 10, type: 'tf', text: 'قدم «روبرت هافغورست» نظرية النشاط عام 1963 مؤكداً أن النشاط الاجتماعي أساس الرضا المعيشي.', correctAnswer: 'true', explanation: 'صواب — تُعد نظرية النشاط (هافغورست 1963) من أقدم النظريات في علم الشيخوخة الاجتماعي.' },
+            { id: 11, type: 'tf', text: 'نظرية «الأزمة» ترى أن النمط اللامبالي يفضّل التصادم مع الآخرين ويزداد قلقه باستمرار.', correctAnswer: 'false', explanation: 'خطأ — هذا وصف «النمط العادي»، أما «اللامبالي» فيفضل الاكتفاء الذاتي وعدم المبالاة.' },
+            { id: 12, type: 'tf', text: 'انتقد العالم «دود» النظرية الانفصالية مؤكداً أن الانفصال بين المسن والمجتمع ليس ناتجاً عن رضا متبادل.', correctAnswer: 'true', explanation: 'صواب — نقد دود الأساسي هو أن الانفصال ليس نتيجة رضا متبادل كما تدّعي النظرية الانفصالية.' },
+            { id: 13, type: 'tf', text: 'ترى نظرية «العنف العائلي» أن معظم صور إساءة معاملة المسنين تحدث خارج إطار الأسرة.', correctAnswer: 'false', explanation: 'خطأ — يؤكد مدخل العنف العائلي أن معظم الإيذاء والإهمال يحدث داخل المحيط الأسري.' },
+            { id: 14, type: 'tf', text: 'ترى نظرية «النوع الاجتماعي» (النسوية) أن النساء المسنات أكثر عرضة لسوء المعاملة.', correctAnswer: 'true', explanation: 'صواب — تؤكد النظرية النسوية أن كبار السن من النساء أكثر عرضة لسوء المعاملة داخل الأسرة.' },
+            { id: 15, type: 'tf', text: 'ترى نظرية «الاستمرار» أن الفرد في الشيخوخة يميل لجعل حياته مشابهة لحياته قبل الوصول إليها.', correctAnswer: 'true', explanation: 'صواب — تستمر أنماط السلوك السابقة وتتوازن مع الأنماط المتطورة.' },
+
+            // اختيار من متعدد (15) — تتضمن الأسئلة الرسمية 1–5 من المذكرة
+            { id: 16, type: 'mcq', text: 'هو الذي امتد عمره من سن الستين إلى 75 عاماً:', options: ['الكهل', 'الشباب', 'الطفل'], correctAnswer: 0, explanation: 'الكهل هو من امتد عمره من 60 إلى 75 عاماً (سؤال رسمي من المذكرة).' },
+            { id: 17, type: 'mcq', text: 'هو الذي كان سنه من 75 إلى 85 عاماً:', options: ['الشيخ', 'الشباب', 'الطفل'], correctAnswer: 0, explanation: 'الشيخ هو من كان سنه من 75 إلى 85 عاماً (سؤال رسمي من المذكرة).' },
+            { id: 18, type: 'mcq', text: 'هو كل من تخطى عمره 65 عاماً فأكثر:', options: ['المسن', 'الشباب', 'الطفل'], correctAnswer: 0, explanation: 'المسن قانونياً هو كل من تخطى عمره 65 عاماً فأكثر (سؤال رسمي من المذكرة).' },
+            { id: 19, type: 'mcq', text: 'هو كل من ترك وظيفته إجبارياً بسبب بلوغه سن التقاعد (أو اختيارياً لظروفه الصحية):', options: ['الشخص المتقاعد', 'الشباب', 'الطفل'], correctAnswer: 0, explanation: 'تعريف الشخص المتقاعد في المنهج (سؤال رسمي من المذكرة).' },
+            { id: 20, type: 'mcq', text: 'هي الخصائص المرتبطة بالأجهزة الفسيولوجية أو العضوية للمسن:', options: ['الخصائص الجسمية للمسن', 'الخصائص النفسية للمسن', 'الخصائص الاجتماعية للمسن'], correctAnswer: 0, explanation: 'الخصائص الجسمية ترتبط بالأجهزة الفسيولوجية والعضوية (سؤال رسمي من المذكرة).' },
+            { id: 21, type: 'mcq', text: 'النمط الذي يقبل فيه المسن التقاعد بسهولة دون ندم على ما فات هو:', options: ['النمط الناضج', 'الغاضبون', 'كارهو أنفسهم'], correctAnswer: 0, explanation: 'النمط الناضج يمثل التقبل الإيجابي للتقاعد بدون صراع نفسي أو ندم.' },
+            { id: 22, type: 'mcq', text: 'الشخص الذي يلوم نفسه على كل فشل لحق به ينتمي لنمط:', options: ['كارهو أنفسهم', 'ذوو الدروع', 'أصحاب المقعد الهزاز'], correctAnswer: 0, explanation: 'كارهو أنفسهم يوجهون اللوم لأنفسهم بعكس الغاضبين الذين يلومون الآخرين.' },
+            { id: 23, type: 'mcq', text: 'صاحب نظرية «الأقلية المحرومة» التي أطلقت مفهوم التعصب ضد الكبار هو:', options: ['بارون', 'روبرت هافغورست', 'دود'], correctAnswer: 0, explanation: 'قدم بارون نظرية الأقلية المحرومة وشبّه التعصب ضد الكبار بالعنصرية السلالية.' },
+            { id: 24, type: 'mcq', text: 'النظرية التي تفسر علاقة المسن بالنسق الاجتماعي من خلال عملية الأخذ والعطاء والتكلفة والعائد هي:', options: ['نظرية التبادل الاجتماعي', 'نظرية الدور', 'نظرية الاستمرار'], correctAnswer: 0, explanation: 'نظرية التبادل الاجتماعي تركز على المكاسب والتكاليف وعدم المساواة في العلاقات.' },
+            { id: 25, type: 'mcq', text: 'أي من الآتي يُعد من العوامل المؤدية إلى سوء تكيف المسن وفق نظرية الشخصية والتوافق؟', options: ['التوقف عن العمل وضعف الصحة وانخفاض الوضع الاقتصادي', 'زيادة المرونة النفسية', 'ارتفاع الاتجاهات الإيجابية'], correctAnswer: 0, explanation: 'التوقف عن العمل، ضعف الصحة، وانخفاض الوضع الاقتصادي أهم عوامل سوء التكيف.' },
+            { id: 26, type: 'mcq', text: 'في النظرية النفسية (إريكسون)، تُعد مرحلة الشيخوخة:', options: ['آخر مراحل النمو النفسي التي تكتمل فيها الشخصية', 'مرحلة تمهيدية قبل المراهقة', 'مرحلة منفصلة عن الثقافة'], correctAnswer: 0, explanation: 'يرى إريكسون أن الشيخوخة هي المرحلة الأخيرة من النمو النفسي.' },
+            { id: 27, type: 'mcq', text: 'الانخراط في النشاطات غير الرسمية مع الأصدقاء والأقارب (وفق نظرية النشاط):', options: ['يعزز الرضا المعيشي لكبار السن', 'يرتبط عكسياً بالرضا', 'يمنع التكيف'], correctAnswer: 0, explanation: 'بعكس النشاطات الرسمية بالمنظمات، تعزز النشاطات غير الرسمية مع الأصدقاء والأقارب الرضا المعيشي.' },
+            { id: 28, type: 'mcq', text: 'الأفكار الرئيسية لنظرية «التحرر من الالتزامات» تتضمن أن الانسحاب عملية:', options: ['عامة وحتمية وداخلية ومتزايدة', 'مؤقتة وخارجية فقط', 'اختيارية وغير مؤثرة'], correctAnswer: 0, explanation: 'التحرر من الالتزامات عملية عامة، حتمية، داخلية، شرط للتوافق الناجح، ومتزايدة.' },
+            { id: 29, type: 'mcq', text: 'النمط السلوكي الأول عند «بيك» في مرحلة العمر الثاني (60 حتى النهاية) هو:', options: ['تفضيل الحكمة على القوة الجسمية', 'الجمود الذهني', 'العزلة التامة'], correctAnswer: 0, explanation: 'مع تناقص القدرات البدنية يتجه الفرد لتفضيل الحكمة على القوة الجسمية.' },
+            { id: 30, type: 'mcq', text: 'ترى نظرية «التعلم الاجتماعي» أن من عوامل سوء معاملة كبار السن:', options: ['التنشئة الاجتماعية الخاطئة وعدم التقدير والوفاء', 'توفير الحماية الكاملة', 'الوعي بخصائص الشيخوخة'], correctAnswer: 0, explanation: 'عدم غرس التقدير والوفاء لكبار السن في التنشئة يسهم في أنماط التعامل غير السوية.' },
+
+            // مقالي (2) — جاهزة للتصحيح بالذكاء الاصطناعي
+            { id: 31, type: 'essay', text: 'قارن بإيجاز بين أنماط المتقاعدين الخمسة كما وردت في الفصل الأول.', explanation: '1) النمط الناضج: يقبل التقاعد بسهولة دون ندم. 2) أصحاب المقعد الهزاز: يرحبون بالتقاعد كمرحلة استرخاء. 3) ذوو الدروع: يتبعون أسلوب حياة منظماً بالنشاط للدفاع ضد مخاطر الكبر. 4) الغاضبون: يرفضون فكرة التقدم في العمر ويلومون الآخرين. 5) كارهو أنفسهم: يلومون أنفسهم على كل فشل لحق بهم.' },
+            { id: 32, type: 'essay', text: 'اشرح باختصار فكرة «نظرية النشاط» لروبرت هافغورست و«نظرية الانفصالية» والنقد الموجّه لها.', explanation: 'نظرية النشاط (هافغورست 1963): تؤكد أن النشاط الاجتماعي أساس الحياة، والشيخوخة المثلى تتحقق بالإبقاء على النشاطات ومقاومة تقلص العلاقات والبحث عن بدائل للأدوار. أما النظرية الانفصالية: فترى أن الانسحاب الاجتماعي عملية حتمية متبادلة بين المسن والمجتمع، وانتقدها «دود» مؤكداً أن الانفصال لا يحدث برضا متبادل كما تدعي النظرية.' }
+        ];
+    </script>
+    <script src="../../shared/exam.js"></script>
+</body>
+
+</html>

@@ -707,6 +707,48 @@
             direction: ltr !important;
         }
 
+        /* Top utility bar — places Archive discreetly in the corner */
+        .bz-top-bar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .bz-archive-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-height: 40px;
+            padding: 7px 14px;
+            border-radius: 50px;
+            border: 1px solid var(--border-color);
+            background: var(--glass-bg);
+            color: var(--text-color);
+            opacity: 0.85;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .bz-archive-pill:hover {
+            opacity: 1;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: rgba(230, 126, 34, 0.08);
+        }
+        body.light-mode .bz-archive-pill {
+            background: #ffffff;
+            color: #334155;
+            border-color: rgba(0, 0, 0, 0.14);
+        }
+        body.light-mode .bz-archive-pill:hover {
+            color: #c05621;
+            border-color: #e67e22;
+        }
+
         .farewell-btn:hover {
             transform: translateY(-3px) scale(1.03) !important;
             box-shadow: 0 6px 20px rgba(230, 126, 34, 0.45) !important;
@@ -733,29 +775,43 @@
 
     <div id="landing-page">
         <div class="landing-container">
+            <!-- Subtle side corner Archive button -->
+            <div class="bz-top-bar">
+                <button type="button" id="archive-toggle-btn" class="bz-archive-pill" onclick="toggleArchiveView()">
+                    <i class="fas fa-archive"></i>
+                    <span>أرشيف الفرقة الثالثة</span>
+                </button>
+            </div>
+
             <div class="landing-header">
                 <div class="hub-badge" id="term-badge">
                     <i class="fas fa-circle"></i>
-                    الفرقة الثالثة — الترم الثاني
+                    الفرقة الرابعة — الترم الأول
                 </div>
-                <h1><i class="fas fa-graduation-cap"></i> منصة الامتحانات</h1>
+                <h1 id="hub-main-title"><i class="fas fa-graduation-cap"></i> منصة الامتحانات</h1>
                 <p class="subtitle">اختر المادة للبدء في المذاكرة والتدريب على الامتحانات</p>
             </div>
 
-            <!-- Segmented Control Term Switcher -->
-            <div class="term-switcher-wrapper">
-                <div class="term-switcher" role="tablist" aria-label="اختيار الفرقة والترم الدراسي">
-                    <button id="btn-term2" class="term-tab-btn active" role="tab" aria-selected="true" onclick="switchTerm('term2')">
-                        <i class="fas fa-archive"></i>
-                        <span>أرشيف ثالثة — ترم 2</span>
+            <!-- Segmented Control Term Switcher: Year 4 (default primary view) -->
+            <div class="term-switcher-wrapper" id="year4-switcher-wrap">
+                <div class="term-switcher" role="tablist" aria-label="اختيار ترم الفرقة الرابعة">
+                    <button id="btn-y4-t1" class="term-tab-btn active" role="tab" aria-selected="true" onclick="selectView('y4-t1')">
+                        <span>الترم الأول</span>
                     </button>
-                    <button id="btn-term1" class="term-tab-btn" role="tab" aria-selected="false" onclick="switchTerm('term1')">
-                        <i class="fas fa-book-open"></i>
-                        <span>أرشيف ثالثة — ترم 1</span>
+                    <button id="btn-y4-t2" class="term-tab-btn" role="tab" aria-selected="false" onclick="selectView('y4-t2')">
+                        <span>الترم الثاني</span>
                     </button>
-                    <button id="btn-year4" class="term-tab-btn tab-year4" role="tab" aria-selected="false" onclick="switchTerm('year4')">
-                        <i class="fas fa-star"></i>
-                        <span>رابعة — ترم 1</span>
+                </div>
+            </div>
+
+            <!-- Segmented Control Term Switcher: Archive (3rd Year — Term 1 & Term 2) -->
+            <div class="term-switcher-wrapper" id="archive-switcher-wrap" style="display: none;">
+                <div class="term-switcher" role="tablist" aria-label="اختيار ترم أرشيف الفرقة الثالثة">
+                    <button id="btn-term1" class="term-tab-btn" role="tab" aria-selected="false" onclick="selectView('y3-t1')">
+                        <span>الترم الأول</span>
+                    </button>
+                    <button id="btn-term2" class="term-tab-btn active" role="tab" aria-selected="true" onclick="selectView('y3-t2')">
+                        <span>الترم الثاني</span>
                     </button>
                 </div>
             </div>
@@ -1024,33 +1080,52 @@
                     <div class="card-arrow"><i class="fas fa-arrow-left"></i></div>
                 </a>
 
-                <!-- Term 1 Subject 7: الخدمة الاجتماعية في مجال رعاية المسنين (قريباً) -->
-                <div class="subject-card theme-orange" id="t1-subject-7" aria-disabled="true" style="opacity: 0.72; cursor: default;">
+                <!-- Term 1 Subject 7: الخدمة الاجتماعية في مجال رعاية المسنين -->
+                <a href="term1/elderly_care/index.html" class="subject-card theme-orange" id="t1-subject-7">
                     <div class="subject-icon">
                         <i class="fas fa-heart"></i>
                     </div>
                     <div class="subject-name">الخدمة الاجتماعية في مجال رعاية المسنين</div>
                     <div class="subject-stats">
                         <div class="subject-stat">
-                            <i class="fas fa-clock stat-icon"></i>
-                            <span>قريباً</span>
+                            <i class="fas fa-file-alt stat-icon"></i>
+                            <span>3 امتحانات تفاعلية</span>
+                        </div>
+                        <div class="subject-stat">
+                            <i class="fas fa-sitemap stat-icon"></i>
+                            <span>كبسولة المراجعة</span>
                         </div>
                     </div>
-                </div>
+                    <div class="card-arrow"><i class="fas fa-arrow-left"></i></div>
+                </a>
 
             </div>
 
             <!-- Year 4 Term 1 Cards Grid -->
-            <div class="subject-cards" id="year4-cards" style="display: none;">
-                <div class="subject-card theme-gold bz-empty-state" id="year4-empty-card">
+            <div class="subject-cards" id="y4-t1-cards">
+                <div class="subject-card theme-gold bz-empty-state" id="year4-t1-empty-card">
                     <div class="subject-icon">
                         <i class="fas fa-clock"></i>
                     </div>
                     <div class="subject-name">الفرقة الرابعة — الترم الأول قريباً</div>
                     <div class="subject-stats">
                         <div class="subject-stat">
-                            <i class="fas fa-sparkles stat-icon"></i>
                             <span>جاري تجهيز المواد وكبسولات المراجعة — خليك متابع!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Year 4 Term 2 Cards Grid -->
+            <div class="subject-cards" id="y4-t2-cards" style="display: none;">
+                <div class="subject-card theme-orange bz-empty-state" id="year4-t2-empty-card">
+                    <div class="subject-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="subject-name">الفرقة الرابعة — الترم الثاني قريباً</div>
+                    <div class="subject-stats">
+                        <div class="subject-stat">
+                            <span>سيتم إضافة مواد وامتحانات الترم الثاني لاحقاً</span>
                         </div>
                     </div>
                 </div>
@@ -1191,66 +1266,99 @@
             }
         }
 
-        // Term Switcher Management (4th Year + Archived 3rd Year Terms)
-        function switchTerm(term) {
+        // View Management: Primary (Year 4: Term 1 & Term 2) + Side Archive (Year 3: Term 1 & Term 2)
+        const VALID_VIEWS = ['y4-t1', 'y4-t2', 'y3-t1', 'y3-t2'];
+        let currentView = 'y4-t1';
+
+        function selectView(view) {
+            const target = VALID_VIEWS.includes(view) ? view : 'y4-t1';
+            currentView = target;
+            const isArchive = target.startsWith('y3-');
+
             const grids = {
-                term2: document.getElementById('term2-cards'),
-                term1: document.getElementById('term1-cards'),
-                year4: document.getElementById('year4-cards')
+                'y4-t1': document.getElementById('y4-t1-cards'),
+                'y4-t2': document.getElementById('y4-t2-cards'),
+                'y3-t1': document.getElementById('term1-cards'),
+                'y3-t2': document.getElementById('term2-cards')
             };
             const btns = {
-                term2: document.getElementById('btn-term2'),
-                term1: document.getElementById('btn-term1'),
-                year4: document.getElementById('btn-year4')
+                'y4-t1': document.getElementById('btn-y4-t1'),
+                'y4-t2': document.getElementById('btn-y4-t2'),
+                'y3-t1': document.getElementById('btn-term1'),
+                'y3-t2': document.getElementById('btn-term2')
             };
-            const labels = {
-                term2: 'أرشيف الفرقة الثالثة — الترم الثاني',
-                term1: 'أرشيف الفرقة الثالثة — الترم الأول',
-                year4: 'الفرقة الرابعة — الترم الأول'
+            const badgeText = {
+                'y4-t1': 'الفرقة الرابعة — الترم الأول',
+                'y4-t2': 'الفرقة الرابعة — الترم الثاني',
+                'y3-t1': 'أرشيف الفرقة الثالثة — الترم الأول',
+                'y3-t2': 'أرشيف الفرقة الثالثة — الترم الثاني'
             };
-            const selected = grids[term] ? term : 'term2';
-            const badge = document.getElementById('term-badge');
 
             clearSubjectSearch();
 
+            const y4Wrap = document.getElementById('year4-switcher-wrap');
+            const arcWrap = document.getElementById('archive-switcher-wrap');
+            if (y4Wrap) y4Wrap.style.display = isArchive ? 'none' : 'flex';
+            if (arcWrap) arcWrap.style.display = isArchive ? 'flex' : 'none';
+
             Object.keys(grids).forEach((k) => {
-                if (grids[k]) grids[k].style.display = k === selected ? 'grid' : 'none';
+                if (grids[k]) grids[k].style.display = k === target ? 'grid' : 'none';
                 if (btns[k]) {
-                    btns[k].classList.toggle('active', k === selected);
-                    btns[k].setAttribute('aria-selected', k === selected ? 'true' : 'false');
+                    btns[k].classList.toggle('active', k === target);
+                    btns[k].setAttribute('aria-selected', k === target ? 'true' : 'false');
                 }
             });
-            if (badge) badge.innerHTML = `<i class="fas fa-circle"></i> ${labels[selected]}`;
-            localStorage.setItem('selected_term', selected);
+
+            const badge = document.getElementById('term-badge');
+            if (badge) badge.innerHTML = `<i class="fas fa-circle"></i> ${badgeText[target]}`;
+
+            const arcBtn = document.getElementById('archive-toggle-btn');
+            if (arcBtn) {
+                arcBtn.innerHTML = isArchive
+                    ? '<i class="fas fa-arrow-right"></i><span>الفرقة الرابعة</span>'
+                    : '<i class="fas fa-archive"></i><span>أرشيف الفرقة الثالثة</span>';
+            }
+
+            localStorage.setItem('selected_view_v2', target);
         }
 
-        // Optional live hydration from Neon Postgres (/api/catalog) for Year 4 subjects
-        async function hydrateYear4FromNeon() {
+        function toggleArchiveView() {
+            if (currentView.startsWith('y3-')) {
+                selectView('y4-t1');
+            } else {
+                selectView('y3-t2');
+            }
+        }
+
+        // Dynamic loader for Year 4 Terms (stays quiet with clean fallback when empty/offline)
+        async function hydrateYear4FromApi() {
             try {
                 const res = await fetch('/api/catalog');
                 if (!res.ok) return;
                 const data = await res.json();
-                const y4 = (data.terms || []).find((t) => t.slug === 'y4-t1');
-                if (!y4 || !Array.isArray(y4.subjects) || !y4.subjects.length) return;
-                const container = document.getElementById('year4-cards');
-                if (!container) return;
-                container.innerHTML = y4.subjects.map((s) => {
-                    const tag = s.is_coming_soon || !s.hub_url ? 'div' : 'a';
-                    const href = tag === 'a' ? `href="${s.hub_url}"` : 'aria-disabled="true" style="opacity:0.72;cursor:default;"';
-                    const countText = s.is_coming_soon ? 'قريباً' : (s.exam_summary_ar || `${s.exam_count || 0} امتحانات`);
-                    return `
-                        <${tag} ${href} class="subject-card ${s.theme_class || 'theme-orange'}">
-                            <div class="subject-icon"><i class="${s.icon_class || 'fas fa-book'}"></i></div>
-                            <div class="subject-name">${s.title_ar}</div>
-                            <div class="subject-stats">
-                                <div class="subject-stat"><i class="fas fa-file-alt stat-icon"></i><span>${countText}</span></div>
-                                ${s.capsule_url ? '<div class="subject-stat"><i class="fas fa-sitemap stat-icon"></i><span>كبسولة المراجعة</span></div>' : ''}
-                            </div>
-                        </${tag}>
-                    `;
-                }).join('');
+                for (const slug of ['y4-t1', 'y4-t2']) {
+                    const termObj = (data.terms || []).find((t) => t.slug === slug);
+                    if (!termObj || !Array.isArray(termObj.subjects) || !termObj.subjects.length) continue;
+                    const container = document.getElementById(`${slug}-cards`);
+                    if (!container) continue;
+                    container.innerHTML = termObj.subjects.map((s) => {
+                        const tag = s.is_coming_soon || !s.hub_url ? 'div' : 'a';
+                        const href = tag === 'a' ? `href="${s.hub_url}"` : 'aria-disabled="true" style="opacity:0.72;cursor:default;"';
+                        const countText = s.is_coming_soon ? 'قريباً' : (s.exam_summary_ar || `${s.exam_count || 0} امتحانات`);
+                        return `
+                            <${tag} ${href} class="subject-card ${s.theme_class || 'theme-orange'}">
+                                <div class="subject-icon"><i class="${s.icon_class || 'fas fa-book'}"></i></div>
+                                <div class="subject-name">${s.title_ar}</div>
+                                <div class="subject-stats">
+                                    <div class="subject-stat"><i class="fas fa-file-alt stat-icon"></i><span>${countText}</span></div>
+                                    ${s.capsule_url ? '<div class="subject-stat"><i class="fas fa-sitemap stat-icon"></i><span>كبسولة المراجعة</span></div>' : ''}
+                                </div>
+                            </${tag}>
+                        `;
+                    }).join('');
+                }
             } catch {
-                // Keep static fallback quietly when offline
+                // Keep clean coming-soon fallback silently
             }
         }
 
@@ -1283,9 +1391,9 @@
         document.addEventListener('DOMContentLoaded', () => {
             loadTheme();
             checkNoticeModal();
-            const savedTerm = localStorage.getItem('selected_term') || 'term2';
-            switchTerm(savedTerm);
-            hydrateYear4FromNeon();
+            const savedView = localStorage.getItem('selected_view_v2') || 'y4-t1';
+            selectView(savedView);
+            hydrateYear4FromApi();
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             }
@@ -1295,7 +1403,8 @@
             }, 350);
         });
 
-        window.switchTerm = switchTerm;
+        window.selectView = selectView;
+        window.toggleArchiveView = toggleArchiveView;
         window.setTheme = setTheme;
         window.filterSubjects = filterSubjects;
         window.clearSubjectSearch = clearSubjectSearch;

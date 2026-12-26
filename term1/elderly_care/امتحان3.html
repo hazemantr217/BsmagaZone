@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رعاية المسنين - الامتحان الثالث (الفصل 5 و6)</title>
+    <link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link rel="stylesheet" href="../../shared/styles.css">
+</head>
+
+<body>
+    <div id="loading-screen">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <h2>جاري تحميل الامتحان...</h2>
+            <p>تجهيز الأسئلة</p>
+        </div>
+    </div>
+
+    <div id="confetti-container"></div>
+    <div class="bg-animation">
+        <div class="shape circle shape-1"></div>
+        <div class="shape square shape-2"></div>
+        <div class="shape circle shape-3"></div>
+        <div class="shape square shape-4"></div>
+    </div>
+
+    <div id="landing-page">
+        <div class="landing-container">
+            <div class="landing-header">
+                <h1><i class="fas fa-graduation-cap"></i> رعاية المسنين — الامتحان الثالث</h1>
+                <p>الفصل الخامس والسادس (الرعاية، المؤسسات، ودور الخدمة الاجتماعية)</p>
+            </div>
+            <div class="mode-cards">
+                <div class="mode-card exam-card" onclick="startExam()">
+                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                    <h2>ابدأ الامتحان</h2>
+                    <p>صح وخطأ + اختيار من متعدد + مقالي</p>
+                    <div class="card-buttons">
+                        <button class="card-btn btn-exam"><i class="fas fa-play"></i> ابدأ الآن</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="exam-interface" style="display: none;">
+        <div id="progress-bar-container">
+            <div id="progress-bar"></div>
+            <span id="progress-text">0 / 32</span>
+        </div>
+
+        <header>
+            <div class="header-content">
+                <button class="back-btn" onclick="backToMenu()" title="العودة" aria-label="العودة"><i class="fas fa-arrow-right"></i></button>
+                <div class="theme-dropdown">
+                    <button type="button" id="theme-toggle-btn" title="المظهر" aria-label="المظهر" onclick="toggleThemeDropdown(event)"><i class="fas fa-palette"></i></button>
+                    <div class="theme-menu">
+                        <button onclick="setTheme('')"><i class="fas fa-moon"></i> داكن</button>
+                        <button onclick="setTheme('light-mode')"><i class="fas fa-sun"></i> فاتح</button>
+                        <button onclick="setTheme('pro-mode')"><i class="fas fa-gem"></i> Pro</button>
+                        <button onclick="setTheme('contrast-mode')"><i class="fas fa-adjust"></i> تباين</button>
+                    </div>
+                </div>
+                <h1>الامتحان الثالث</h1>
+                <div class="score-box" id="header-score-box">
+                    <i class="fas fa-chart-pie"></i>
+                    <span class="score-value" id="header-score">0</span>/<span id="header-total">32</span>
+                </div>
+                <div id="timer-container">
+                    <i class="fas fa-clock"></i>
+                    <span id="timer">02:00:00</span>
+                </div>
+            </div>
+        </header>
+
+        <div id="question-navigator">
+            <div class="nav-header"><i class="fas fa-list-ol"></i><span>الأسئلة</span></div>
+            <div id="nav-buttons"></div>
+        </div>
+
+        <button class="mobile-nav-toggle" onclick="toggleMobileNavigator()" title="قائمة الأسئلة" aria-label="قائمة الأسئلة">
+            <i class="fas fa-list-ol"></i>
+        </button>
+
+        <div class="container">
+            <div class="exam-instructions">
+                <h2><i class="fas fa-info-circle"></i> ملاحظات</h2>
+                <ul>
+                    <li>الإجابة والتعليل يظهران <strong>فوراً</strong> بعد الحل.</li>
+                    <li>الفصل الخامس والسادس: العمليات الـ 5، تاريخ الرعاية بمصر، المؤسسات الـ 15، وطرق الخدمة الاجتماعية.</li>
+                </ul>
+            </div>
+            <div id="questions-container"></div>
+        </div>
+
+        <footer>
+            <div class="score-live" id="score-live-container">
+                <span>النتيجة: </span>
+                <strong id="live-score">0</strong>/<strong id="live-total">32</strong>
+                <span class="score-pct-wrap">(<span id="live-percentage">0</span>%)</span>
+            </div>
+            <button id="submit-btn" onclick="confirmSubmit()">
+                <i class="fas fa-flag-checkered"></i> إنهاء
+            </button>
+        </footer>
+    </div>
+
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content">
+            <div class="finish-icon"><i class="fas fa-flag-checkered"></i></div>
+            <h2>إنهاء الامتحان؟</h2>
+            <div class="final-score-preview">
+                <div class="score-big" id="final-score-preview">0%</div>
+            </div>
+            <p>الإجابات الصحيحة: <strong id="answered-count">0</strong></p>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeConfirmModal()">رجوع</button>
+                <button class="btn-confirm" onclick="finishExam()">تأكيد الإنهاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // صح وخطأ (15)
+            { id: 1, type: 'tf', text: 'تتكون رعاية المسنين من خمس عمليات رئيسية: المساندة، التشجيع، المساعدة، الحماية، والخدمة.', correctAnswer: 'true', explanation: 'صواب — هذه هي العمليات الخمس الأساسية لرعاية المسنين.' },
+            { id: 2, type: 'tf', text: 'بدأ الشكل الرسمي للرعاية الاجتماعية في مصر عام 1835 حينما أنشئت وزارة الأوقاف.', correctAnswer: 'true', explanation: 'صواب — وتلتها حركة المحلات الاجتماعية 1929 ثم أول مدرسة خدمة اجتماعية 1937.' },
+            { id: 3, type: 'tf', text: 'صدر أول قانون للضمان الاجتماعي في مصر عام 1975.', correctAnswer: 'false', explanation: 'خطأ — أول قانون للضمان الاجتماعي صدر عام 1950 (المعانات + المساعدات المؤقتة)، بينما 1975 قانون التأمين الاجتماعي رقم 79.' },
+            { id: 4, type: 'tf', text: 'يُفضل أن يكون حجم مؤسسة كبار السن صغيراً قدر الإمكان وأن تقع في مكان صحي وهادئ.', correctAnswer: 'true', explanation: 'صواب — مع وجود فناء مناسب وتخصيص حجرة لكل نزيل وأثاث ساند.' },
+            { id: 5, type: 'tf', text: 'يبلغ عدد أنواع المؤسسات التي تهتم برعاية المسنين في المنهج 15 نوعاً.', correctAnswer: 'true', explanation: 'صواب — تبدأ بالدور الإيوائية وأندية المسنين والأسر المضيفة وحتى المستشفيات المتخصصة.' },
+            { id: 6, type: 'tf', text: 'بدأت وزارة الشؤون الاجتماعية في إنشاء أندية المسنين النهارية عام 1977.', correctAnswer: 'true', explanation: 'صواب — أندية المسنين مراكز رعاية نهارية مستحدثة منذ عام 1977.' },
+            { id: 7, type: 'tf', text: 'في مشروع الأسر المضيفة يُشترط للرجل سن 50 سنة فأكثر وللسيدة 60 سنة فأكثر.', correctAnswer: 'false', explanation: 'خطأ — العكس صحيح: 60 سنة فأكثر للرجال، و50 سنة فأكثر للسيدات.' },
+            { id: 8, type: 'tf', text: 'مدة الدورة التدريبية النظرية والعملية لجليس المسن هي ستة أشهر.', correctAnswer: 'true', explanation: 'صواب — ويشترط ألا يقل مؤهله عن متوسط مع اجتياز مقابلة شخصية وسلامة خلقية وجنائية.' },
+            { id: 9, type: 'tf', text: 'مقر مركز الرعاية الصحية والاجتماعية للمسنين (كنموذج جامعي) يوجد بجامعة حلوان.', correctAnswer: 'true', explanation: 'صواب — أما المعهد القومي لعلوم المسنين ففي جامعة القاهرة، وقسم طب المسنين (1988) بجامعة عين شمس.' },
+            { id: 10, type: 'tf', text: 'تخفيض شركة مصر للطيران لأصحاب المعاشات هو 50% على الرحلات الدولية.', correctAnswer: 'false', explanation: 'خطأ — التخفيض 5% على الرحلات الدولية و10% على الرحلات الداخلية (أما السكك الحديدية والمسارح والمعارض فـ 50%).' },
+            { id: 11, type: 'tf', text: 'مرت الخدمة الاجتماعية في تعاملها مع المسنين بثلاث مراحل: الأهلية العلاجية، الإنسانية المتكاملة، والتأثير في السياسة.', correctAnswer: 'true', explanation: 'صواب — بدأت بالخدمات الأهلية العلاجية وصولاً للتأثير في السياسة والتخطيط للمدافعة.' },
+            { id: 12, type: 'tf', text: 'من الأخطاء التي وقعت فيها جهود الدول العربية النظر إلى المسنين كفئة متجانسة وغير قابلة للتغيير.', correctAnswer: 'true', explanation: 'صواب — بالإضافة لعزلتهم وتصور مشكلتهم كمشكلة تخصصية وحصر العمل معهم فقط.' },
+            { id: 13, type: 'tf', text: 'في دور إيواء المسنين يتضمن «الملف الإداري» صور البحث الاجتماعي واستمارة التتبع والصحيفة النفسية.', correctAnswer: 'false', explanation: 'خطأ — هذه الأوراق تخص «الملف الاجتماعي»، أما «الملف الإداري» فيضم المستندات والوثائق التي تصحب الحالة.' },
+            { id: 14, type: 'tf', text: 'الندوات والمحاضرات ومجلات الحائط داخل جماعات المسنين تندرج ضمن «النشاط الفني».', correctAnswer: 'false', explanation: 'خطأ — تندرج ضمن «النشاط الثقافي»، أما الفني فيتضمن الحفلات والرسم والموسيقى.' },
+            { id: 15, type: 'tf', text: 'عُقد مؤتمر البيت الأبيض والمسنين عام 1971 وواجه عدم إتمام الحكومة لبرامج الإنفاق الجديدة.', correctAnswer: 'true', explanation: 'صواب — ويُذكر كمثال على التخطيط للمدافعة في مرحلة التأثير في السياسة.' },
+
+            // اختيار من متعدد (15) — تتضمن الأسئلة الرسمية 13–17 من المذكرة
+            { id: 16, type: 'mcq', text: 'مساندة كبير السن نفسياً واجتماعياً في مواقف الحياة اليومية:', options: ['المساندة الاجتماعية', 'التكيف', 'جميع ما سبق'], correctAnswer: 0, explanation: 'تعريف المساندة الاجتماعية (سؤال رسمي من المذكرة).' },
+            { id: 17, type: 'mcq', text: 'الجهود التي تبذل في المحافظة على كبير السن من كل ما يؤذيه في نفسه أو ماله أو عرضه أو دينه:', options: ['الحماية', 'التكيف', 'جميع ما سبق'], correctAnswer: 0, explanation: 'تعريف عملية الحماية (سؤال رسمي من المذكرة).' },
+            { id: 18, type: 'mcq', text: 'دور يستخدمه الأخصائي لمساعدة المسنين على معرفة وخدمات حقوقهم:', options: ['دور المدافع', 'دور الوسيط', 'دور المنشط'], correctAnswer: 0, explanation: 'دور المدافع يركز على مساعدة المسنين على معرفة وضمان حقوقهم (سؤال رسمي من المذكرة).' },
+            { id: 19, type: 'mcq', text: 'ضرورات فردية مترتبة على الخصائص البيولوجية والنفسية وطبيعة العلاقات المميزة لمرحلة الشيخوخة:', options: ['احتياجات المسنين', 'حقوق المسنين', 'خصائص المسنين'], correctAnswer: 0, explanation: 'تعريف احتياجات المسنين (سؤال رسمي من المذكرة).' },
+            { id: 20, type: 'mcq', text: 'هي أحد منظمات الرعاية الاجتماعية التي أُنشئت لمساعدة الأفراد على إشباع احتياجاتهم ومواجهة مشكلاتهم:', options: ['دور رعاية المسنين', 'الشركات العامة', 'الشركات الخاصة'], correctAnswer: 0, explanation: 'دور رعاية المسنين منظمة رعاية اجتماعية متخصصة (سؤال رسمي من المذكرة).' },
+            { id: 21, type: 'mcq', text: 'عملية رعاية المسن التي تعني مساعدة كبير السن مالياً عند نقص دخله هي:', options: ['المساعدة', 'التشجيع', 'المساندة'], correctAnswer: 0, explanation: 'المساعدة تشمل الدعم المالي ودفع العلاج والحج وسداد الديون.' },
+            { id: 22, type: 'mcq', text: 'أنشئت أول مدرسة للخدمة الاجتماعية بالقاهرة عام:', options: ['1937', '1929', '1950'], correctAnswer: 0, explanation: '1937 أول مدرسة، 1929 حركة الرواد، 1950 الضمان الاجتماعي.' },
+            { id: 23, type: 'mcq', text: 'زيارة الطبيب لدور إيواء المسنين يجب أن تتم على الأقل:', options: ['مرتين أسبوعياً', 'مرة شهرياً', 'مرة سنوياً'], correctAnswer: 0, explanation: 'تشترط الرعاية الطبية زيارة الطبيب مرتين أسبوعياً على الأقل.' },
+            { id: 24, type: 'mcq', text: 'من المحافظات الخمس التجريبية لمشروع «الأسر المضيفة»:', options: ['القاهرة والإسكندرية والجيزة والقليوبية والسويس', 'أسوان والأقصر فقط', 'مطروح والوادي الجديد'], correctAnswer: 0, explanation: 'هذه المحافظات الخمس هي التي نُفذ فيها المشروع تجريبياً.' },
+            { id: 25, type: 'mcq', text: 'تخفيض دخول المسارح ودور السينما والمتاحف لأصحاب المعاشات بموجب قرار 77 لسنة 1981 هو:', options: ['50%', '20%', '5%'], correctAnswer: 0, explanation: '50% للمسارح والسينما والمتاحف والمعارض، بينما 20% لرحلات القطاع العام.' },
+            { id: 26, type: 'mcq', text: 'أنشئ قسم طب وصحة المسنين بجامعة عين شمس عام:', options: ['1988', '1977', '1999'], correctAnswer: 0, explanation: 'أُنشئ قسم طب وصحة المسنين بعين شمس عام 1988.' },
+            { id: 27, type: 'mcq', text: 'تصل نسبة قرض «بنك ناصر الاجتماعي» لزواج البنات إلى:', options: ['ستة أمثال المعاش', 'مثلين فقط', 'عشرة أمثال'], correctAnswer: 0, explanation: 'يمنح بنك ناصر قروضاً اجتماعية لزواج البنات في حدود ستة أمثال المعاش.' },
+            { id: 28, type: 'mcq', text: 'دور المنظم الاجتماعي الذي يقوم بتجميع موارد المنظمات لخدمات المسنين هو دور:', options: ['المنسق', 'الممكّن', 'المخطط'], correctAnswer: 0, explanation: 'الممكّن = تهيئة، المدافع = ضمان الحقوق، المنسق = تجميع الموارد، المخطط = تحديد الاحتياجات.' },
+            { id: 29, type: 'mcq', text: 'يظهر «النشاط الرياضي» داخل جماعات المسنين في صورة:', options: ['المشي', 'الرسم والموسيقى', 'الندوات والمحاضرات'], correctAnswer: 0, explanation: 'المشي للنشاط الرياضي، الحفلات والرسم للفني، الندوات والمجلات للثقافي.' },
+            { id: 30, type: 'mcq', text: 'الذي لخّص عوامل تأخر الاهتمام بالمسنين في أمريكا (عدم جدية البحث وغياب الخدمات الحكومية):', options: ['براون وأودي', 'بارون', 'روبرت هافغورست'], correctAnswer: 0, explanation: 'أورد براون وأودي العوامل التي أدت لتأخر الاهتمام بالمسنين بأمريكا.' },
+
+            // مقالي (2)
+            { id: 31, type: 'essay', text: 'اذكر العمليات الخمس لرعاية المسنين مع توضيح المقصود بكل منها.', explanation: '1) المساندة: الدعم النفسي والاجتماعي (بالابتسامة والإحسان وعدم التذمر أو النهر). 2) التشجيع: تحفيز المسن على ممارسة أدواره واحترامه. 3) المساعدة: الدعم المالي لتغطية العلاج والحج والديون والمعيشة. 4) الحماية: وقايته من كل ما يؤذيه في نفسه وماله وعرضه ودينه. 5) الخدمة: رعاية المسن المقعد أو العاجز عن قضاء حاجاته الأساسية.' },
+            { id: 32, type: 'essay', text: 'وضح دور طريقة خدمة الفرد وطريقة تنظيم المجتمع مع المسنين.', explanation: 'خدمة الفرد: تتضح في دور الإيواء (الملف الإداري + الملف الاجتماعي الذي يضم البحث الاجتماعي وصحيفة الاستقبال واستمارة التتبع والصحيفة الصحية والنفسية وكارت العهدة) وفي النوادي وأقسام المسنين. تنظيم المجتمع: يعمل عبر 5 منظورات وأدوار رئيسية هي: الممكّن (تهيئة المسنين للاستفادة من الخدمات)، المدافع (ضمان حقوقهم)، المنسق (تجميع موارد المنظمات)، والمخطط (تحديد الاحتياجات وربط المجتمع).' }
+        ];
+    </script>
+    <script src="../../shared/exam.js"></script>
+</body>
+
+</html>

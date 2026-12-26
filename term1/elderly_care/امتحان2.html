@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رعاية المسنين - الامتحان الثاني (الفصل 3 و4)</title>
+    <link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link rel="stylesheet" href="../../shared/styles.css">
+</head>
+
+<body>
+    <div id="loading-screen">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <h2>جاري تحميل الامتحان...</h2>
+            <p>تجهيز الأسئلة</p>
+        </div>
+    </div>
+
+    <div id="confetti-container"></div>
+    <div class="bg-animation">
+        <div class="shape circle shape-1"></div>
+        <div class="shape square shape-2"></div>
+        <div class="shape circle shape-3"></div>
+        <div class="shape square shape-4"></div>
+    </div>
+
+    <div id="landing-page">
+        <div class="landing-container">
+            <div class="landing-header">
+                <h1><i class="fas fa-graduation-cap"></i> رعاية المسنين — الامتحان الثاني</h1>
+                <p>الفصل الثالث والرابع (الاحتياجات، الحقوق، المشكلات، والقضايا)</p>
+            </div>
+            <div class="mode-cards">
+                <div class="mode-card exam-card" onclick="startExam()">
+                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                    <h2>ابدأ الامتحان</h2>
+                    <p>صح وخطأ + اختيار من متعدد + مقالي</p>
+                    <div class="card-buttons">
+                        <button class="card-btn btn-exam"><i class="fas fa-play"></i> ابدأ الآن</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="exam-interface" style="display: none;">
+        <div id="progress-bar-container">
+            <div id="progress-bar"></div>
+            <span id="progress-text">0 / 32</span>
+        </div>
+
+        <header>
+            <div class="header-content">
+                <button class="back-btn" onclick="backToMenu()" title="العودة" aria-label="العودة"><i class="fas fa-arrow-right"></i></button>
+                <div class="theme-dropdown">
+                    <button type="button" id="theme-toggle-btn" title="المظهر" aria-label="المظهر" onclick="toggleThemeDropdown(event)"><i class="fas fa-palette"></i></button>
+                    <div class="theme-menu">
+                        <button onclick="setTheme('')"><i class="fas fa-moon"></i> داكن</button>
+                        <button onclick="setTheme('light-mode')"><i class="fas fa-sun"></i> فاتح</button>
+                        <button onclick="setTheme('pro-mode')"><i class="fas fa-gem"></i> Pro</button>
+                        <button onclick="setTheme('contrast-mode')"><i class="fas fa-adjust"></i> تباين</button>
+                    </div>
+                </div>
+                <h1>الامتحان الثاني</h1>
+                <div class="score-box" id="header-score-box">
+                    <i class="fas fa-chart-pie"></i>
+                    <span class="score-value" id="header-score">0</span>/<span id="header-total">32</span>
+                </div>
+                <div id="timer-container">
+                    <i class="fas fa-clock"></i>
+                    <span id="timer">02:00:00</span>
+                </div>
+            </div>
+        </header>
+
+        <div id="question-navigator">
+            <div class="nav-header"><i class="fas fa-list-ol"></i><span>الأسئلة</span></div>
+            <div id="nav-buttons"></div>
+        </div>
+
+        <button class="mobile-nav-toggle" onclick="toggleMobileNavigator()" title="قائمة الأسئلة" aria-label="قائمة الأسئلة">
+            <i class="fas fa-list-ol"></i>
+        </button>
+
+        <div class="container">
+            <div class="exam-instructions">
+                <h2><i class="fas fa-info-circle"></i> ملاحظات</h2>
+                <ul>
+                    <li>الإجابة والتعليل يظهران <strong>فوراً</strong> بعد الحل.</li>
+                    <li>الفصل الثالث والرابع: الاحتياجات الـ 7، مبادئ الأمم المتحدة الـ 5، المشكلات، والتقاعد والتوافق والتكيف.</li>
+                </ul>
+            </div>
+            <div id="questions-container"></div>
+        </div>
+
+        <footer>
+            <div class="score-live" id="score-live-container">
+                <span>النتيجة: </span>
+                <strong id="live-score">0</strong>/<strong id="live-total">32</strong>
+                <span class="score-pct-wrap">(<span id="live-percentage">0</span>%)</span>
+            </div>
+            <button id="submit-btn" onclick="confirmSubmit()">
+                <i class="fas fa-flag-checkered"></i> إنهاء
+            </button>
+        </footer>
+    </div>
+
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content">
+            <div class="finish-icon"><i class="fas fa-flag-checkered"></i></div>
+            <h2>إنهاء الامتحان؟</h2>
+            <div class="final-score-preview">
+                <div class="score-big" id="final-score-preview">0%</div>
+            </div>
+            <p>الإجابات الصحيحة: <strong id="answered-count">0</strong></p>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeConfirmModal()">رجوع</button>
+                <button class="btn-confirm" onclick="finishExam()">تأكيد الإنهاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // صح وخطأ (15)
+            { id: 1, type: 'tf', text: 'تبلغ احتياجات المسنين سبعة احتياجات هي: اقتصادية واجتماعية وصحية وترويحية وسكنية وثقافية ونفسية.', correctAnswer: 'true', explanation: 'صواب — هذه هي الاحتياجات السبعة الأساسية للمسنين في الفصل الثالث.' },
+            { id: 2, type: 'tf', text: 'حقوق المسن هي ضمانات قابلة للتجزئة والمفاوضة حسب ظروف كل دولة.', correctAnswer: 'false', explanation: 'خطأ — حقوق المسن ضمانات وحريات أساسية غير قابلة للتجزئة أو المفاوضة.' },
+            { id: 3, type: 'tf', text: 'قامت الأمم المتحدة عام 1991 بتقديم خمسة مبادئ عامة لحقوق كبار السن.', correctAnswer: 'true', explanation: 'صواب — المبادئ الخمسة هي: الاستقلالية، المشاركة، الرعاية، تحقيق الذات، والكرامة.' },
+            { id: 4, type: 'tf', text: 'مبدأ «الكرامة» يقتصر على توفير الغذاء والماء وفرص العمل للمسن.', correctAnswer: 'false', explanation: 'خطأ — توفير الغذاء والماء وفرصة العمل يتبع مبدأ «الاستقلالية»، أما الكرامة فتعني العيش في أمن وكرامة ومعاملة منصفة.' },
+            { id: 5, type: 'tf', text: 'تُقدم الرعاية الصحية للمسنين من خلال مستويين: الرعاية الصحية الأولية وخدمات طب الشيخوخة.', correctAnswer: 'true', explanation: 'صواب — وتضم خدمات طب الشيخوخة طاقماً متعدد التخصصات (الطبيب والممرضة والأخصائي الاجتماعي).' },
+            { id: 6, type: 'tf', text: 'صدر الإعلان العالمي لحقوق الإنسان عام 1948، ووثيقة هلسنكي الختامية عام 1975.', correctAnswer: 'true', explanation: 'صواب — كما صدر قانون رعاية المسنين الأمريكي 1978 والميثاق الأفريقي 1981.' },
+            { id: 7, type: 'tf', text: '«النكوص» عند المسنين يعني إسراف بعضهم في العناية بمظهرهم الخارجي وتقليد الشباب.', correctAnswer: 'true', explanation: 'صواب — النكوص أحد المشكلات النفسية التي تظهر لدى بعض كبار السن.' },
+            { id: 8, type: 'tf', text: '«مشكلة التصابي» تعني وصول المرأة إلى سن اليأس وانقطاع الحيض.', correctAnswer: 'false', explanation: 'خطأ — سن اليأس هو «مشكلة القعود»، أما «التصابي» فيتمثل في زواج المسن من فتاة صغيرة في سن أولاده.' },
+            { id: 9, type: 'tf', text: 'الأسباب البيئية لمشكلات المسنين تشمل التقاعد وما يرتبط به من نقص في الدخل.', correctAnswer: 'true', explanation: 'صواب — أسباب المشكلات 3: حيوية (ضعف جسمي)، نفسية (فهم خاطئ)، وبيئية (التقاعد والدخل).' },
+            { id: 10, type: 'tf', text: 'المجال «المؤسسي» للإساءة يشير إلى الألفاظ البذيئة التي يسمعها كبار السن في مؤسسات الرعاية.', correctAnswer: 'true', explanation: 'صواب — مجالات الإساءة 3: عائلي، مؤسسي، وذاتي.' },
+            { id: 11, type: 'tf', text: '«التقاعد الإجباري» هو ترك الإنسان العمل قبل بلوغ سن المعاش القانوني لرغبته الشخصية.', correctAnswer: 'false', explanation: 'خطأ — ترك العمل وفقاً لسن المعاش هو «التقاعد الإجباري»، أما قبله فهو «التقاعد الاختياري».' },
+            { id: 12, type: 'tf', text: 'تمر عملية التقاعد بست مراحل تبدأ بمرحلة ما قبل التقاعد وتنتهي بالمرحلة النهائية.', correctAnswer: 'true', explanation: 'صواب — المراحل الـ 6: ما قبل التقاعد، السعادة، الانسحاب، إعادة التوجيه، الاستقرار، النهائية.' },
+            { id: 13, type: 'tf', text: 'في «مرحلة السعادة» بعد التقاعد يشعر المتقاعد بالتشاؤم وبطء إيقاع الحياة.', correctAnswer: 'false', explanation: 'خطأ — التشاؤم وبطء إيقاع الحياة يحدث في «مرحلة الانسحاب»، أما مرحلة السعادة فتتميز بحسن الحال.' },
+            { id: 14, type: 'tf', text: '«التوافق البيولوجي» هو ما يتعلق بالتنظيم النفسي الذاتي الشخصي للمسن.', correctAnswer: 'true', explanation: 'صواب — من أنواع التوافق الـ 6: اجتماعي، بيولوجي، نفسي، أسري، زواجي، ومهني.' },
+            { id: 15, type: 'tf', text: 'من خصائص عملية التكيف أنها مستمرة ما بقيت الحياة وتتأثر بالعوامل الوراثية.', correctAnswer: 'true', explanation: 'صواب — كما تتم بإرادة المسن ورغبته وترتبط بدرجة صحته النفسية.' },
+
+            // اختيار من متعدد (15) — تتضمن الأسئلة الرسمية 6–12 من المذكرة
+            { id: 16, type: 'mcq', text: 'ضمانات تحدد للمسن باعتباره عضواً في المجتمع في ضوء ما تقرره الشرائع السماوية والبشرية:', options: ['حقوق المسنين', 'خصائص المسنين', 'جميع ما سبق'], correctAnswer: 0, explanation: 'تعريف حقوق المسنين (سؤال رسمي من المذكرة).' },
+            { id: 17, type: 'mcq', text: 'هي مجموعة من التغيرات الجسمية والنفسية التي تؤثر بشكل ما على تكيف المسن الشخصي والاجتماعي:', options: ['مشكلات المسنين', 'حقوق المسنين', 'جميع ما سبق'], correctAnswer: 0, explanation: 'تعريف مشكلات المسنين (سؤال رسمي من المذكرة).' },
+            { id: 18, type: 'mcq', text: 'سوء التصرف المالي في الملكية الخاصة بالمسن (والاحتيال والتلاعب):', options: ['الاستغلال المالي', 'الاستغلال النفسي', 'جميع ما سبق'], correctAnswer: 0, explanation: 'الاستغلال المالي هو سوء التصرف في ملكية المسن (سؤال رسمي من المذكرة).' },
+            { id: 19, type: 'mcq', text: 'النشاط الذي يبذله الكائن الحي للمواءمة بين مطالبه ومطالب بيئته:', options: ['التوافق', 'الصراع', 'جميع ما سبق'], correctAnswer: 0, explanation: 'تعريف التوافق (سؤال رسمي من المذكرة).' },
+            { id: 20, type: 'mcq', text: 'يرى أن توافق المسن عملية فردية تبدأ وتنتهي بالمسن ذاته:', options: ['الاتجاه الفردي', 'الاتجاه الجماعي', 'جميع ما سبق'], correctAnswer: 0, explanation: 'الاتجاه الفردي يرى التوافق عملية فردية (سؤال رسمي من المذكرة).' },
+            { id: 21, type: 'mcq', text: 'يتصل بقدرة المسن على التواصل مع الآخرين:', options: ['التوافق الاجتماعي للمسن', 'المساندة', 'جميع ما سبق'], correctAnswer: 0, explanation: 'التوافق الاجتماعي يرتبط بالقدرة على التواصل (سؤال رسمي من المذكرة).' },
+            { id: 22, type: 'mcq', text: 'يعني تفاعلاً مستمراً بين الشخص وبيئته فكلاً منهما يفرض مطالبه على الآخر:', options: ['التكيف', 'المساندة', 'جميع ما سبق'], correctAnswer: 0, explanation: 'تعريف التكيف (سؤال رسمي من المذكرة).' },
+            { id: 23, type: 'mcq', text: 'أجلّ وأسمى ترويح عرفته الإنسانية للمسنين في المنهج هو:', options: ['الحب في الله عز وجل', 'السفر فقط', 'الألعاب الإلكترونية'], correctAnswer: 0, explanation: 'ورد حرفياً في الاحتياجات الترويحية للمسنين بالمنهج.' },
+            { id: 24, type: 'mcq', text: 'الوسواس القهري والاكتئاب والكبت تُصنّف ضمن المشكلات:', options: ['النفسية', 'الدينية', 'الصحية'], correctAnswer: 0, explanation: 'جميعها من أهم المشكلات النفسية التي يعاني منها كبار السن.' },
+            { id: 25, type: 'mcq', text: 'البارانويا وبطء التفكير وضعف الذاكرة تُصنّف ضمن المشكلات:', options: ['العقلية', 'الدينية', 'الاجتماعية'], correctAnswer: 0, explanation: 'تُعد من أهم الأمراض والمشكلات العقلية عند المسنين.' },
+            { id: 26, type: 'mcq', text: 'صدر الميثاق الأفريقي لحقوق الإنسان والشعوب عام:', options: ['1981', '1948', '1994'], correctAnswer: 0, explanation: 'الميثاق الأفريقي 1981، الإعلان العالمي 1948، إعلان الأمم المتحدة 1994.' },
+            { id: 27, type: 'mcq', text: 'المبدأ الذي ينص على تمكين كبار السن من فرص تنمية إمكاناتهم والاستفادة من موارد المجتمع:', options: ['تحقيق الذات', 'الاستقلالية', 'الرعاية'], correctAnswer: 0, explanation: 'مبدأ تحقيق الذات هو الرابع ضمن مبادئ الأمم المتحدة الخمسة.' },
+            { id: 28, type: 'mcq', text: 'إجبار المسن على ترك منزله يندرج ضمن سبب:', options: ['انتهاك الحقوق', 'الإهمال السلبي', 'الاستغلال المالي'], correctAnswer: 0, explanation: 'من صور انتهاك الحقوق إجبار المسن على ترك منزله.' },
+            { id: 29, type: 'mcq', text: 'المرحلة الرابعة من مراحل التقاعد وتعتمد على خبرة المتقاعد في اختيار بدائل واقعية هي:', options: ['إعادة التوجيه (التبصر)', 'الانسحاب', 'السعادة'], correctAnswer: 0, explanation: 'إعادة التوجيه أو التبصر تأتي بعد الانسحاب وقبل الاستقرار.' },
+            { id: 30, type: 'mcq', text: 'من أسباب مشكلات المعالجة الدوائية لدى المسنين:', options: ['تعدد الأمراض وكثرة الأدوية وإساءة استعمالها', 'نقص أوقات الفراغ', 'كثرة الأندية'], correctAnswer: 0, explanation: 'تعدد الأمراض ووصف أدوية كثيرة يجعل إساءة استعمال الدواء أمراً شائعاً.' },
+
+            // مقالي (2)
+            { id: 31, type: 'essay', text: 'اذكر مبادئ الأمم المتحدة الخمسة لحقوق كبار السن الصادرة عام 1991 مع شرح مختصر لكل مبدأ.', explanation: '1) الاستقلالية: توفير غذاء وماء ومأوى وفرصة عمل. 2) المشاركة: دمج المسن في المجتمع وخدمة المجتمع المحلي. 3) الرعاية: الاستفادة من رعاية الأسرة والرعاية الصحية. 4) تحقيق الذات: تنمية الإمكانات والاستفادة من موارد المجتمع. 5) الكرامة: العيش في أمن وكرامة ومعاملة منصفة دون تمييز.' },
+            { id: 32, type: 'essay', text: 'تحدث عن مراحل التقاعد الست موضحاً الفرق بين التقاعد الإجباري والتقاعد الاختياري.', explanation: 'المراحل الست: 1) ما قبل التقاعد (فترة مبكرة وفترة ثانية). 2) السعادة (حسن الحال). 3) الانسحاب (بطء الإيقاع والتشاؤم). 4) إعادة التوجيه/التبصر (اختيار بدائل واقعية). 5) الاستقرار. 6) المرحلة النهائية. الإجباري: ترك العمل وفقاً لسن المعاش القانوني. الاختياري: ترك العمل قبل سن المعاش لأسباب مثل وجود موارد مالية أو عمل آخر أو طلب الراحة.' }
+        ];
+    </script>
+    <script src="../../shared/exam.js"></script>
+</body>
+
+</html>

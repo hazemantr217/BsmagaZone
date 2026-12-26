@@ -41,6 +41,16 @@ async function seedCatalog() {
       sort_order: 1
     },
     {
+      slug: 'y4-t2',
+      year_number: 4,
+      term_number: 2,
+      title_ar: 'الفرقة الرابعة — الترم الثاني',
+      short_label_ar: 'الترم الثاني',
+      is_archived: false,
+      is_default: false,
+      sort_order: 2
+    },
+    {
       slug: 'y3-t2',
       year_number: 3,
       term_number: 2,
@@ -48,7 +58,7 @@ async function seedCatalog() {
       short_label_ar: 'ثالثة — ترم 2',
       is_archived: true,
       is_default: false,
-      sort_order: 2
+      sort_order: 3
     },
     {
       slug: 'y3-t1',
@@ -58,7 +68,7 @@ async function seedCatalog() {
       short_label_ar: 'ثالثة — ترم 1',
       is_archived: true,
       is_default: false,
-      sort_order: 3
+      sort_order: 4
     }
   ];
 
@@ -95,7 +105,7 @@ async function seedCatalog() {
     { slug: 'research-1', title_ar: 'البحث في الخدمة الاجتماعية 1', icon: 'fas fa-search', theme: 'theme-orange', hub_url: 'term1/research1/index.html', capsule_url: 'term1/research1/index.html', summary: 'امتحان تفاعلي شامل', sort: 2, soon: false, exams: ['term1/research1/index.html'] },
     { slug: 'communities', title_ar: 'العمليات المهنية للعمل مع المجتمعات', icon: 'fas fa-city', theme: 'theme-orange', hub_url: 'term1/communities/index.html', capsule_url: 'term1/communities/index.html', summary: 'امتحان تفاعلي شامل', sort: 3, soon: false, exams: ['term1/communities/index.html'] },
     { slug: 'individuals', title_ar: 'العمليات المهنية للعمل مع الأفراد', icon: 'fas fa-user', theme: 'theme-orange', hub_url: 'term1/individuals/index.html', capsule_url: 'term1/individuals/index.html', summary: 'امتحان تفاعلي شامل', sort: 4, soon: false, exams: ['term1/individuals/index.html'] },
-    { slug: 'elderly-care', title_ar: 'الخدمة الاجتماعية في مجال رعاية المسنين', icon: 'fas fa-heart', theme: 'theme-orange', hub_url: null, capsule_url: null, summary: 'قريباً', sort: 5, soon: true, exams: [] },
+    { slug: 'elderly-care', title_ar: 'الخدمة الاجتماعية في مجال رعاية المسنين', icon: 'fas fa-heart', theme: 'theme-orange', hub_url: 'term1/elderly_care/index.html', capsule_url: 'term1/elderly_care/الخريطة_الذهنية.html', summary: '3 امتحانات تفاعلية', sort: 5, soon: false, exams: ['term1/elderly_care/امتحان1.html', 'term1/elderly_care/امتحان2.html', 'term1/elderly_care/امتحان3.html'] },
     { slug: 'groups', title_ar: 'العمليات المهنية للعمل مع الجماعات', icon: 'fas fa-users', theme: 'theme-orange', hub_url: 'term1/groups/index.html', capsule_url: 'term1/groups/الخريطة_الذهنية.html', summary: '4 امتحانات تفاعلية', sort: 6, soon: false, exams: ['term1/groups/امتحان1.html', 'term1/groups/امتحان2.html', 'term1/groups/امتحان3.html', 'term1/groups/امتحان4.html'] },
     { slug: 'planning', title_ar: 'التخطيط للرعاية الاجتماعية', icon: 'fas fa-tasks', theme: 'theme-orange', hub_url: 'term1/planning/index.html', capsule_url: 'term1/planning/index.html', summary: 'امتحان تفاعلي + قديم', sort: 7, soon: false, exams: ['term1/planning/index.html', 'term1/planning/امتحان_قديم.html'] }
   ];

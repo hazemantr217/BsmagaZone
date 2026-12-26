@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الخدمة الاجتماعية في مجال رعاية المسنين — كبسولة المراجعة</title>
+    <link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link rel="stylesheet" href="../../shared/styles.css">
+    <style>
+        .cap-header {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            background: var(--surface-color);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 14px;
+        }
+        .cap-header-inner {
+            max-width: 980px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .cap-title {
+            flex: 1;
+            min-width: 180px;
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+        .cap-title span {
+            color: var(--primary-color);
+        }
+        .cap-wrap {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 18px 14px 50px;
+        }
+        .cap-search {
+            width: 100%;
+            min-height: 44px;
+            border-radius: 50px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+            color: var(--text-color);
+            padding: 10px 18px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem;
+            margin-bottom: 14px;
+        }
+        .cap-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .cap-tab {
+            min-height: 44px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+            color: var(--text-color);
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .cap-tab.active, .cap-tab:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #fff;
+        }
+        .cap-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 14px;
+        }
+        .cap-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid var(--primary-color);
+            border-radius: 14px;
+            padding: 16px;
+            line-height: 1.75;
+        }
+        .cap-card.green { border-right-color: var(--success-color); }
+        .cap-card.blue { border-right-color: var(--info-color); }
+        .cap-card.gold { border-right-color: var(--warning-color); }
+        .cap-card h3 {
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        .cap-card.green h3 { color: var(--success-color); }
+        .cap-card.blue h3 { color: var(--info-color); }
+        .cap-card.gold h3 { color: var(--warning-color); }
+        .cap-card ul {
+            padding-right: 18px;
+            font-size: 0.92rem;
+        }
+        .cap-card li { margin-bottom: 5px; }
+        .cap-table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-top: 8px;
+        }
+        .cap-table {
+            width: 100%;
+            min-width: 480px;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+        .cap-table th, .cap-table td {
+            border: 1px solid var(--border-color);
+            padding: 9px 10px;
+            text-align: right;
+            vertical-align: top;
+        }
+        .cap-table th {
+            background: rgba(230, 126, 34, 0.16);
+            font-weight: 800;
+        }
+        .cap-badge {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: rgba(230, 126, 34, 0.18);
+            color: var(--primary-color);
+            margin: 2px;
+        }
+        .cap-section { display: none; }
+        .cap-section.active { display: block; animation: slideUp 0.25s ease; }
+        .cap-cta-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 24px;
+            justify-content: center;
+        }
+        .cap-cta {
+            min-height: 44px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #fff;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        body.light-mode .cap-card {
+            background: #ffffff;
+            color: #1a202c;
+        }
+        @media (max-width: 480px) {
+            .cap-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="cap-header">
+        <div class="cap-header-inner">
+            <a href="index.html" class="back-btn" title="العودة للمادة" aria-label="العودة للمادة">
+                <i class="fas fa-arrow-right"></i>
+            </a>
+            <div class="cap-title">كبسولة المراجعة: <span>رعاية المسنين</span></div>
+            <button type="button" class="back-btn" onclick="cycleTheme()" title="تغيير المظهر" aria-label="تغيير المظهر">
+                <i class="fas fa-palette"></i>
+            </button>
+        </div>
+    </div>
+
+    <main class="cap-wrap">
+        <input type="text" id="cap-search" class="cap-search" placeholder="ابحث سريعاً عن فصل، نظرية، تاريخ، أو تعريف (مثال: هافغورست، الكهل، 1975)..." oninput="filterCapsule(this.value)">
+
+        <div class="cap-tabs" role="tablist">
+            <button class="cap-tab active" onclick="showTab('all', this)">الكل (ليلة الامتحان)</button>
+            <button class="cap-tab" onclick="showTab('ch1', this)">ف1: المفاهيم والخصائص</button>
+            <button class="cap-tab" onclick="showTab('ch2', this)">ف2: النظريات (17)</button>
+            <button class="cap-tab" onclick="showTab('ch3', this)">ف3: الاحتياجات والحقوق</button>
+            <button class="cap-tab" onclick="showTab('ch4', this)">ف4: المشكلات والقضايا</button>
+            <button class="cap-tab" onclick="showTab('ch5', this)">ف5: الرعاية والمؤسسات</button>
+            <button class="cap-tab" onclick="showTab('ch6', this)">ف6: دور الخدمة الاجتماعية</button>
+            <button class="cap-tab" onclick="showTab('dates', this)">أرقام وتواريخ مهمة</button>
+        </div>
+
+        <!-- الفصل الأول -->
+        <section class="cap-section active" data-tab="ch1">
+            <div class="cap-grid">
+                <div class="cap-card">
+                    <h3>مراحل كبر السن لغوياً (سؤال امتحان مضمون)</h3>
+                    <div class="cap-table-wrap">
+                        <table class="cap-table">
+                            <thead><tr><th>المرحلة</th><th>الفئة العمرية</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>الكهل</strong></td><td>من 60 إلى 75 عاماً</td></tr>
+                                <tr><td><strong>الشيخ</strong></td><td>من 75 إلى 85 عاماً</td></tr>
+                                <tr><td><strong>الهرم</strong></td><td>85 عاماً فأكثر</td></tr>
+                                <tr><td><strong>المعمر</strong></td><td>من بلغ سن المائة (100+)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style="margin-top:8px;"><strong>المسن قانونياً:</strong> كل من تخطى عمره <strong>65 عاماً فأكثر</strong>.<br>
+                    <strong>المتقاعد:</strong> من ترك وظيفته إجبارياً (سن التقاعد) أو اختيارياً (ظروف صحية).</p>
+                </div>
+
+                <div class="cap-card green">
+                    <h3>أنماط المتقاعدين الـ 5</h3>
+                    <ul>
+                        <li><strong>النمط الناضج:</strong> يقبل التقاعد بسهولة دون ندم على ما فات.</li>
+                        <li><strong>أصحاب المقعد الهزاز:</strong> يرحبون بالتقاعد كمرحلة استرخاء.</li>
+                        <li><strong>ذوو الدروع:</strong> أسلوب حياة منظم بالنشاط للدفاع ضد التقدم في العمر.</li>
+                        <li><strong>الغاضبون:</strong> لا يقبلون فكرة الكبر ويلومون الآخرين.</li>
+                        <li><strong>كارهو أنفسهم:</strong> يلومون أنفسهم على كل فشل لحق بهم.</li>
+                    </ul>
+                </div>
+
+                <div class="cap-card blue">
+                    <h3>خصائص المسنين الـ 4</h3>
+                    <ul>
+                        <li><strong>الجسمية:</strong> مرتبطة بالأجهزة الفسيولوجية/العضوية (ضعف، بطء، أمراض مزمنة، تغيرات كلى/هضم/دم، انحناء ظهر).</li>
+                        <li><strong>العقلية:</strong> قدرة على التعلم، ضعف الذاكرة/النسيان، بطء الملاحقة، زيادة التخيّل، الزهايمر، وتكامل المتناقضات.</li>
+                        <li><strong>النفسية:</strong> انعدام الأمن، الفتور والملل، ذهان الشيخوخة، العصبية، التعصب للماضي، الشك، العناد.</li>
+                        <li><strong>الاجتماعية:</strong> انسحاب اجتماعي، انشغال بالحياة الخاصة، عزلة، صعوبة الاندماج، فقدان الأمن الاجتماعي.</li>
+                    </ul>
+                </div>
+
+                <div class="cap-card gold">
+                    <h3>أنماط التوافق الاجتماعي ومجالات الشيخوخة</h3>
+                    <ul>
+                        <li><strong>النمط المتكامل:</strong> تفاعل إيجابي وتنظيم للحياة والبحث عن أدوار جديدة.</li>
+                        <li><strong>النمط المضطرب:</strong> قلة تعاني من الضغوط وأمراض الشيخوخة غير العادية.</li>
+                        <li><strong>مجالات الشيخوخة (5):</strong> التوافق الاجتماعي، الأسرة، الاندماج في المجتمع، النشاط والعمل، العلاقات الاجتماعية.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- الفصل الثاني -->
+        <section class="cap-section active" data-tab="ch2" style="margin-top:16px;">
+            <div class="cap-grid">
+                <div class="cap-card">
+                    <h3>ملخص سريع لنظريات الشيخوخة (1–9)</h3>
+                    <ul>
+                        <li><strong>الشخصية والتوافق:</strong> المسنون الناجحون 3 فئات (الناضجون، الكراسي الهزازة، المدرعون) مقابل (الغاضبون، كارهو النفس).</li>
+                        <li><strong>الأزمة:</strong> يتأزم المسن بتخليه عن أدواره؛ نمطان: <em>العادي</em> (نشط ويزداد قلقه) و<em>اللامبالي</em> (ينكفئ حفاظاً على ذاته).</li>
+                        <li><strong>النشاط (روبرت هافغورست 1963):</strong> النشاط الاجتماعي أساس الرضا؛ المقاومة للانسحاب تعزز السعادة.</li>
+                        <li><strong>الاستمرار:</strong> يميل المسن لجعل حياته مشابهة لما قبل الشيخوخة.</li>
+                        <li><strong>التبادل الاجتماعي:</strong> العلاقات تقوم على الأخذ والعطاء والتكلفة والعائد.</li>
+                        <li><strong>الانفصالية:</strong> انسحاب تدريجي متبادل بين المسن والمجتمع — <em>انتقدها (دود)</em> لأن الانفصال ليس برضا متبادل.</li>
+                        <li><strong>الأقلية المحرومة (بارون):</strong> كبار السن عرضة للتمييز (مفهوم التعصب ضد الكبار).</li>
+                        <li><strong>الاعتماد المتبادل:</strong> قوة العلاقة تعتمد على مشاعر المعتمدين والمعتمد عليهم.</li>
+                        <li><strong>التعلم الاجتماعي:</strong> التنشئة الخاطئة قد تسبب سوء المعاملة وعدم التقدير.</li>
+                    </ul>
+                </div>
+
+                <div class="cap-card green">
+                    <h3>ملخص سريع لنظريات الشيخوخة (10–17)</h3>
+                    <ul>
+                        <li><strong>الدور:</strong> التكيف يعتمد على تقبل تغير الأدوار الاجتماعية مع الكبر.</li>
+                        <li><strong>العجز والقوة:</strong> ضعف المسن وعجزه يعرضه للاضطهاد والتحجيم؛ قد يثير رد فعل انتقامي من أخطاء الماضي.</li>
+                        <li><strong>العنف العائلي (نهاية السبعينات):</strong> معظم الإساءة والإهمال يحدث داخل الأسرة بسبب الضغوط والتكاليف والتوتر العائلي.</li>
+                        <li><strong>النوع الاجتماعي (النسوية):</strong> النساء المسنات أكثر عرضة لسوء المعاملة.</li>
+                        <li><strong>التحرر من الالتزامات:</strong> انسحاب عام، حتمي، داخلي، شرط للتوافق الناجح، ومتزايد.</li>
+                        <li><strong>النفسية (إريكسون + بيك):</strong> الشيخوخة آخر مراحل النمو النفسي؛ وأنماط <em>بيك</em> (من 60 حتى النهاية): الحكمة فوق القوة، تغير الجنس، المرونة العاطفية والعقلية.</li>
+                        <li><strong>فك الاشتباك/الانسحاب:</strong> تحرر من العلاقات يبدأ من المسن مع انتقال الاستجابة نحو الداخل.</li>
+                        <li><strong>التنموية:</strong> نقاط التحول العاطفي تنهي مرحلة لتبدأ أخرى.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- الفصل الثالث -->
+        <section class="cap-section active" data-tab="ch3" style="margin-top:16px;">
+            <div class="cap-grid">
+                <div class="cap-card blue">
+                    <h3>احتياجات المسنين الـ 7</h3>
+                    <p>
+                        <span class="cap-badge">1. اقتصادية</span>
+                        <span class="cap-badge">2. اجتماعية</span>
+                        <span class="cap-badge">3. صحية</span>
+                        <span class="cap-badge">4. ترويحية</span>
+                        <span class="cap-badge">5. سكنية</span>
+                        <span class="cap-badge">6. ثقافية</span>
+                        <span class="cap-badge">7. نفسية</span>
+                    </p>
+                    <ul style="margin-top:8px;">
+                        <li><strong>تعريف حقوق المسن:</strong> ضمانات تحدد للمسن باعتباره عضواً في المجتمع في ضوء الشرائع السماوية والتشريعات الوضعية.</li>
+                        <li><strong>مستويات الرعاية الصحية:</strong> (أ) الرعاية الصحية الأولية، (ب) خدمات طب الشيخوخة (طقم متعدد التخصصات: طبيب + ممرضة + أخصائي اجتماعي).</li>
+                    </ul>
+                </div>
+
+                <div class="cap-card gold">
+                    <h3>مبادئ الأمم المتحدة الـ 5 لحقوق كبار السن (1991)</h3>
+                    <ul>
+                        <li><strong>1. الاستقلالية:</strong> غذاء وماء ومأوى وفرصة عمل.</li>
+                        <li><strong>2. المشاركة:</strong> الاندماج وخدمة المجتمع المحلي.</li>
+                        <li><strong>3. الرعاية:</strong> الاستفادة من رعاية الأسرة والرعاية الصحية.</li>
+                        <li><strong>4. تحقيق الذات:</strong> فرص تنمية الإمكانات والاستفادة من موارد المجتمع.</li>
+                        <li><strong>5. الكرامة:</strong> العيش في أمن وكرامة ومعاملة منصفة دون تمييز.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- الفصل الرابع -->
+        <section class="cap-section active" data-tab="ch4" style="margin-top:16px;">
+            <div class="cap-grid">
+                <div class="cap-card">
+                    <h3>مشكلات المسنين الـ 7</h3>
+                    <ul>
+                        <li><strong>صحية:</strong> تصلب شرايين، سكر، ضغط، مفاصل، سوء تغذية.</li>
+                        <li><strong>نفسية:</strong> اكتئاب (قد يدفع للانتحار)، شعور بالذنب، قلق، <em>نكوص</em> (تقليد الشباب)، فقدان التكيف، <em>كبت</em>، وسواس قهري.</li>
+                        <li><strong>عاطفية وجنسية:</strong> <em>تصابي</em> (زواج المسن من فتاة صغيرة)، <em>قعود</em> (سن اليأس)، عنوسة/عزوبية.</li>
+                        <li><strong>عقلية:</strong> ضعف ذاكرة، نسيان، بطء تفكير، <em>بارانويا</em>.</li>
+                        <li><strong>دينية:</strong> نقص الكتب الدينية وأماكن العبادة المناسبة.</li>
+                        <li><strong>وقت الفراغ + المعالجة الدوائية:</strong> فراغ كبير وإساءة استعمال الأدوية لتعدد الأمراض.</li>
+                    </ul>
+                </div>
+
+                <div class="cap-card green">
+                    <h3>القضايا الـ 4 المرتبطة بالمسنين</h3>
+                    <ul>
+                        <li><strong>1. سوء المعاملة:</strong> إهمال، إساءة بدنية، جنسية، انتهاك حقوق، <em>استغلال مالي</em> (سوء تصرف في الملكية واحتيال). المجالات: <em>عائلي، مؤسسي، ذاتي</em>.</li>
+                        <li><strong>2. التقاعد (6 مراحل):</strong> (1) ما قبل التقاعد (فترة مبكرة/ثانية)، (2) السعادة، (3) الانسحاب، (4) إعادة التوجيه/التبصر، (5) الاستقرار، (6) المرحلة النهائية. نوعان: إجباري واختياري.</li>
+                        <li><strong>3. التوافق:</strong> مواءمة بين مطالب الكائن ومطالب بيئته. الاتجاهات: فردي، اجتماعي، تكاملي. الأنواع (6): اجتماعي، بيولوجي، نفسي، أسري، زواجي، مهني وعملي.</li>
+                        <li><strong>4. التكيف:</strong> تفاعل مستمر بين الشخص وبيئته لتحقيق أهدافه وتخفيض التوتر.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- الفصل الخامس -->
+        <section class="cap-section active" data-tab="ch5" style="margin-top:16px;">
+            <div class="cap-grid">
+                <div class="cap-card">
+                    <h3>عمليات رعاية المسنين الـ 5</h3>
+                    <ul>
+                        <li><strong>المساندة:</strong> دعم نفسي واجتماعي (تفعل: الابتسامة/الإحسان | لا تفعل: لا تتذمر/لا تنهرهما).</li>
+                        <li><strong>التشجيع:</strong> تحفيز المسن على ممارسة أدواره واحترام رأيه.</li>
+                        <li><strong>المساعدة:</strong> دعم مالي (مال، حج وعمرة، علاج، سداد ديون، مصاريف المعيشة).</li>
+                        <li><strong>الحماية:</strong> وقاية المسن من كل ما يؤذيه في نفسه وماله وعرضه ودينه.</li>
+                        <li><strong>الخدمة:</strong> رعاية المسن المقعد أو العاجز عن قضاء حاجاته الأساسية.</li>
+                    </ul>
+                </div>
+
+                <div class="cap-card blue">
+                    <h3>أهم أنواع المؤسسات الـ 15</h3>
+                    <ul>
+                        <li><strong>الدور الإيوائية:</strong> 60+ سنة، خالٍ من الأمراض المعدية (مجاناً أو بأجر متدرج).</li>
+                        <li><strong>أندية المسنين:</strong> مراكز نهارية (بدأتها الوزارة عام <strong>1977</strong>).</li>
+                        <li><strong>مشروع الأسر المضيفة:</strong> استضافة بأجر شهري؛ رجل 60+ / سيدة 50+؛ تجريبي في 5 محافظات (القاهرة، الإسكندرية، الجيزة، القليوبية، السويس).</li>
+                        <li><strong>جليس المسن:</strong> مؤهل متوسط + تدريب <strong>6 أشهر</strong> (مع جمعية تدعيم الأسرة والهلال الأحمر).</li>
+                        <li><strong>مكاتب خدمة المسنين:</strong> وجبات ورعاية منزلية (~<strong>27</strong> مكتباً).</li>
+                        <li><strong>أخرى:</strong> التأمين الاجتماعي، العلاج الطبيعي (~<strong>30</strong> وحدة)، البريد، اللجنة العليا، المعاهد القومية، مركز حلوان، مراكز الأبحاث، الجمعية العامة، بنك ناصر، المستشفيات المتخصصة.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- الفصل السادس -->
+        <section class="cap-section active" data-tab="ch6" style="margin-top:16px;">
+            <div class="cap-grid">
+                <div class="cap-card green">
+                    <h3>مراحل الخدمة الاجتماعية مع المسنين (3)</h3>
+                    <ul>
+                        <li><strong>1. الخدمات الأهلية العلاجية:</strong> تعامل مع موارد تقليدية دون ضمان الاستخدام (علّل تأخرها "براون وأودي").</li>
+                        <li><strong>2. الخدمات الإنسانية المتكاملة:</strong> استشارة، جماعة اجتماعية، وتخطيط مجتمعي.</li>
+                        <li><strong>3. التأثير في السياسة:</strong> تطوير الخدمات والسياسات والتخطيط للمدافعة (مؤتمر البيت الأبيض <strong>1971</strong>).</li>
+                    </ul>
+                </div>
+
+                <div class="cap-card gold">
+                    <h3>دور الطرق الـ 3 للخدمة الاجتماعية</h3>
+                    <ul>
+                        <li><strong>خدمة الفرد:</strong> في دور الإيواء نوعان من السجلات: <em>ملف إداري</em> (مستندات الحالة) و<em>ملف اجتماعي</em> (بحث اجتماعي، صحيفة استقبال، استمارة تتبع، صحية، نفسية، كارت العهدة).</li>
+                        <li><strong>خدمة الجماعة:</strong> 4 أنشطة: <em>رياضي</em> (مشي)، <em>اجتماعي</em> (رحلات/تسلية)، <em>فني</em> (حفلات/رسم/موسيقى)، <em>ثقافي</em> (ندوات/محاضرات/مجلات حائط).</li>
+                        <li><strong>تنظيم المجتمع:</strong> أدوار المنظم الـ 4: <em>الممكّن، المدافع، المنسق، المخطط</em> + أنشطة <em>إليزابيث هيتمان</em> الـ 6.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- أرقام وتواريخ مهمة -->
+        <section class="cap-section active" data-tab="dates" style="margin-top:16px;">
+            <div class="cap-card">
+                <h3>جدول التواريخ والأرقام الذهبية لليلة الامتحان</h3>
+                <div class="cap-table-wrap">
+                    <table class="cap-table">
+                        <thead><tr><th>السنة / الرقم</th><th>الدلالة في المنهج</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>1835</strong></td><td>إنشاء وزارة الأوقاف (بداية الشكل الرسمي للرعاية في مصر)</td></tr>
+                            <tr><td><strong>1929 / 1931</strong></td><td>حركة المحلات الاجتماعية (الرواد 1929) / أول مجلة اجتماعية بالقاهرة (1931)</td></tr>
+                            <tr><td><strong>1930 / 1937</strong></td><td>الجمعية المصرية للدراسات الاجتماعية (1930) / أول مدرسة للخدمة الاجتماعية (1937)</td></tr>
+                            <tr><td><strong>1948 / 1950</strong></td><td>الإعلان العالمي لحقوق الإنسان (1948) / أول قانون ضمان اجتماعي بمصر (1950)</td></tr>
+                            <tr><td><strong>1963</strong></td><td>نظرية النشاط (روبرت هافغورست)</td></tr>
+                            <tr><td><strong>1971</strong></td><td>مؤتمر البيت الأبيض والمسنين</td></tr>
+                            <tr><td><strong>1975</strong></td><td>وثيقة هلسنكي الختامية + قانون التأمين الاجتماعي المصري رقم 79 لسنة 1975</td></tr>
+                            <tr><td><strong>1977 / 1978</strong></td><td>إنشاء أندية المسنين بمصر (1977) / قانون رعاية المسنين الأمريكي (1978)</td></tr>
+                            <tr><td><strong>1980 / 1981</strong></td><td>قانون التأمين الشامل رقم 112 (1980) / الميثاق الأفريقي وقرار 77 لتخفيضات أصحاب المعاشات (1981)</td></tr>
+                            <tr><td><strong>1988 / 1991</strong></td><td>قسم طب وصحة المسنين بعين شمس (1988) / مبادئ الأمم المتحدة الـ 5 (1991)</td></tr>
+                            <tr><td><strong>1994 / 2001</strong></td><td>إعلان الأمم المتحدة (1994) / استراتيجية الشيخوخة وتشريعات الدول العربية (2001)</td></tr>
+                            <tr><td><strong>25% → 50%</strong></td><td>تخفيض السكك الحديدية (25% ثم 50%)، المسارح والمتاحف والمعارض (50%)، الطيران (5% دولي، 10% داخلي)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <div class="cap-cta-bar">
+            <a href="امتحان1.html" class="cap-cta"><i class="fas fa-play"></i> ابدأ الامتحان الأول (ف1–ف2)</a>
+            <a href="امتحان2.html" class="cap-cta"><i class="fas fa-play"></i> الامتحان الثاني (ف3–ف4)</a>
+            <a href="امتحان3.html" class="cap-cta"><i class="fas fa-play"></i> الامتحان الثالث (ف5–ف6)</a>
+        </div>
+    </main>
+
+    <script>
+        const THEME_KEY = 'exam_theme';
+        const THEMES = ['', 'light-mode', 'pro-mode', 'contrast-mode'];
+        function applyTheme(name) {
+            document.body.classList.remove('light-mode', 'pro-mode', 'contrast-mode');
+            if (name) document.body.classList.add(name);
+            localStorage.setItem(THEME_KEY, name);
+        }
+        function cycleTheme() {
+            const cur = localStorage.getItem(THEME_KEY) || '';
+            const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+            applyTheme(next);
+        }
+        function showTab(tab, btn) {
+            document.querySelectorAll('.cap-tab').forEach((b) => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('.cap-section').forEach((sec) => {
+                sec.classList.toggle('active', tab === 'all' || sec.dataset.tab === tab);
+            });
+        }
+        function norm(s) {
+            return String(s || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase();
+        }
+        function filterCapsule(val) {
+            const q = norm(val).trim();
+            document.querySelectorAll('.cap-section').forEach((sec) => {
+                if (!q) { sec.style.display = ''; return; }
+                const match = norm(sec.textContent).includes(q);
+                sec.style.display = match ? 'block' : 'none';
+                if (match) sec.classList.add('active');
+            });
+            document.querySelectorAll('.cap-card').forEach((c) => {
+                c.style.display = (!q || norm(c.textContent).includes(q)) ? '' : 'none';
+            });
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme(localStorage.getItem(THEME_KEY) || '');
+        });
+    </script>
+</body>
+
+</html>
