@@ -1810,6 +1810,7 @@ footer {
 
 .btn-exam {
     background: linear-gradient(135deg, var(--primary-color), #d35400);
+    color: #ffffff;
 }
 
 .submenu-btn:hover {
@@ -2063,7 +2064,7 @@ footer.hub-footer {
     }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 440px) {
     #exam-interface {
         padding-top: 112px;
     }
