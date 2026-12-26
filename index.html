@@ -779,7 +779,7 @@
             <div class="bz-top-bar">
                 <button type="button" id="archive-toggle-btn" class="bz-archive-pill" onclick="toggleArchiveView()">
                     <i class="fas fa-archive"></i>
-                    <span>أرشيف الفرقة الثالثة</span>
+                    <span>أرشيف الفرقة الثالثة (<span dir="ltr">2025-2026</span>)</span>
                 </button>
             </div>
 
@@ -794,7 +794,7 @@
 
             <!-- Segmented Control Term Switcher: Archive (3rd Year — Term 1 & Term 2) -->
             <div class="term-switcher-wrapper" id="archive-switcher-wrap" style="display: none;">
-                <div class="term-switcher" role="tablist" aria-label="اختيار ترم أرشيف الفرقة الثالثة">
+                <div class="term-switcher" role="tablist" aria-label="اختيار ترم أرشيف الفرقة الثالثة 2025-2026">
                     <button id="btn-term1" class="term-tab-btn" role="tab" aria-selected="false" onclick="selectView('y3-t1')">
                         <span>الترم الأول</span>
                     </button>
@@ -1259,8 +1259,8 @@
             };
             const badgeText = {
                 'y4-t1': 'الفرقة الرابعة — الترم الأول',
-                'y3-t1': 'أرشيف الفرقة الثالثة — الترم الأول',
-                'y3-t2': 'أرشيف الفرقة الثالثة — الترم الثاني'
+                'y3-t1': 'أرشيف الفرقة الثالثة (<span dir="ltr">2025-2026</span>) — الترم الأول',
+                'y3-t2': 'أرشيف الفرقة الثالثة (<span dir="ltr">2025-2026</span>) — الترم الثاني'
             };
 
             clearSubjectSearch();
@@ -1285,7 +1285,7 @@
             if (arcBtn) {
                 arcBtn.innerHTML = isArchive
                     ? '<i class="fas fa-arrow-right"></i><span>الفرقة الرابعة</span>'
-                    : '<i class="fas fa-archive"></i><span>أرشيف الفرقة الثالثة</span>';
+                    : '<i class="fas fa-archive"></i><span>أرشيف الفرقة الثالثة (<span dir="ltr">2025-2026</span>)</span>';
             }
 
             localStorage.setItem('selected_view_v2', target);
