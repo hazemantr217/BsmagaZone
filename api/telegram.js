@@ -152,9 +152,24 @@ async function handleBotUpdate(sql, update) {
     return;
   }
 
-  // 2) Message handler (/start CODE or plain text code)
+  // 2) Message handler
   const msg = update?.message;
-  if (!msg || !msg.chat || msg.chat.type !== 'private') return;
+  if (!msg || !msg.chat) return;
+
+  // Auto-delete "joined" / "left" service messages in Groups & Supergroups
+  if (
+    (msg.chat.type === 'group' || msg.chat.type === 'supergroup') &&
+    (msg.new_chat_members || msg.left_chat_member)
+  ) {
+    try {
+      await tgCall('deleteMessage', { chat_id: msg.chat.id, message_id: msg.message_id });
+    } catch (err) {
+      console.error('tg delete service msg error:', err.message);
+    }
+    return;
+  }
+
+  if (msg.chat.type !== 'private') return;
 
   const chatId = msg.chat.id;
   const fromId = msg.from?.id ? Number(msg.from.id) : null;
