@@ -123,5 +123,6 @@ CREATE INDEX IF NOT EXISTS idx_study_events_created_at ON study_events(created_a
 INSERT INTO site_settings (setting_key, setting_value)
 VALUES
   ('announcement', '{"enabled":false,"text":"","type":"info"}'::jsonb),
-  ('ai_config', '{"enabled":true,"user_daily_limit":15,"global_daily_limit":500}'::jsonb)
+  ('ai_config', '{"enabled":true,"user_daily_limit":15,"global_daily_limit":500}'::jsonb),
+  ('welcome_popup', '{"enabled":false,"title":"عزيزي البصمجي ❤️","body":"أهلاً بك في بصمجة زون!\nبالتوفيق في امتحاناتك.","button_text":"حسناً","show_once":true,"confetti":false,"version":"1"}'::jsonb)
 ON CONFLICT (setting_key) DO NOTHING;

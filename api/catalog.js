@@ -13,7 +13,7 @@ export default async function handler(req, res) {
 
   try {
     const sql = neon(dbUrl);
-    const [terms, subjects, annRows] = await Promise.all([
+    const [terms, subjects, settingsRows] = await Promise.all([
       sql`
         SELECT id, slug, year_number, term_number, title_ar, short_label_ar, is_archived, is_default, sort_order
         FROM academic_terms
@@ -39,7 +39,9 @@ export default async function handler(req, res) {
         ORDER BY s.sort_order ASC, s.id ASC
       `,
       sql`
-        SELECT setting_value FROM site_settings WHERE setting_key = 'announcement' LIMIT 1
+        SELECT setting_key, setting_value
+        FROM site_settings
+        WHERE setting_key IN ('announcement', 'welcome_popup')
       `.catch(() => [])
     ]);
 
@@ -54,9 +56,12 @@ export default async function handler(req, res) {
       subjects: byTerm.get(t.id) || []
     }));
 
-    const announcement = annRows?.[0]?.setting_value || { enabled: false, text: '', type: 'info' };
+    const settingsMap = {};
+    for (const r of (settingsRows || [])) settingsMap[r.setting_key] = r.setting_value;
+    const announcement = settingsMap.announcement || { enabled: false, text: '', type: 'info' };
+    const welcomePopup = settingsMap.welcome_popup || { enabled: false, title: '', body: '', button_text: 'حسناً', show_once: true, confetti: false, version: '1' };
     res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=120');
-    return res.status(200).json({ terms: payload, announcement });
+    return res.status(200).json({ terms: payload, announcement, welcomePopup });
   } catch (err) {
     console.error('catalog error:', err?.message || err);
     return res.status(500).json({ error: 'Failed to load catalog' });

@@ -1139,27 +1139,13 @@
             
             <div class="farewell-header">
                 <i class="fas fa-graduation-cap header-cap"></i>
-                <h2>عزيزي البصمجي ❤️</h2>
+                <h2 id="notice-title"></h2>
             </div>
-            
+
             <div class="farewell-body" style="text-align: center; gap: 8px;">
-                <p style="font-size: 1.05rem; line-height: 2; font-weight: 600; color: var(--text-color); margin: 0;">
-                    كده وصلنا لآخر مادة في سنة تالتة والحمد لله
-                </p>
-                <p style="font-size: 1.05rem; line-height: 2; font-weight: 600; color: var(--text-color); margin: 0;">
-                    أتمنى أكون قدرت أفيدك أو أسهل عليك الفترة دي ولو بحاجة بسيطة
-                </p>
-                <p style="font-size: 1.05rem; line-height: 2; font-weight: 600; color: var(--text-color); margin: 0;">
-                    أرجو تدعيلي أنا وكل زمايلك دعوة حلوة من قلبك، يمكن تكون سبب في رزق أو فرحة كبيرة 🤍
-                </p>
-                <p style="font-size: 1.05rem; line-height: 2; font-weight: 600; color: var(--text-color); margin: 0;">
-                    أتمنى أكون كنت صاحب كويس ليكم وسط السهر والبصمجة وضغط الامتحانات
-                </p>
-                
+                <div id="notice-body"></div>
                 <div style="text-align: center; margin-top: 18px;">
-                    <button onclick="closeNoticeModal()" class="farewell-btn">
-                        See you on the other side 💫
-                    </button>
+                    <button onclick="closeNoticeModal()" class="farewell-btn" id="notice-btn">حسناً</button>
                 </div>
             </div>
         </div>
@@ -1226,17 +1212,44 @@
             }
         }
 
-        // Notice Modal Logic
+        // Notice Modal Logic (controlled from Admin Dashboard via /api/catalog; disabled by default)
+        let activePopupKey = null;
         function closeNoticeModal() {
-            document.getElementById('notice-modal').style.display = 'none';
-            localStorage.setItem('farewell_notice_seen_v2', 'true');
+            const modal = document.getElementById('notice-modal');
+            if (modal) modal.style.display = 'none';
+            if (activePopupKey) {
+                try { localStorage.setItem(activePopupKey, 'true'); } catch {}
+            }
         }
 
-        function checkNoticeModal() {
-            if (!localStorage.getItem('farewell_notice_seen_v2')) {
-                document.getElementById('notice-modal').style.display = 'flex';
-                setTimeout(triggerConfetti, 400);
+        function maybeShowWelcomePopup(wp) {
+            if (!wp || wp.enabled !== true) return;
+            const bodyText = String(wp.body || '').trim();
+            if (!bodyText) return;
+            const key = `bz_popup_seen_${String(wp.version || '1')}`;
+            if (wp.show_once !== false) {
+                try { if (localStorage.getItem(key)) return; } catch {}
             }
+            activePopupKey = wp.show_once !== false ? key : null;
+
+            const titleEl = document.getElementById('notice-title');
+            const bodyEl = document.getElementById('notice-body');
+            const btnEl = document.getElementById('notice-btn');
+            const modal = document.getElementById('notice-modal');
+            if (!modal || !bodyEl) return;
+
+            if (titleEl) titleEl.textContent = String(wp.title || '').trim();
+            bodyEl.innerHTML = '';
+            bodyText.split(/\r?\n/).filter(Boolean).forEach((line) => {
+                const p = document.createElement('p');
+                p.style.cssText = 'font-size: 1.05rem; line-height: 2; font-weight: 600; color: var(--text-color); margin: 0;';
+                p.textContent = line;
+                bodyEl.appendChild(p);
+            });
+            if (btnEl) btnEl.textContent = String(wp.button_text || 'حسناً').trim() || 'حسناً';
+
+            modal.style.display = 'flex';
+            if (wp.confetti === true) setTimeout(triggerConfetti, 400);
         }
 
         // View Management: Primary (Year 4 — Term 1) + Side Archive (Year 3: Term 1 & Term 2)
@@ -1340,6 +1353,7 @@
                 if (!res.ok) return;
                 const data = await res.json();
                 renderAnnouncement(data.announcement);
+                maybeShowWelcomePopup(data.welcomePopup);
                 const termObj = (data.terms || []).find((t) => t.slug === 'y4-t1');
                 if (!termObj || !Array.isArray(termObj.subjects) || !termObj.subjects.length) return;
                 const container = document.getElementById('y4-t1-cards');
@@ -1405,7 +1419,6 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             loadTheme();
-            checkNoticeModal();
             const savedView = localStorage.getItem('selected_view_v2') || 'y4-t1';
             selectView(savedView);
             hydrateYear4FromApi();

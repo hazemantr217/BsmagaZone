@@ -676,6 +676,23 @@ export default async function handler(req, res) {
         `;
         return res.status(200).json({ ok: true, value: val });
       }
+      if (key === 'welcome_popup') {
+        const val = {
+          enabled: Boolean(body?.value?.enabled),
+          title: String(body?.value?.title || '').trim().slice(0, 120),
+          body: String(body?.value?.body || '').trim().slice(0, 1500),
+          button_text: String(body?.value?.button_text || 'حسناً').trim().slice(0, 60) || 'حسناً',
+          show_once: body?.value?.show_once !== false,
+          confetti: Boolean(body?.value?.confetti),
+          version: body?.value?.bump_version ? String(Date.now()) : String(body?.value?.version || '1').slice(0, 40)
+        };
+        await sql`
+          INSERT INTO site_settings (setting_key, setting_value, updated_at)
+          VALUES ('welcome_popup', ${JSON.stringify(val)}::jsonb, now())
+          ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value, updated_at = now()
+        `;
+        return res.status(200).json({ ok: true, value: val });
+      }
       return res.status(400).json({ error: 'مفتاح الإعدادات غير معروف.' });
     }
 

@@ -633,6 +633,31 @@
                             <button class="btn btn-primary" style="margin-top:0.8rem;" onclick="saveAnnouncement()"><i class="fas fa-save"></i> حفظ الإعلان</button>
                         </div>
                     </div>
+                    <div class="panel" style="margin-top:0;">
+                        <div class="panel-head"><h3><i class="fas fa-comment-dots"></i> الرسالة الترحيبية المنبثقة (Popup عند فتح الموقع)</h3></div>
+                        <label class="toggle-row"><input type="checkbox" id="set-wp-enabled" onchange="updatePopupPreview()"> تفعيل الرسالة المنبثقة (إظهار للطلاب عند فتح الصفحة الرئيسية)</label>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label>العنوان</label>
+                                <input type="text" id="set-wp-title" class="input" maxlength="120" placeholder="مثال: عزيزي البصمجي ❤️" oninput="updatePopupPreview()">
+                            </div>
+                            <div class="field">
+                                <label>نص الزر</label>
+                                <input type="text" id="set-wp-btn" class="input" maxlength="60" placeholder="حسناً" oninput="updatePopupPreview()">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>نص الرسالة (كل سطر يظهر في فقرة مستقلة)</label>
+                            <textarea id="set-wp-body" class="input" rows="4" maxlength="1500" placeholder="اكتب رسالتك للطلاب هنا..." oninput="updatePopupPreview()"></textarea>
+                        </div>
+                        <div style="display:flex;gap:1.25rem;flex-wrap:wrap;margin-bottom:0.8rem;">
+                            <label class="toggle-row" style="margin-bottom:0;"><input type="checkbox" id="set-wp-once"> إظهار مرة واحدة فقط لكل زائر</label>
+                            <label class="toggle-row" style="margin-bottom:0;"><input type="checkbox" id="set-wp-confetti"> تشغيل تأثير الاحتفال (Confetti)</label>
+                            <label class="toggle-row" style="margin-bottom:0;"><input type="checkbox" id="set-wp-bump" checked> إظهار الرسالة الجديدة حتى لمن أغلق القديمة</label>
+                        </div>
+                        <div id="popup-preview" style="display:none;padding:1rem;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);text-align:center;margin-bottom:0.85rem;"></div>
+                        <button class="btn btn-primary" onclick="saveWelcomePopup()"><i class="fas fa-save"></i> حفظ إعدادات الرسالة</button>
+                    </div>
                 </section>
 
                 <!-- TAB 6: REPORTS -->
@@ -826,6 +851,16 @@
             document.getElementById('set-ann-text').value = ann.text || '';
             document.getElementById('set-ann-type').value = ann.type || 'info';
             updateBannerPreview();
+
+            const wp = d.settings?.welcome_popup || { enabled: false, title: '', body: '', button_text: 'حسناً', show_once: true, confetti: false, version: '1' };
+            window._wpVersion = wp.version || '1';
+            document.getElementById('set-wp-enabled').checked = Boolean(wp.enabled);
+            document.getElementById('set-wp-title').value = wp.title || '';
+            document.getElementById('set-wp-body').value = wp.body || '';
+            document.getElementById('set-wp-btn').value = wp.button_text || 'حسناً';
+            document.getElementById('set-wp-once').checked = wp.show_once !== false;
+            document.getElementById('set-wp-confetti').checked = Boolean(wp.confetti);
+            updatePopupPreview();
         }
 
         // TERMS & SUBJECTS
@@ -1341,6 +1376,38 @@
                 }
             });
             toast('✅ تم حفظ شريط الإعلان');
+        }
+
+        function updatePopupPreview() {
+            const title = document.getElementById('set-wp-title').value.trim();
+            const body = document.getElementById('set-wp-body').value.trim();
+            const btnText = document.getElementById('set-wp-btn').value.trim() || 'حسناً';
+            const el = document.getElementById('popup-preview');
+            if (!title && !body) { el.style.display = 'none'; return; }
+            el.style.display = 'block';
+            const lines = body.split(/\r?\n/).filter(Boolean).map(l => `<p style="margin:0.35rem 0;">${esc(l)}</p>`).join('');
+            el.innerHTML = `<div style="font-weight:800;font-size:1.05rem;margin-bottom:0.4rem;">${esc(title)}</div>${lines}<div style="margin-top:0.65rem;"><span class="pill pill-orange" style="padding:0.3rem 0.9rem;font-size:0.82rem;">${esc(btnText)}</span></div>`;
+        }
+
+        async function saveWelcomePopup() {
+            const d = await api('save_settings', {
+                method: 'POST',
+                body: {
+                    key: 'welcome_popup',
+                    value: {
+                        enabled: document.getElementById('set-wp-enabled').checked,
+                        title: document.getElementById('set-wp-title').value.trim(),
+                        body: document.getElementById('set-wp-body').value.trim(),
+                        button_text: document.getElementById('set-wp-btn').value.trim() || 'حسناً',
+                        show_once: document.getElementById('set-wp-once').checked,
+                        confetti: document.getElementById('set-wp-confetti').checked,
+                        bump_version: document.getElementById('set-wp-bump').checked,
+                        version: window._wpVersion || '1'
+                    }
+                }
+            });
+            if (d?.value?.version) window._wpVersion = d.value.version;
+            toast('✅ تم حفظ إعدادات الرسالة الترحيبية');
         }
 
         // REPORTS
