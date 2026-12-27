@@ -328,7 +328,23 @@
         table.clean-table tbody tr:hover td { background: var(--surface-2); }
         table.clean-table tbody tr.selected td { background: rgba(234, 88, 12, 0.1); }
         table.clean-table tbody tr:last-child td { border-bottom: none; }
-        .row-check { width: 16px; height: 16px; accent-color: var(--accent-strong); cursor: pointer; }
+        .row-check {
+            appearance: none; -webkit-appearance: none;
+            width: 16px; height: 16px; border-radius: 5px;
+            border: 1px solid var(--input-border);
+            background: var(--surface-2);
+            cursor: pointer; display: inline-grid; place-content: center;
+            vertical-align: middle; flex-shrink: 0;
+            transition: background 0.12s, border-color 0.12s;
+        }
+        .row-check:hover { border-color: var(--muted); }
+        .row-check:checked { background: var(--accent-strong); border-color: var(--accent-strong); }
+        .row-check:checked::after {
+            content: ""; width: 8px; height: 4.5px;
+            border-left: 2px solid #fff; border-bottom: 2px solid #fff;
+            transform: rotate(-45deg) translateY(-1px);
+        }
+        .row-check:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
         .kebab-btn {
             width: 30px; height: 30px; border-radius: 7px; border: 1px solid transparent;
             background: transparent; color: var(--muted); cursor: pointer;
@@ -1784,7 +1800,7 @@
                 const te = d.topExams || [];
                 document.getElementById('top-exams-list').innerHTML = te.length
                     ? te.map(x => `<div style="display:flex;justify-content:space-between;gap:0.6rem;padding:.55rem 0;border-bottom:1px solid var(--border);font-size:.86rem;">
-                        <span dir="auto" style="unicode-bidi:isolate;">${esc(x.exam_slug)}</span>
+                        <span dir="auto" style="unicode-bidi:isolate;" title="${esc(x.exam_slug)}">${esc(String(x.exam_slug || '').replace(/\.html$/i, ''))}</span>
                         <span style="white-space:nowrap;"><strong>${esc(x.eval_count)}</strong> تقييم · ${esc(x.avg_score ?? '-')}/10</span>
                     </div>`).join('')
                     : emptyBoxHtml('fa-fire', 'لا توجد بيانات تصحيح بعد.');
@@ -1792,7 +1808,7 @@
                 const mm = d.mostMissed || [];
                 document.getElementById('missed-list').innerHTML = mm.length
                     ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>الامتحان</th><th>السؤال</th><th>مرات الخطأ</th></tr></thead><tbody>` +
-                      mm.map(x => `<tr><td>${esc(x.exam_slug)}</td><td>${esc(x.question_text)}</td><td><span class="pill pill-red">${esc(x.wrong_count)} / ${esc(x.total_count)}</span></td></tr>`).join('') +
+                      mm.map(x => `<tr><td dir="auto" title="${esc(x.exam_slug)}">${esc(String(x.exam_slug || '').replace(/\.html$/i, ''))}</td><td>${esc(x.question_text)}</td><td><span class="pill pill-red">${esc(x.wrong_count)} / ${esc(x.total_count)}</span></td></tr>`).join('') +
                       `</tbody></table></div>`
                     : emptyBoxHtml('fa-check-circle', 'تظهر هنا أكثر الأسئلة التي يخطئ فيها الطلاب بمجرد بدء الحل.');
 
@@ -2826,7 +2842,9 @@
                 const topDot = document.getElementById('tg-top-bot-dot');
                 if (topDot) {
                     topDot.className = `status-dot ${tOk ? 'ok' : 'warn'}`;
-                    topDot.textContent = tOk && uOk ? `@${tgBotInfo.botUsername}` : (tOk ? 'البوت متصل' : 'وضع تجريبي');
+                    topDot.innerHTML = tOk && uOk
+                        ? `<span dir="ltr" style="unicode-bidi:isolate;">@${esc(tgBotInfo.botUsername)}</span>`
+                        : (tOk ? 'البوت متصل' : 'وضع تجريبي');
                 }
 
                 // Bot banner inside Sub-tab 2
@@ -2835,7 +2853,7 @@
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
                         <div style="display:flex;align-items:center;gap:0.85rem;flex-wrap:wrap;font-size:0.84rem;">
                             <span class="status-dot ${tOk ? 'ok' : 'warn'}">${tOk ? 'التوكن مربوط' : 'وضع تجريبي'}</span>
-                            <span class="status-dot ${uOk ? 'info' : 'warn'}">${uOk ? '@' + esc(tgBotInfo.botUsername) : 'Username غير مضاف'}</span>
+                            <span class="status-dot ${uOk ? 'info' : 'warn'}">${uOk ? `<span dir="ltr" style="unicode-bidi:isolate;">@${esc(tgBotInfo.botUsername)}</span>` : 'Username غير مضاف'}</span>
                             <span class="status-dot ${sOk ? 'ok' : 'warn'}">${sOk ? 'Webhook محمي' : 'بدون توقيع سري'}</span>
                         </div>
                         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
