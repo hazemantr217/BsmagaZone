@@ -902,6 +902,220 @@ export default async function handler(req, res) {
       return res.status(200).json({ report: rows[0] });
     }
 
+    // 9. LIBRARY / SIMO TELEGRAM ONE-TIME ACCESS CODES
+    if (action === 'tg_overview' && req.method === 'GET') {
+      const [statsRows, channelsRows, eventsRows] = await Promise.all([
+        sql`
+          SELECT
+            (SELECT COUNT(*)::int FROM tg_access_codes) AS total,
+            (SELECT COUNT(*)::int FROM tg_access_codes WHERE status = 'unused') AS unused,
+            (SELECT COUNT(*)::int FROM tg_access_codes WHERE status = 'used') AS used,
+            (SELECT COUNT(*)::int FROM tg_access_codes WHERE status = 'revoked') AS revoked,
+            (SELECT COUNT(*)::int FROM tg_access_codes WHERE joined_at IS NOT NULL) AS joined,
+            (SELECT COUNT(*)::int FROM tg_code_events WHERE event_type IN ('duplicate_attempt', 'wrong_user_join', 'revoked_attempt')) AS fraud_alerts,
+            (SELECT COUNT(*)::int FROM tg_code_events WHERE event_type = 'invalid_attempt') AS invalid_attempts
+        `,
+        sql`
+          SELECT c.*,
+                 COUNT(ac.id)::int AS total_codes,
+                 COUNT(ac.id) FILTER (WHERE ac.status = 'unused')::int AS unused_codes,
+                 COUNT(ac.id) FILTER (WHERE ac.status = 'used')::int AS used_codes,
+                 COUNT(ac.id) FILTER (WHERE ac.status = 'revoked')::int AS revoked_codes,
+                 COUNT(ac.id) FILTER (WHERE ac.joined_at IS NOT NULL)::int AS joined_codes
+          FROM tg_channels c
+          LEFT JOIN tg_access_codes ac ON ac.channel_id = c.id
+          GROUP BY c.id
+          ORDER BY c.id ASC
+        `,
+        sql`
+          SELECT e.*, c.title_ar AS channel_title_ar
+          FROM tg_code_events e
+          LEFT JOIN tg_channels c ON c.id = e.channel_id
+          ORDER BY e.created_at DESC
+          LIMIT 60
+        `
+      ]);
+      const botUsername = String(process.env.TELEGRAM_BOT_USERNAME || '').replace(/^@/, '').trim();
+      return res.status(200).json({
+        stats: statsRows[0],
+        channels: channelsRows,
+        events: eventsRows,
+        bot: {
+          tokenConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN),
+          botUsername: botUsername || null,
+          webhookSecretConfigured: Boolean(process.env.TELEGRAM_WEBHOOK_SECRET)
+        }
+      });
+    }
+
+    if (action === 'tg_save_channel' && req.method === 'POST') {
+      const hasId = body?.id !== undefined && body?.id !== null && String(body.id).trim() !== '';
+      const id = hasId ? requirePositiveInt(body.id) : null;
+      if (hasId && !id) return res.status(400).json({ error: 'معرف القناة غير صالح.' });
+      const title = String(body?.title_ar || '').trim().slice(0, 140);
+      const slug = slugify(body?.slug || title, 'tg-channel');
+      const chatIdRaw = String(body?.chat_id || '').trim().slice(0, 40);
+      const chatId = chatIdRaw && /^-?\d{5,20}$/.test(chatIdRaw) ? chatIdRaw : (chatIdRaw ? null : null);
+      if (chatIdRaw && !/^-?\d{5,20}$/.test(chatIdRaw)) {
+        return res.status(400).json({ error: 'معرّف قناة تليجرام (Chat ID) يجب أن يكون رقماً مثل -1001234567890.' });
+      }
+      const description = String(body?.description || '').trim().slice(0, 300);
+      const useJoinRequest = body?.use_join_request !== false;
+      const isDemo = Boolean(body?.is_demo) || !chatId;
+      const isActive = body?.is_active !== false;
+      if (!title) return res.status(400).json({ error: 'اسم المذكرة / القناة مطلوب.' });
+
+      if (id) {
+        const rows = await sql`
+          UPDATE tg_channels
+          SET slug = ${slug}, title_ar = ${title}, chat_id = ${chatId},
+              description = ${description}, use_join_request = ${useJoinRequest},
+              is_demo = ${isDemo}, is_active = ${isActive}
+          WHERE id = ${id}
+          RETURNING *
+        `;
+        if (!rows.length) return res.status(404).json({ error: 'القناة غير موجودة.' });
+        return res.status(200).json({ channel: rows[0] });
+      }
+      const rows = await sql`
+        INSERT INTO tg_channels (slug, title_ar, chat_id, description, use_join_request, is_demo, is_active)
+        VALUES (${slug}, ${title}, ${chatId}, ${description}, ${useJoinRequest}, ${isDemo}, ${isActive})
+        RETURNING *
+      `;
+      return res.status(200).json({ channel: rows[0] });
+    }
+
+    if (action === 'tg_delete_channel' && req.method === 'POST') {
+      const id = requirePositiveInt(body?.id);
+      if (!id) return res.status(400).json({ error: 'معرف القناة غير صالح.' });
+      const cnt = await sql`SELECT COUNT(*)::int AS c FROM tg_access_codes WHERE channel_id = ${id}`;
+      if ((cnt[0]?.c || 0) > 0) {
+        return res.status(400).json({ error: 'لا يمكن حذف قناة مرتبطة بأكواد مطبوعة — يمكنك إيقاف تفعيلها بدلاً من ذلك.' });
+      }
+      const rows = await sql`DELETE FROM tg_channels WHERE id = ${id} RETURNING id`;
+      if (!rows.length) return res.status(404).json({ error: 'القناة غير موجودة.' });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'tg_codes' && req.method === 'GET') {
+      const hasChannelId = req.query?.channelId !== undefined && req.query?.channelId !== null && String(req.query.channelId).trim() !== '';
+      const channelId = hasChannelId ? requirePositiveInt(req.query.channelId) : null;
+      if (hasChannelId && !channelId) return res.status(400).json({ error: 'معرف القناة غير صالح.' });
+      const status = ['unused', 'used', 'revoked'].includes(req.query?.status) ? req.query.status : '';
+      const search = String(req.query?.search || '').trim().slice(0, 80);
+      const batch = String(req.query?.batch || '').trim().slice(0, 80);
+      const likeTerm = search ? `%${search}%` : '';
+
+      const codes = await sql`
+        SELECT ac.*, c.title_ar AS channel_title_ar, c.is_demo AS channel_is_demo
+        FROM tg_access_codes ac
+        JOIN tg_channels c ON c.id = ac.channel_id
+        WHERE (${channelId}::int IS NULL OR ac.channel_id = ${channelId}::int)
+          AND (${status} = '' OR ac.status = ${status})
+          AND (${batch} = '' OR ac.batch_label = ${batch})
+          AND (${likeTerm} = '' OR ac.code ILIKE ${likeTerm} OR COALESCE(ac.student_name,'') ILIKE ${likeTerm} OR COALESCE(ac.student_phone,'') ILIKE ${likeTerm} OR COALESCE(ac.batch_label,'') ILIKE ${likeTerm})
+        ORDER BY ac.id DESC
+        LIMIT 500
+      `;
+      return res.status(200).json({ codes });
+    }
+
+    if (action === 'tg_generate_codes' && req.method === 'POST') {
+      const channelId = requirePositiveInt(body?.channel_id);
+      const count = Math.floor(Number(body?.count) || 0);
+      const prefix = String(body?.prefix || 'SIMO').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'SIMO';
+      const batchLabel = String(body?.batch_label || `دفعة-${getCairoDay()}`).trim().slice(0, 80);
+      if (!channelId) return res.status(400).json({ error: 'اختر المذكرة / القناة أولاً.' });
+      if (count < 1 || count > 500) return res.status(400).json({ error: 'عدد الأكواد يجب أن يكون بين 1 و 500 كود في الدفعة الواحدة.' });
+
+      const chRows = await sql`SELECT id, title_ar FROM tg_channels WHERE id = ${channelId} LIMIT 1`;
+      if (!chRows.length) return res.status(404).json({ error: 'القناة غير موجودة.' });
+
+      // Unambiguous alphabet (excludes 0, O, 1, I) for crisp printed stickers
+      const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const genPart = (len) => {
+        const bytes = randomBytes(len);
+        let out = '';
+        for (let i = 0; i < len; i++) out += ALPHABET[bytes[i] % ALPHABET.length];
+        return out;
+      };
+      const codeSet = new Set();
+      while (codeSet.size < count) {
+        codeSet.add(`${prefix}-${genPart(4)}-${genPart(4)}`);
+      }
+      const batchArr = [...codeSet].map((code) => ({
+        channel_id: channelId,
+        code,
+        batch_label: batchLabel
+      }));
+      const inserted = await sql`
+        INSERT INTO tg_access_codes (channel_id, code, batch_label)
+        SELECT r.channel_id, r.code, r.batch_label
+        FROM jsonb_to_recordset(${JSON.stringify(batchArr)}::jsonb) AS r(channel_id int, code text, batch_label text)
+        ON CONFLICT (code) DO NOTHING
+        RETURNING id, channel_id, code, batch_label, status, created_at
+      `;
+      return res.status(200).json({ ok: true, created: inserted.length, batch_label: batchLabel, codes: inserted });
+    }
+
+    if (action === 'tg_update_code_status' && req.method === 'POST') {
+      const id = requirePositiveInt(body?.id);
+      const nextStatus = String(body?.status || '');
+      const resetOwner = Boolean(body?.reset_owner);
+      if (!id) return res.status(400).json({ error: 'معرف الكود غير صالح.' });
+      if (!['unused', 'revoked'].includes(nextStatus)) {
+        return res.status(400).json({ error: 'الحالة المطلوبة غير صالحة.' });
+      }
+      const rows = (nextStatus === 'unused' && resetOwner)
+        ? await sql`
+            UPDATE tg_access_codes
+            SET status = 'unused', used_by_tg_id = NULL, used_by_username = NULL,
+                student_name = NULL, student_phone = NULL, invite_link = NULL,
+                invite_expires_at = NULL, used_at = NULL, joined_at = NULL, failed_attempts = 0
+            WHERE id = ${id}
+            RETURNING *
+          `
+        : await sql`
+            UPDATE tg_access_codes SET status = ${nextStatus} WHERE id = ${id} RETURNING *
+          `;
+      if (!rows.length) return res.status(404).json({ error: 'الكود غير موجود.' });
+      return res.status(200).json({ code: rows[0] });
+    }
+
+    if (action === 'tg_delete_code' && req.method === 'POST') {
+      const id = requirePositiveInt(body?.id);
+      if (!id) return res.status(400).json({ error: 'معرف الكود غير صالح.' });
+      const rows = await sql`DELETE FROM tg_access_codes WHERE id = ${id} RETURNING id`;
+      if (!rows.length) return res.status(404).json({ error: 'الكود غير موجود.' });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'tg_set_webhook' && req.method === 'POST') {
+      const token = process.env.TELEGRAM_BOT_TOKEN;
+      if (!token) {
+        return res.status(400).json({ error: 'أضف متغير TELEGRAM_BOT_TOKEN في Vercel أولاً ثم أعد المحاولة.' });
+      }
+      const host = String(req.headers?.['x-forwarded-host'] || req.headers?.host || '').trim();
+      const proto = req.headers?.['x-forwarded-proto'] || 'https';
+      if (!host) return res.status(400).json({ error: 'تعذر تحديد نطاق الموقع لتفعيل الـ Webhook.' });
+      const webhookUrl = `${proto}://${host}/api/telegram`;
+      const payload = {
+        url: webhookUrl,
+        allowed_updates: ['message', 'chat_join_request'],
+        ...(process.env.TELEGRAM_WEBHOOK_SECRET ? { secret_token: process.env.TELEGRAM_WEBHOOK_SECRET } : {})
+      };
+      const tgRes = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const tgData = await tgRes.json().catch(() => ({}));
+      if (!tgRes.ok || !tgData.ok) {
+        return res.status(502).json({ error: `فشل ربط Webhook بتليجرام: ${tgData.description || tgRes.status}` });
+      }
+      return res.status(200).json({ ok: true, webhookUrl });
+    }
+
     return res.status(400).json({ error: `إجراء غير مدعوم: ${action}` });
   } catch (err) {
     return sendDbError(res, action, err);

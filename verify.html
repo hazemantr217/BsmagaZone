@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تفعيل المذكرة | بصمجة زون × SIMO</title>
+    <link rel="icon" type="image/svg+xml" href="shared/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0b0d14;
+            --surface: #141824;
+            --surface-2: #1c2233;
+            --border: rgba(255, 255, 255, 0.14);
+            --input-border: rgba(255, 255, 255, 0.28);
+            --text: #f3f4f6;
+            --muted: #a1a9b8;
+            --accent: #f97316;
+            --accent-strong: #c2410c;
+            --accent-strong-2: #9a3412;
+            --ok: #22c55e;
+            --ok-soft: rgba(34, 197, 94, 0.16);
+            --ok-text: #86efac;
+            --danger: #ef4444;
+            --danger-soft: rgba(239, 68, 68, 0.16);
+            --danger-text: #fca5a5;
+            --info-soft: rgba(59, 130, 246, 0.16);
+            --info-text: #93c5fd;
+            --gold-soft: rgba(234, 179, 8, 0.16);
+            --gold-text: #fde047;
+        }
+
+        body.light-mode {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --border: rgba(15, 23, 42, 0.13);
+            --input-border: rgba(15, 23, 42, 0.26);
+            --text: #0f172a;
+            --muted: #475569;
+            --ok-text: #15803d;
+            --danger-text: #b91c1c;
+            --info-text: #1d4ed8;
+            --gold-text: #a16207;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            min-height: 100%;
+            font-family: 'Cairo', system-ui, sans-serif;
+            background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.16), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(34, 197, 94, 0.12), transparent 45%),
+                        var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 1rem 3rem;
+        }
+
+        .top-controls {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .icon-btn {
+            min-width: 44px;
+            min-height: 44px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+        .icon-btn:focus-visible, .btn:focus-visible, .input:focus-visible {
+            outline: 2.5px solid #fb923c;
+            outline-offset: 2px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 460px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 1.9rem 1.6rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 1.25rem;
+        }
+        .shield {
+            width: 50px;
+            height: 50px;
+            flex-shrink: 0;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--accent-strong), var(--accent-strong-2));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            box-shadow: 0 8px 22px rgba(194, 65, 12, 0.35);
+        }
+        .brand h1 { font-size: 1.2rem; font-weight: 800; line-height: 1.3; }
+        .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+        .security-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 1.2rem;
+        }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.26rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: var(--info-soft);
+            color: var(--info-text);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .field { margin-bottom: 0.95rem; }
+        .field label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+            color: var(--text);
+        }
+        .input {
+            width: 100%;
+            min-height: 48px;
+            border-radius: 12px;
+            border: 1px solid var(--input-border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 16px;
+            padding: 0.65rem 0.85rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18); outline: none; }
+        .input.code-input {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: 0.08em;
+            text-align: center;
+            text-transform: uppercase;
+            direction: ltr;
+        }
+        .input[dir="ltr"]::placeholder { direction: ltr; unicode-bidi: plaintext; text-align: right; }
+        .input.code-input::placeholder { text-align: center; letter-spacing: 0.04em; font-weight: 500; }
+
+        .btn {
+            width: 100%;
+            min-height: 48px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.96rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            transition: transform 0.12s, opacity 0.15s;
+        }
+        .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+        .btn:active:not(:disabled) { transform: scale(0.985); }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-strong), var(--accent-strong-2));
+            border-color: transparent;
+            color: #ffffff;
+        }
+        .btn-tg {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            border-color: transparent;
+            color: #ffffff;
+        }
+        .btn-outline { margin-top: 0.65rem; background: transparent; border-color: var(--input-border); }
+
+        .alert {
+            margin-top: 1rem;
+            padding: 0.95rem 1rem;
+            border-radius: 14px;
+            font-size: 0.88rem;
+            line-height: 1.65;
+            display: none;
+        }
+        .alert.show { display: block; }
+        .alert-err { background: var(--danger-soft); border: 1px solid rgba(239, 68, 68, 0.42); color: var(--danger-text); font-weight: 700; }
+        .alert-ok { background: var(--ok-soft); border: 1px solid rgba(34, 197, 94, 0.42); color: var(--ok-text); }
+        .alert-info { background: var(--info-soft); border: 1px solid rgba(59, 130, 246, 0.42); color: var(--info-text); }
+
+        .result-box {
+            margin-top: 1.1rem;
+            padding: 1.1rem;
+            border-radius: 16px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            display: none;
+        }
+        .result-box.show { display: block; }
+        .result-title { font-weight: 800; font-size: 1rem; margin-bottom: 0.45rem; display: flex; align-items: center; gap: 0.45rem; }
+        .meta-list { list-style: none; font-size: 0.84rem; color: var(--muted); display: grid; gap: 0.3rem; margin: 0.7rem 0; }
+        .meta-list strong { color: var(--text); }
+        .demo-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: var(--gold-soft);
+            color: var(--gold-text);
+            border: 1px solid rgba(234, 179, 8, 0.4);
+            padding: 0.22rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        .countdown {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-weight: 800;
+            direction: ltr;
+            display: inline-block;
+            color: var(--accent);
+        }
+
+        .foot-note {
+            margin-top: 1.25rem;
+            padding-top: 0.9rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.78rem;
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top-controls">
+        <a href="index.html" class="icon-btn" title="العودة للمنصة" aria-label="العودة للمنصة"><i class="fas fa-home"></i></a>
+        <button type="button" class="icon-btn" onclick="toggleTheme()" title="تبديل المظهر" aria-label="تبديل المظهر"><i class="fas fa-adjust"></i></button>
+    </div>
+
+    <main class="wrap">
+        <div class="card">
+            <div class="brand">
+                <div class="shield"><i class="fas fa-shield-alt"></i></div>
+                <div>
+                    <h1>تفعيل مذكرة المراجعة</h1>
+                    <p>بوابة التحقق الفردي ضد تزوير الأكواد — بصمجة زون</p>
+                </div>
+            </div>
+
+            <div class="security-strip">
+                <span class="chip"><i class="fas fa-lock"></i> كود لمرة واحدة</span>
+                <span class="chip"><i class="fas fa-user-check"></i> رابط لحساب واحد</span>
+                <span class="chip"><i class="fas fa-ban"></i> منع التزوير بالـ AI</span>
+            </div>
+
+            <form id="verify-form" novalidate>
+                <div class="field">
+                    <label for="v-code">كود التفعيل السري (المطبوع على الاستيكر)</label>
+                    <input id="v-code" name="code" class="input code-input" placeholder="SIMO-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                </div>
+                <div class="field">
+                    <label for="v-name">اسم الطالب ثلاثياً</label>
+                    <input id="v-name" name="student_name" class="input" placeholder="مثال: أحمد محمد علي" autocomplete="name">
+                </div>
+                <div class="field">
+                    <label for="v-phone">رقم الهاتف (اختياري للتوثيق)</label>
+                    <input id="v-phone" name="student_phone" class="input" dir="ltr" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel">
+                </div>
+
+                <button type="submit" id="v-submit" class="btn btn-primary">
+                    <i class="fas fa-check-circle"></i> تحقق وافتح رابط القناة الخاص
+                </button>
+            </form>
+
+            <div id="v-err" class="alert alert-err" role="alert"></div>
+            <div id="v-result" class="result-box" aria-live="polite"></div>
+
+            <div class="foot-note">
+                كل كود مطبوع مخصّص لطالب واحد فقط ويُغلق نهائياً بمجرد التفعيل.
+                <br>أي محاولة لإعادة استخدام كود مُستهلك تُسجَّل تلقائياً في سجل الرقابة.
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let countdownTimer = null;
+
+        function esc(v) {
+            return String(v ?? '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function toggleTheme() {
+            const isLight = document.body.classList.toggle('light-mode');
+            try { localStorage.setItem('exam_theme', isLight ? 'light-mode' : ''); } catch {}
+        }
+
+        function showErr(msg) {
+            const el = document.getElementById('v-err');
+            if (!msg) {
+                el.classList.remove('show');
+                el.textContent = '';
+                return;
+            }
+            el.textContent = msg;
+            el.classList.add('show');
+        }
+
+        function setBusy(busy) {
+            const btn = document.getElementById('v-submit');
+            btn.disabled = busy;
+            btn.innerHTML = busy
+                ? '<i class="fas fa-spinner fa-spin"></i> جاري التحقق من الكود...'
+                : '<i class="fas fa-check-circle"></i> تحقق وافتح رابط القناة الخاص';
+        }
+
+        function startCountdown(expiresIso) {
+            clearInterval(countdownTimer);
+            const target = new Date(expiresIso).getTime();
+            const tick = () => {
+                const el = document.getElementById('v-countdown');
+                if (!el) { clearInterval(countdownTimer); return; }
+                const left = Math.max(0, Math.floor((target - Date.now()) / 1000));
+                const m = String(Math.floor(left / 60)).padStart(2, '0');
+                const s = String(left % 60).padStart(2, '0');
+                el.textContent = `${m}:${s}`;
+                if (left <= 0) clearInterval(countdownTimer);
+            };
+            tick();
+            countdownTimer = setInterval(tick, 1000);
+        }
+
+        function retestSameCode() {
+            document.getElementById('verify-form').dispatchEvent(new Event('submit', { cancelable: true }));
+        }
+
+        document.getElementById('verify-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showErr('');
+            const box = document.getElementById('v-result');
+            box.classList.remove('show');
+            box.innerHTML = '';
+
+            const code = document.getElementById('v-code').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+            const student_name = document.getElementById('v-name').value.trim();
+            const student_phone = document.getElementById('v-phone').value.trim();
+
+            if (!code || code.length < 6) {
+                showErr('يرجى إدخال كود تفعيل صحيح (مثال: SIMO-XXXX-XXXX).');
+                document.getElementById('v-code').focus();
+                return;
+            }
+            if (!student_name || student_name.length < 2) {
+                showErr('يرجى كتابة اسم الطالب لإتمام التحقق.');
+                document.getElementById('v-name').focus();
+                return;
+            }
+
+            setBusy(true);
+            try {
+                const res = await fetch('/api/telegram?action=redeem_web', {
+                    method: 'POST',
+                    headers: { 'content-type': 'application/json' },
+                    body: JSON.stringify({ code, student_name, student_phone })
+                });
+                const data = await res.json().catch(() => ({}));
+
+                if (!res.ok) {
+                    if (res.status === 409) {
+                        const when = data.usedAt ? new Date(data.usedAt).toLocaleString('ar-EG') : '';
+                        showErr(`${data.error || 'هذا الكود مُستخدم مسبقاً!'}${when ? `\nوقت التفعيل الأول: ${when}` : ''}${data.attempts ? ` (عدد المحاولات المرفوضة: ${data.attempts})` : ''}`);
+                        return;
+                    }
+                    showErr(data.error || 'تعذر التحقق من الكود، حاول مرة أخرى.');
+                    return;
+                }
+
+                if (data.mode === 'telegram_redirect' && data.botUrl) {
+                    box.innerHTML = `
+                        <div class="result-title" style="color:var(--ok-text);"><i class="fas fa-check-circle"></i> الكود سليم وجاهز للتفعيل!</div>
+                        <p style="font-size:0.86rem;color:var(--muted);line-height:1.65;">
+                            المادة: <strong style="color:var(--text);">${esc(data.channelTitle)}</strong><br>
+                            اضغط الزر بالأسفل لفتح بوت تليجرام وربط الكود بحسابك وإصدار رابط دخول خاص لمرة واحدة فقط.
+                        </p>
+                        <a href="${esc(data.botUrl)}" target="_blank" rel="noopener" class="btn btn-tg" style="margin-top:0.85rem;">
+                            <i class="fab fa-telegram-plane"></i> فتح بوت تليجرام الآن
+                        </a>
+                    `;
+                    box.classList.add('show');
+                    return;
+                }
+
+                // Live Demo Mode (real atomic lock in Neon DB!)
+                box.innerHTML = `
+                    <span class="demo-tag"><i class="fas fa-flask"></i> وضع عرض تجريبي (تم قفل الكود فعلياً في قاعدة البيانات)</span>
+                    <div class="result-title" style="color:var(--ok-text);"><i class="fas fa-shield-alt"></i> تم تفعيل الكود بنجاح!</div>
+                    <ul class="meta-list">
+                        <li>المادة: <strong>${esc(data.channelTitle)}</strong></li>
+                        <li>الكود: <strong dir="ltr" style="font-family:monospace;">${esc(data.code)}</strong></li>
+                        <li>اسم الطالب: <strong>${esc(data.studentName)}</strong></li>
+                        <li>نوع الرابط: <strong>خاص لمرة واحدة (member_limit: 1${data.useJoinRequest ? ' + Join Request' : ''})</strong></li>
+                        <li>صلاحية الرابط تنتهي خلال: <span id="v-countdown" class="countdown">15:00</span></li>
+                    </ul>
+                    <div class="alert alert-info show" style="margin-top:0.5rem;font-size:0.82rem;">
+                        ${data.botReady
+                            ? 'البوت متصل — بمجرد ربط معرف القناة (Chat ID) سيصدر رابط تليجرام الحقيقي هنا مباشرة.'
+                            : 'عند ربط توكن BotFather ومعرّف القناة على Vercel، سيُفتح رابط تليجرام الحقيقي الفردي تلقائياً بدلاً من هذه المعاينة.'}
+                    </div>
+                    <button type="button" class="btn btn-outline" onclick="retestSameCode()">
+                        <i class="fas fa-redo-alt"></i> جرّب إعادة استخدام نفس الكود لإثبات الحماية
+                    </button>
+                `;
+                box.classList.add('show');
+                if (data.expiresAt) startCountdown(data.expiresAt);
+            } catch {
+                showErr('تعذر الاتصال بالخادم، تأكد من اتصال الإنترنت وحاول مرة أخرى.');
+            } finally {
+                setBusy(false);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('exam_theme') === 'light-mode') document.body.classList.add('light-mode');
+            const params = new URLSearchParams(window.location.search);
+            const pre = params.get('code');
+            if (pre) document.getElementById('v-code').value = pre.toUpperCase();
+        });
+    </script>
+</body>
+
+</html>

@@ -126,3 +126,66 @@ VALUES
   ('ai_config', '{"enabled":true,"user_daily_limit":15,"global_daily_limit":500}'::jsonb),
   ('welcome_popup', jsonb_build_object('enabled', false, 'title', 'عزيزي البصمجي ❤️', 'body', E'أهلاً بك في بصمجة زون!\nبالتوفيق في امتحاناتك.', 'button_text', 'حسناً', 'show_once', true, 'confetti', false, 'version', '1'))
 ON CONFLICT (setting_key) DO NOTHING;
+
+-- Library / SIMO Anti-Fraud One-Time Access Codes & Telegram Bot Integration
+CREATE TABLE IF NOT EXISTS tg_channels (
+  id SERIAL PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  title_ar TEXT NOT NULL,
+  chat_id TEXT,
+  description TEXT NOT NULL DEFAULT '',
+  use_join_request BOOLEAN NOT NULL DEFAULT true,
+  is_demo BOOLEAN NOT NULL DEFAULT true,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS tg_access_codes (
+  id BIGSERIAL PRIMARY KEY,
+  channel_id INT NOT NULL REFERENCES tg_channels(id) ON DELETE CASCADE,
+  code TEXT UNIQUE NOT NULL,
+  batch_label TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'unused' CHECK (status IN ('unused', 'used', 'revoked')),
+  used_by_tg_id BIGINT,
+  used_by_username TEXT,
+  student_name TEXT,
+  student_phone TEXT,
+  invite_link TEXT,
+  invite_expires_at TIMESTAMPTZ,
+  used_at TIMESTAMPTZ,
+  joined_at TIMESTAMPTZ,
+  failed_attempts INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS tg_code_events (
+  id BIGSERIAL PRIMARY KEY,
+  code_id BIGINT REFERENCES tg_access_codes(id) ON DELETE SET NULL,
+  channel_id INT REFERENCES tg_channels(id) ON DELETE SET NULL,
+  raw_code TEXT,
+  event_type TEXT NOT NULL CHECK (event_type IN (
+    'activated', 'demo_activated', 'joined', 'duplicate_attempt',
+    'invalid_attempt', 'revoked_attempt', 'wrong_user_join', 'error'
+  )),
+  tg_user_id BIGINT,
+  tg_username TEXT,
+  details JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_tg_codes_channel_status ON tg_access_codes(channel_id, status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_tg_codes_tg_id ON tg_access_codes(used_by_tg_id);
+CREATE INDEX IF NOT EXISTS idx_tg_events_created_at ON tg_code_events(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_tg_events_type ON tg_code_events(event_type, created_at DESC);
+
+INSERT INTO tg_channels (slug, title_ar, chat_id, description, use_join_request, is_demo, is_active)
+VALUES (
+  'simo-y4-individuals-2027',
+  'SIMO — الفرقة الرابعة (أفراد) 2027',
+  NULL,
+  'نسخة تجريبية لعرض نظام الأكواد الفردية ومنع التزوير بالذكاء الاصطناعي للمكتبة',
+  true,
+  true,
+  true
+)
+ON CONFLICT (slug) DO NOTHING;

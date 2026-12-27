@@ -1122,7 +1122,7 @@
                         تواصل معي <i class="fab fa-whatsapp"></i>
                     </a>
                 </div>
-                <div class="hub-footer-text">Created by Hazem Anter</div>
+                <div class="hub-footer-text">Created by <span id="creator-mark" style="user-select:none;-webkit-user-select:none;cursor:default;">Hazem</span> Anter</div>
             </footer>
 
         </div> <!-- /landing-container -->
@@ -1433,6 +1433,24 @@
             loadTheme();
             if (e.persisted) hideLoader(true);
         });
+
+        // Discreet 10-tap portal trigger on footer mark (actual access remains protected by server login)
+        (function bindCreatorTap() {
+            const mark = document.getElementById('creator-mark');
+            if (!mark) return;
+            let taps = 0;
+            let resetTimer = null;
+            mark.addEventListener('click', () => {
+                taps += 1;
+                clearTimeout(resetTimer);
+                if (taps >= 10) {
+                    taps = 0;
+                    window.location.href = 'admin.html';
+                    return;
+                }
+                resetTimer = setTimeout(() => { taps = 0; }, 4500);
+            });
+        })();
 
         window.selectView = selectView;
         window.toggleArchiveView = toggleArchiveView;
