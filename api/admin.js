@@ -1193,26 +1193,40 @@ async function syncCodeRemovalToTelegram(row, { kickMember = false } = {}) {
     }
 
     if (action === 'tg_bulk_delete_codes' && req.method === 'POST') {
-      const scope = ['filtered', 'channel', 'all'].includes(body?.scope) ? body.scope : 'all';
+      const scope = ['ids', 'filtered', 'channel', 'all'].includes(body?.scope) ? body.scope : 'all';
       const kickMembers = Boolean(body?.kick_members);
       const hasCh = body?.channel_id !== undefined && body?.channel_id !== null && String(body.channel_id).trim() !== '';
       const channelId = hasCh ? requirePositiveInt(body.channel_id) : null;
       if (hasCh && !channelId) return res.status(400).json({ error: 'معرف القناة غير صالح.' });
       if (scope === 'channel' && !channelId) return res.status(400).json({ error: 'اختر المذكرة / القناة المراد حذف أكوادها.' });
 
-      const statusFilter = scope === 'filtered' && ['unused', 'used', 'revoked'].includes(body?.status) ? body.status : '';
-      const search = scope === 'filtered' ? String(body?.search || '').trim().slice(0, 80) : '';
-      const likeTerm = search ? `%${search}%` : '';
-      const filterChId = scope === 'all' ? null : channelId;
+      let targets = [];
+      if (scope === 'ids') {
+        const reqIds = Array.isArray(body?.ids)
+          ? [...new Set(body.ids.map((x) => requirePositiveInt(x)).filter(Boolean))].slice(0, 500)
+          : [];
+        if (!reqIds.length) return res.status(400).json({ error: 'لم يتم تحديد أي أكواد للحذف.' });
+        targets = await sql`
+          SELECT ac.id, ac.invite_link, ac.used_by_tg_id, ch.chat_id AS tg_chat_id
+          FROM tg_access_codes ac
+          JOIN tg_channels ch ON ch.id = ac.channel_id
+          WHERE ac.id = ANY(${reqIds}::bigint[])
+        `;
+      } else {
+        const statusFilter = scope === 'filtered' && ['unused', 'used', 'revoked'].includes(body?.status) ? body.status : '';
+        const search = scope === 'filtered' ? String(body?.search || '').trim().slice(0, 80) : '';
+        const likeTerm = search ? `%${search}%` : '';
+        const filterChId = scope === 'all' ? null : channelId;
 
-      const targets = await sql`
-        SELECT ac.id, ac.invite_link, ac.used_by_tg_id, ch.chat_id AS tg_chat_id
-        FROM tg_access_codes ac
-        JOIN tg_channels ch ON ch.id = ac.channel_id
-        WHERE (${filterChId}::int IS NULL OR ac.channel_id = ${filterChId}::int)
-          AND (${statusFilter} = '' OR ac.status = ${statusFilter})
-          AND (${likeTerm} = '' OR ac.code ILIKE ${likeTerm} OR COALESCE(ac.student_name,'') ILIKE ${likeTerm} OR COALESCE(ac.student_phone,'') ILIKE ${likeTerm} OR COALESCE(ac.batch_label,'') ILIKE ${likeTerm})
-      `;
+        targets = await sql`
+          SELECT ac.id, ac.invite_link, ac.used_by_tg_id, ch.chat_id AS tg_chat_id
+          FROM tg_access_codes ac
+          JOIN tg_channels ch ON ch.id = ac.channel_id
+          WHERE (${filterChId}::int IS NULL OR ac.channel_id = ${filterChId}::int)
+            AND (${statusFilter} = '' OR ac.status = ${statusFilter})
+            AND (${likeTerm} = '' OR ac.code ILIKE ${likeTerm} OR COALESCE(ac.student_name,'') ILIKE ${likeTerm} OR COALESCE(ac.student_phone,'') ILIKE ${likeTerm} OR COALESCE(ac.batch_label,'') ILIKE ${likeTerm})
+        `;
+      }
       if (!targets.length) return res.status(200).json({ ok: true, deleted: 0, tgRevoked: 0, tgKicked: 0 });
 
       const ids = targets.map((r) => Number(r.id));
