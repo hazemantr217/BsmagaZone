@@ -578,6 +578,13 @@
                         </button>
                     </div>
                 </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin:-0.25rem 0 1rem;">
+                    <label for="remember-session" style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.86rem;cursor:pointer;user-select:none;min-height:36px;">
+                        <input type="checkbox" id="remember-session" name="remember" checked style="width:18px;height:18px;accent-color:var(--accent-strong);cursor:pointer;">
+                        <span>حفظ الجلسة (لمدة 30 يوماً)</span>
+                    </label>
+                </div>
+                <div id="preview-host-tip" style="display:none;font-size:0.78rem;line-height:1.55;background:var(--info-soft);color:var(--info-text);border:1px solid rgba(59,130,246,0.35);border-radius:10px;padding:0.55rem 0.75rem;margin-bottom:0.9rem;"></div>
                 <button type="submit" class="btn btn-primary" style="width: 100%;" id="login-btn">
                     <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
                 </button>
@@ -1048,7 +1055,9 @@
         });
 
         async function api(action, opts = {}) {
-            const url = `/api/admin?action=${encodeURIComponent(action)}${opts.query || ''}`;
+            const [rawAction, ...extraParts] = String(action || '').split('&');
+            const extraQuery = extraParts.length ? `&${extraParts.join('&')}` : '';
+            const url = `/api/admin?action=${encodeURIComponent(rawAction)}${extraQuery}${opts.query || ''}`;
             const res = await fetch(url, {
                 method: opts.method || 'GET',
                 credentials: 'same-origin',
@@ -2221,7 +2230,7 @@
             if (status) qs.set('status', status);
             if (search) qs.set('search', search);
             try {
-                const d = await api(`tg_codes${qs.toString() ? '&' + qs.toString() : ''}`);
+                const d = await api('tg_codes', { query: qs.toString() ? '&' + qs.toString() : '' });
                 tgCodes = d.codes || [];
                 box.innerHTML = tgCodes.length ? `<table class="data-table">
                     <thead><tr><th>الكود</th><th>المذكرة / الدفعة</th><th>الحالة</th><th>الطالب</th><th>محاولات مرفوضة</th><th>إجراءات</th></tr></thead>
@@ -2483,13 +2492,18 @@
             showErr('login-err', '');
             const usr = document.getElementById('admin-user').value.trim().toLowerCase();
             const pwd = document.getElementById('admin-pass').value;
+            const remember = document.getElementById('remember-session')?.checked !== false;
             if (!usr) { showErr('login-err', 'يرجى إدخال اسم المستخدم.'); document.getElementById('admin-user').focus(); return; }
             if (!pwd) { showErr('login-err', 'يرجى إدخال كلمة المرور.'); document.getElementById('admin-pass').focus(); return; }
             const btn = document.getElementById('login-btn');
             setBusy(btn, true, 'جاري الدخول...');
             try {
-                const res = await api('login', { method: 'POST', body: { username: usr, password: pwd } });
+                const res = await api('login', { method: 'POST', body: { username: usr, password: pwd, remember } });
                 document.getElementById('admin-pass').value = '';
+                try {
+                    if (remember) localStorage.setItem('bz_saved_admin_user', usr);
+                    else localStorage.removeItem('bz_saved_admin_user');
+                } catch {}
                 if (res.username) document.getElementById('cred-user').value = res.username;
                 document.getElementById('weak-pass-pill').style.display = res.usingInitialEnv ? 'inline-flex' : 'none';
                 showApp();
@@ -2503,6 +2517,17 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             if (localStorage.getItem('exam_theme') === 'light-mode') document.body.classList.add('light-mode');
+            try {
+                const savedUsr = localStorage.getItem('bz_saved_admin_user');
+                if (savedUsr && !document.getElementById('admin-user').value) {
+                    document.getElementById('admin-user').value = savedUsr;
+                }
+            } catch {}
+            const tipEl = document.getElementById('preview-host-tip');
+            if (tipEl && /-hazemantr217s-projects\.vercel\.app$/i.test(location.hostname) && !/-git-/i.test(location.hostname)) {
+                tipEl.innerHTML = '💡 هذا رابط معاينة مؤقت وتتغير كوكيز الجلسة مع كل رفع. لحفظ الجلسة دائماً افتح الرابط الثابت: <a href="https://bsmaga-zone-git-dev-hazemantr217s-projects.vercel.app/admin.html" style="color:inherit;font-weight:800;text-decoration:underline;">الرابط الثابت لفرع dev</a>';
+                tipEl.style.display = 'block';
+            }
             try {
                 const me = await api('me');
                 if (me.authenticated) {

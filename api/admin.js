@@ -3,6 +3,7 @@ import { neon } from '@neondatabase/serverless';
 
 const SESSION_COOKIE = 'bz_admin';
 const SESSION_TTL_SEC = 7 * 24 * 60 * 60;
+const SESSION_TTL_REMEMBER_SEC = 30 * 24 * 60 * 60;
 const CAIRO_TZ = 'Africa/Cairo';
 const LOGIN_MAX_PER_DAY = 12;
 
@@ -88,8 +89,8 @@ async function loadAdminAuth(sql) {
   return null;
 }
 
-function createSessionToken(version = 'env-1') {
-  const exp = Math.floor(Date.now() / 1000) + SESSION_TTL_SEC;
+function createSessionToken(version = 'env-1', ttlSec = SESSION_TTL_SEC) {
+  const exp = Math.floor(Date.now() / 1000) + ttlSec;
   const payload = `admin.${exp}.${version}`;
   const sig = createHmac('sha256', getSessionSecret()).update(payload).digest('hex');
   return `${payload}.${sig}`;
@@ -124,7 +125,7 @@ function setSessionCookie(req, res, token, maxAge = SESSION_TTL_SEC) {
     'Path=/api',
     'HttpOnly',
     'SameSite=Lax',
-    `Max-Age=${maxAge}`,
+    ...(typeof maxAge === 'number' ? [`Max-Age=${maxAge}`] : []),
     ...(isHttps ? ['Secure'] : [])
   ].join('; ');
   res.setHeader('Set-Cookie', attrs);
@@ -270,9 +271,11 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: 'اسم المستخدم أو كلمة المرور غير صحيحة.' });
     }
 
+    const remember = body?.remember !== false;
+    const ttlSec = remember ? SESSION_TTL_REMEMBER_SEC : SESSION_TTL_SEC;
     await sql`DELETE FROM ai_rate_limits WHERE bucket_key = ${`adm:${ipHash}`} AND day_key = ${dayKey}`.catch(() => {});
-    setSessionCookie(req, res, createSessionToken(auth.version));
-    return res.status(200).json({ ok: true, authenticated: true, username: auth.username, usingInitialEnv: auth.source === 'env' });
+    setSessionCookie(req, res, createSessionToken(auth.version, ttlSec), remember ? ttlSec : null);
+    return res.status(200).json({ ok: true, authenticated: true, username: auth.username, usingInitialEnv: auth.source === 'env', remember });
   }
 
   if (!configured) {
@@ -305,7 +308,7 @@ export default async function handler(req, res) {
         VALUES ('admin_auth', ${JSON.stringify(stored)}::jsonb, now())
         ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value, updated_at = now()
       `;
-      setSessionCookie(req, res, createSessionToken(version));
+      setSessionCookie(req, res, createSessionToken(version, SESSION_TTL_REMEMBER_SEC), SESSION_TTL_REMEMBER_SEC);
       return res.status(200).json({ ok: true, username: newUsername, usingInitialEnv: false });
     }
 
