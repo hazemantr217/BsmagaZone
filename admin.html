@@ -871,6 +871,7 @@
                                 <button type="button" class="btn btn-sm" onclick="openCoverQrModal()"><i class="fas fa-book"></i> QR غلاف المذكرة</button>
                                 <button type="button" class="btn btn-sm" onclick="printTgQrStickers()"><i class="fas fa-print"></i> طباعة ملصقات QR (A4)</button>
                                 <button type="button" class="btn btn-sm" onclick="exportTgCodesCsv()"><i class="fas fa-file-csv"></i> تصدير CSV</button>
+                                <button type="button" class="btn btn-sm btn-danger" id="tg-del-all-btn" onclick="openBulkDeleteCodesModal()"><i class="fas fa-trash-alt"></i> حذف كل الأكواد</button>
                             </div>
                         </div>
                         <div class="toolbar" style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.9rem;">
@@ -2399,24 +2400,90 @@
 
         async function setTgCodeStatus(id, status, resetOwner) {
             if (resetOwner) {
-                const ok = await confirmDialog('تصفير الكود', 'سيتم فك ربط الطالب السابق وإرجاع الكود كـ «جاهز للبيع». متأكد؟');
+                const ok = await confirmDialog('تصفير الكود', 'سيتم فك ربط الطالب السابق وإبطال رابط الدعوة على تليجرام (إن وُجد) وإرجاع الكود كـ «جاهز للبيع». متأكد؟');
                 if (!ok) return;
             }
             try {
-                await api('tg_update_code_status', { method: 'POST', body: { id, status, reset_owner: resetOwner } });
-                toast('✅ تم تحديث حالة الكود');
+                const res = await api('tg_update_code_status', { method: 'POST', body: { id, status, reset_owner: resetOwner } });
+                toast(res.tgRevoked ? '✅ تم التحديث وإبطال رابط الدعوة على تليجرام' : '✅ تم تحديث حالة الكود');
                 await loadLibraryTab();
             } catch (err) { toast('⚠️ ' + err.message, true); }
         }
 
         async function deleteTgCode(id) {
-            const ok = await confirmDialog('حذف الكود', 'هل أنت متأكد من حذف هذا الكود نهائياً؟');
+            const ok = await confirmDialog('حذف الكود', 'سيتم حذف الكود من قاعدة البيانات وإبطال رابط دعوته على تليجرام تلقائياً (إن وُجد). متأكد؟');
             if (!ok) return;
             try {
-                await api('tg_delete_code', { method: 'POST', body: { id } });
-                toast('✅ تم حذف الكود');
+                const res = await api('tg_delete_code', { method: 'POST', body: { id } });
+                toast(res.tgRevoked ? '✅ تم الحذف وإبطال الرابط على تليجرام' : '✅ تم حذف الكود');
                 await loadLibraryTab();
             } catch (err) { toast('⚠️ ' + err.message, true); }
+        }
+
+        function openBulkDeleteCodesModal() {
+            const chSel = document.getElementById('tg-filter-channel');
+            const stSel = document.getElementById('tg-filter-status');
+            const chId = chSel?.value || '';
+            const chName = chId ? (chSel.options[chSel.selectedIndex]?.text || '') : '';
+            const status = stSel?.value || '';
+            const search = document.getElementById('tg-filter-search')?.value.trim() || '';
+            const hasFilter = Boolean(chId || status || search);
+
+            openModal('حذف مجموعة أكواد دفعة واحدة', `
+                <form id="tg-bulk-del-form" novalidate>
+                    <div style="background:var(--info-soft);color:var(--info-text);border:1px solid rgba(59,130,246,0.35);border-radius:12px;padding:0.75rem 0.9rem;font-size:0.83rem;line-height:1.65;margin-bottom:0.9rem;">
+                        <strong>ماذا يحدث عند الحذف على تليجرام؟</strong><br>
+                        • الأكواد غير المستخدمة تُمسح فوراً ولا يتعرف عليها البوت بعد الآن.<br>
+                        • أي رابط دعوة سبق توليده يُبطَل تلقائياً على تليجرام (<code>revokeChatInviteLink</code>).<br>
+                        • الطلاب الذين دخلوا القناة بالفعل لا يخرجون إلا إذا فعّلت خيار الطرد بالأسفل.
+                    </div>
+                    <div class="field">
+                        <label for="tg-del-scope">نطاق الحذف</label>
+                        <select id="tg-del-scope" name="scope" class="input">
+                            ${hasFilter ? `<option value="filtered">الأكواد المطابقة للتصفية الحالية فقط (${tgCodes.length} كود)</option>` : ''}
+                            ${chId ? `<option value="channel">كل أكواد «${esc(chName)}»</option>` : ''}
+                            <option value="all" ${!hasFilter ? 'selected' : ''}>حذف جميع الأكواد من النظام بالكامل</option>
+                        </select>
+                    </div>
+                    <label style="display:flex;align-items:center;gap:0.45rem;cursor:pointer;font-size:0.86rem;margin:0.7rem 0 1rem;color:var(--danger-text);">
+                        <input type="checkbox" name="kick_members" style="width:17px;height:17px;accent-color:var(--danger);">
+                        <span>إخراج الطلاب المنضمين فعلياً من قناة تليجرام أيضاً (للتجارب أو سحب الاشتراك)</span>
+                    </label>
+                    <div style="display:flex;gap:0.6rem;">
+                        <button type="button" class="btn" style="flex:1;" onclick="closeModal()">إلغاء</button>
+                        <button type="submit" class="btn btn-danger-solid" style="flex:2;"><i class="fas fa-trash-alt"></i> تنفيذ الحذف الآن</button>
+                    </div>
+                </form>
+            `);
+            document.getElementById('tg-bulk-del-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                showErr('modal-err', '');
+                const fd = new FormData(e.target);
+                const btn = e.target.querySelector('button[type="submit"]');
+                setBusy(btn, true, 'جاري الحذف...');
+                try {
+                    const res = await api('tg_bulk_delete_codes', {
+                        method: 'POST',
+                        body: {
+                            scope: fd.get('scope'),
+                            channel_id: chId || null,
+                            status,
+                            search,
+                            kick_members: fd.get('kick_members') === 'on'
+                        }
+                    });
+                    closeModal();
+                    const extra = [];
+                    if (res.tgRevoked) extra.push(`إبطال ${res.tgRevoked} رابط تليجرام`);
+                    if (res.tgKicked) extra.push(`إخراج ${res.tgKicked} عضو`);
+                    toast(`✅ تم حذف ${res.deleted} كود${extra.length ? ' (' + extra.join('، ') + ')' : ''}`);
+                    await loadLibraryTab();
+                } catch (err) {
+                    showErr('modal-err', err.message);
+                } finally {
+                    setBusy(btn, false);
+                }
+            });
         }
 
         function exportTgCodesCsv() {

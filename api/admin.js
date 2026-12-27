@@ -1062,14 +1062,75 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, created: inserted.length, batch_label: batchLabel, codes: inserted });
     }
 
+async function tgBotCall(method, payload) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) return { ok: false, skipped: true };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: Boolean(res.ok && data.ok), description: data.description || '' };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function syncCodeRemovalToTelegram(row, { kickMember = false } = {}) {
+  const stats = { revoked: 0, kicked: 0 };
+  if (!process.env.TELEGRAM_BOT_TOKEN || !row?.tg_chat_id) return stats;
+  if (row.invite_link && !String(row.invite_link).startsWith('DEMO://')) {
+    const r = await tgBotCall('revokeChatInviteLink', {
+      chat_id: row.tg_chat_id,
+      invite_link: row.invite_link
+    });
+    if (r.ok) stats.revoked += 1;
+  }
+  if (kickMember && row.used_by_tg_id) {
+    const b = await tgBotCall('banChatMember', {
+      chat_id: row.tg_chat_id,
+      user_id: Number(row.used_by_tg_id)
+    });
+    if (b.ok) {
+      stats.kicked += 1;
+      // Unban immediately so student isn't permanently blacklisted if they buy a legitimate copy later
+      await tgBotCall('unbanChatMember', {
+        chat_id: row.tg_chat_id,
+        user_id: Number(row.used_by_tg_id),
+        only_if_banned: true
+      });
+    }
+  }
+  return stats;
+}
+
     if (action === 'tg_update_code_status' && req.method === 'POST') {
       const id = requirePositiveInt(body?.id);
       const nextStatus = String(body?.status || '');
       const resetOwner = Boolean(body?.reset_owner);
+      const kickMember = Boolean(body?.kick_member);
       if (!id) return res.status(400).json({ error: 'معرف الكود غير صالح.' });
       if (!['unused', 'revoked'].includes(nextStatus)) {
         return res.status(400).json({ error: 'الحالة المطلوبة غير صالحة.' });
       }
+      const existing = await sql`
+        SELECT ac.*, ch.chat_id AS tg_chat_id
+        FROM tg_access_codes ac
+        JOIN tg_channels ch ON ch.id = ac.channel_id
+        WHERE ac.id = ${id}
+        LIMIT 1
+      `;
+      if (!existing.length) return res.status(404).json({ error: 'الكود غير موجود.' });
+
+      const tgSync = await syncCodeRemovalToTelegram(existing[0], { kickMember });
+
       const rows = (nextStatus === 'unused' && resetOwner)
         ? await sql`
             UPDATE tg_access_codes
@@ -1082,16 +1143,64 @@ export default async function handler(req, res) {
         : await sql`
             UPDATE tg_access_codes SET status = ${nextStatus} WHERE id = ${id} RETURNING *
           `;
-      if (!rows.length) return res.status(404).json({ error: 'الكود غير موجود.' });
-      return res.status(200).json({ code: rows[0] });
+      return res.status(200).json({ code: rows[0], tgRevoked: tgSync.revoked, tgKicked: tgSync.kicked });
     }
 
     if (action === 'tg_delete_code' && req.method === 'POST') {
       const id = requirePositiveInt(body?.id);
+      const kickMember = Boolean(body?.kick_member);
       if (!id) return res.status(400).json({ error: 'معرف الكود غير صالح.' });
-      const rows = await sql`DELETE FROM tg_access_codes WHERE id = ${id} RETURNING id`;
-      if (!rows.length) return res.status(404).json({ error: 'الكود غير موجود.' });
-      return res.status(200).json({ ok: true });
+      const existing = await sql`
+        SELECT ac.*, ch.chat_id AS tg_chat_id
+        FROM tg_access_codes ac
+        JOIN tg_channels ch ON ch.id = ac.channel_id
+        WHERE ac.id = ${id}
+        LIMIT 1
+      `;
+      if (!existing.length) return res.status(404).json({ error: 'الكود غير موجود.' });
+      const tgSync = await syncCodeRemovalToTelegram(existing[0], { kickMember });
+      await sql`DELETE FROM tg_access_codes WHERE id = ${id}`;
+      return res.status(200).json({ ok: true, tgRevoked: tgSync.revoked, tgKicked: tgSync.kicked });
+    }
+
+    if (action === 'tg_bulk_delete_codes' && req.method === 'POST') {
+      const scope = ['filtered', 'channel', 'all'].includes(body?.scope) ? body.scope : 'all';
+      const kickMembers = Boolean(body?.kick_members);
+      const hasCh = body?.channel_id !== undefined && body?.channel_id !== null && String(body.channel_id).trim() !== '';
+      const channelId = hasCh ? requirePositiveInt(body.channel_id) : null;
+      if (hasCh && !channelId) return res.status(400).json({ error: 'معرف القناة غير صالح.' });
+      if (scope === 'channel' && !channelId) return res.status(400).json({ error: 'اختر المذكرة / القناة المراد حذف أكوادها.' });
+
+      const statusFilter = scope === 'filtered' && ['unused', 'used', 'revoked'].includes(body?.status) ? body.status : '';
+      const search = scope === 'filtered' ? String(body?.search || '').trim().slice(0, 80) : '';
+      const likeTerm = search ? `%${search}%` : '';
+      const filterChId = scope === 'all' ? null : channelId;
+
+      const targets = await sql`
+        SELECT ac.id, ac.invite_link, ac.used_by_tg_id, ch.chat_id AS tg_chat_id
+        FROM tg_access_codes ac
+        JOIN tg_channels ch ON ch.id = ac.channel_id
+        WHERE (${filterChId}::int IS NULL OR ac.channel_id = ${filterChId}::int)
+          AND (${statusFilter} = '' OR ac.status = ${statusFilter})
+          AND (${likeTerm} = '' OR ac.code ILIKE ${likeTerm} OR COALESCE(ac.student_name,'') ILIKE ${likeTerm} OR COALESCE(ac.student_phone,'') ILIKE ${likeTerm} OR COALESCE(ac.batch_label,'') ILIKE ${likeTerm})
+      `;
+      if (!targets.length) return res.status(200).json({ ok: true, deleted: 0, tgRevoked: 0, tgKicked: 0 });
+
+      const ids = targets.map((r) => Number(r.id));
+      const deletedRows = await sql`DELETE FROM tg_access_codes WHERE id = ANY(${ids}::bigint[]) RETURNING id`;
+
+      let tgRevoked = 0;
+      let tgKicked = 0;
+      const syncTargets = targets.filter((r) => (r.invite_link && !String(r.invite_link).startsWith('DEMO://')) || (kickMembers && r.used_by_tg_id));
+      for (let i = 0; i < syncTargets.length; i += 8) {
+        const chunk = syncTargets.slice(i, i + 8);
+        const results = await Promise.all(chunk.map((r) => syncCodeRemovalToTelegram(r, { kickMember: kickMembers })));
+        for (const s of results) {
+          tgRevoked += s.revoked;
+          tgKicked += s.kicked;
+        }
+      }
+      return res.status(200).json({ ok: true, deleted: deletedRows.length, tgRevoked, tgKicked });
     }
 
     if (action === 'tg_set_webhook' && req.method === 'POST') {
