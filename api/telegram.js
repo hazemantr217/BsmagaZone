@@ -30,7 +30,7 @@ function normalizeCode(raw) {
   return String(raw || '')
     .trim()
     .toUpperCase()
-    .replace(/[^A-Z0-9-]/g, '')
+    .replace(/[^A-Z0-9]/g, '')
     .slice(0, 40);
 }
 
@@ -165,7 +165,7 @@ async function handleBotUpdate(sql, update) {
   if (!text || text === '/help' || text === '/start') {
     await sendReply(
       chatId,
-      'أهلاً بك في بوت تفعيل مذكرات بصمجة زون والمكتبة 🛡️\n\nأرسل كود التفعيل المطبوع على غلاف المذكرة أو الاستيكر (مثال: SIMO-ABCD-EFGH) ليتم توليد رابط دخول خاص بك لمرة واحدة فقط.'
+      'أهلاً بك في بوت تفعيل مذكرات بصمجة زون والمكتبة 🛡️\n\nأرسل كود التفعيل المكتوب على المذكرة أو الاستيكر (حروف فقط كابيتال أو سمول، بدون شرطات — مثال: KRMFHTNP) ليتم توليد رابط دخول خاص بك لمرة واحدة فقط.'
     );
     return;
   }
@@ -173,17 +173,17 @@ async function handleBotUpdate(sql, update) {
   const startMatch = text.match(/^\/start(?:@\w+)?\s+(.+)$/i);
   const candidate = normalizeCode(startMatch ? startMatch[1] : text);
   if (!candidate || candidate.length < 6) {
-    await sendReply(chatId, 'الكود غير مكتمل أو صيغته غير صحيحة. تأكد من كتابته كما هو مطبوع على الاستيكر (مثال: SIMO-XXXX-XXXX).');
+    await sendReply(chatId, 'الكود غير مكتمل أو صيغته غير صحيحة. اكتب حروف الكود فقط (كابيتال أو سمول بدون شرطات، مثال: KRMFHTNP).');
     return;
   }
 
-  // Look up code first to produce accurate Arabic feedback & fraud logs
+  // Look up code ignoring dashes/case for maximum student ease
   const existingRows = await sql`
     SELECT ac.*, ch.title_ar AS channel_title_ar, ch.chat_id AS tg_chat_id,
            ch.use_join_request, ch.is_demo, ch.is_active AS channel_active
     FROM tg_access_codes ac
     JOIN tg_channels ch ON ch.id = ac.channel_id
-    WHERE ac.code = ${candidate}
+    WHERE REPLACE(UPPER(ac.code), '-', '') = ${candidate}
     LIMIT 1
   `;
 
@@ -403,7 +403,7 @@ export default async function handler(req, res) {
     const studentPhone = String(body?.student_phone || '').replace(/[^\d+]/g, '').slice(0, 20);
 
     if (!code || code.length < 6) {
-      return res.status(400).json({ error: 'يرجى إدخال كود تفعيل صحيح (مثال: SIMO-XXXX-XXXX).' });
+      return res.status(400).json({ error: 'يرجى إدخال كود تفعيل صحيح (حروف فقط كابيتال أو سمول، مثال: KRMFHTNP).' });
     }
 
     const rows = await sql`
@@ -411,7 +411,7 @@ export default async function handler(req, res) {
              ch.use_join_request, ch.is_demo, ch.is_active AS channel_active
       FROM tg_access_codes ac
       JOIN tg_channels ch ON ch.id = ac.channel_id
-      WHERE ac.code = ${code}
+      WHERE REPLACE(UPPER(ac.code), '-', '') = ${code}
       LIMIT 1
     `;
 

@@ -861,12 +861,17 @@
                             <h3><i class="fas fa-qrcode"></i> أكواد التفعيل الفردية (استخدام واحد فقط)</h3>
                             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                                 <button type="button" class="btn btn-sm btn-primary" id="tg-gen-btn" onclick="openTgBatchModal()"><i class="fas fa-magic"></i> توليد دفعة أكواد</button>
+                                <button type="button" class="btn btn-sm" onclick="openCoverQrModal()"><i class="fas fa-book"></i> QR غلاف المذكرة</button>
                                 <button type="button" class="btn btn-sm" onclick="printTgQrStickers()"><i class="fas fa-print"></i> طباعة ملصقات QR (A4)</button>
                                 <button type="button" class="btn btn-sm" onclick="exportTgCodesCsv()"><i class="fas fa-file-csv"></i> تصدير CSV</button>
                             </div>
                         </div>
                         <div class="toolbar" style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.9rem;">
-                            <select id="tg-filter-channel" class="input" style="max-width:260px;" onchange="loadTgCodes()" aria-label="تصفية حسب المذكرة"></select>
+                            <select id="tg-qr-mode" class="input" style="max-width:250px;" aria-label="وجهة كود QR" title="اختر أين يذهب الطالب عند مسح الـ QR">
+                                <option value="verify">وجهة QR: صفحة التفعيل (الموقع)</option>
+                                <option value="bot">وجهة QR: بوت تليجرام مباشرة</option>
+                            </select>
+                            <select id="tg-filter-channel" class="input" style="max-width:240px;" onchange="loadTgCodes()" aria-label="تصفية حسب المذكرة"></select>
                             <select id="tg-filter-status" class="input" style="max-width:170px;" onchange="loadTgCodes()" aria-label="تصفية حسب الحالة">
                                 <option value="">كل الحالات</option>
                                 <option value="unused">غير مستخدمة</option>
@@ -2038,11 +2043,67 @@
             error: ['خطأ تليجرام', 'pill-orange']
         };
 
-        function getQrTargetUrl(code) {
-            if (tgBotInfo && tgBotInfo.botUsername) {
-                return `https://t.me/${tgBotInfo.botUsername}?start=${encodeURIComponent(code)}`;
+        function getQrTargetUrl(code = '') {
+            const mode = document.getElementById('tg-qr-mode')?.value || 'verify';
+            const clean = String(code || '').trim();
+            if (mode === 'bot' && tgBotInfo && tgBotInfo.botUsername) {
+                return clean
+                    ? `https://t.me/${tgBotInfo.botUsername}?start=${encodeURIComponent(clean)}`
+                    : `https://t.me/${tgBotInfo.botUsername}`;
             }
-            return `${window.location.origin}/verify.html?code=${encodeURIComponent(code)}`;
+            return clean
+                ? `${window.location.origin}/verify.html?code=${encodeURIComponent(clean)}`
+                : `${window.location.origin}/verify.html`;
+        }
+
+        function openCoverQrModal() {
+            const verifyUrl = `${window.location.origin}/verify.html`;
+            const botUrl = tgBotInfo?.botUsername ? `https://t.me/${tgBotInfo.botUsername}` : '';
+            const qrVerify = buildQrSvg(verifyUrl, 6, 2);
+            const qrBot = botUrl ? buildQrSvg(botUrl, 6, 2) : '';
+            openModal('QR غلاف المذكرة الثابت (يُطبع على كل النسخ)', `
+                <p style="font-size:0.86rem;color:var(--muted);line-height:1.65;margin-bottom:1rem;">
+                    يمكنك طباعة أحد الكودين التاليين على غلاف كل مذكرة. عند مسحه يدخل الطالب ويكتب كود التفعيل الخاص به (حروف فقط كابيتال أو سمول بدون شرطات) للدخول للقناة لمرة واحدة فقط.
+                </p>
+                <div class="grid-2" style="gap:0.9rem;">
+                    <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:1rem;text-align:center;">
+                        <strong style="display:block;margin-bottom:0.6rem;font-size:0.9rem;">1) يفتح صفحة التفعيل بالموقع</strong>
+                        <div style="background:#fff;padding:10px;border-radius:10px;display:inline-block;width:168px;height:168px;margin-bottom:0.5rem;">${qrVerify}</div>
+                        <div dir="ltr" style="font-size:0.73rem;color:var(--muted);word-break:break-all;margin-bottom:0.6rem;">${esc(verifyUrl)}</div>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="printSingleMasterQr('${esc(verifyUrl)}', 'تفعيل المذكرة — بصمجة زون')"><i class="fas fa-print"></i> طباعة هذا QR</button>
+                    </div>
+                    <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:1rem;text-align:center;">
+                        <strong style="display:block;margin-bottom:0.6rem;font-size:0.9rem;">2) يفتح بوت تليجرام مباشرة</strong>
+                        ${botUrl
+                            ? `<div style="background:#fff;padding:10px;border-radius:10px;display:inline-block;width:168px;height:168px;margin-bottom:0.5rem;">${qrBot}</div>
+                               <div dir="ltr" style="font-size:0.73rem;color:var(--muted);word-break:break-all;margin-bottom:0.6rem;">${esc(botUrl)}</div>
+                               <button type="button" class="btn btn-sm btn-primary" onclick="printSingleMasterQr('${esc(botUrl)}', 'تفعيل عبر بوت تليجرام @${esc(tgBotInfo.botUsername)}')"><i class="fas fa-print"></i> طباعة هذا QR</button>`
+                            : '<p style="color:var(--muted);font-size:0.84rem;padding:2rem 0;">أضف TELEGRAM_BOT_USERNAME في Vercel لإظهار QR البوت.</p>'}
+                    </div>
+                </div>
+            `);
+        }
+
+        function printSingleMasterQr(url, label) {
+            const svg = buildQrSvg(url, 8, 3);
+            const win = window.open('', '_blank', 'width=600,height=650');
+            if (!win) return toast('المتصفح حظر نافذة الطباعة.', true);
+            win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${esc(label)}</title>
+                <style>
+                    body{font-family:Cairo,Arial,sans-serif;text-align:center;padding:30px;background:#fff;color:#000;}
+                    .qr svg{width:75mm;height:75mm;display:block;margin:16px auto;}
+                    h2{margin:0 0 6px;font-size:20pt;}
+                    p{font-size:11pt;color:#333;margin:6px 0;}
+                    button{margin-top:20px;padding:10px 24px;font-size:15px;font-weight:700;cursor:pointer;border-radius:8px;border:none;background:#111;color:#fff;}
+                    @media print { button{display:none;} }
+                </style></head><body>
+                <h2>${esc(label)}</h2>
+                <p>امسح الكود وأدخل كود التفعيل المكون من حروف فقط</p>
+                <div class="qr">${svg}</div>
+                <p dir="ltr" style="font-family:monospace;font-size:10pt;">${esc(url)}</p>
+                <button onclick="window.print()">طباعة / حفظ PDF</button>
+                </body></html>`);
+            win.document.close();
         }
 
         function buildQrSvg(text, cellSize = 4, margin = 2) {
@@ -2257,9 +2318,11 @@
                     </div>
                     <div class="grid-2" style="gap:0.75rem;">
                         <div class="field"><label for="tg-b-cnt">عدد الأكواد (1–500)</label><input id="tg-b-cnt" name="count" type="number" min="1" max="500" class="input" dir="ltr" value="24"></div>
-                        <div class="field"><label for="tg-b-pre">بادئة الكود</label><input id="tg-b-pre" name="prefix" class="input" dir="ltr" maxlength="8" value="SIMO"></div>
+                        <div class="field"><label for="tg-b-len">طول الكود (حروف فقط)</label><input id="tg-b-len" name="length" type="number" min="6" max="12" class="input" dir="ltr" value="8"></div>
                     </div>
+                    <div class="field"><label for="tg-b-pre">بادئة حروف اختيارية (اتركها فارغة لكود بدون أي إضافات)</label><input id="tg-b-pre" name="prefix" class="input" dir="ltr" maxlength="6" placeholder="اختياري مثل: SM"></div>
                     <div class="field"><label for="tg-b-lbl">اسم الدفعة (للتمييز عند الجرد)</label><input id="tg-b-lbl" name="batch_label" class="input" value="دفعة-${new Date().toISOString().slice(0, 10)}"></div>
+                    <p style="font-size:0.79rem;color:var(--muted);margin:-0.25rem 0 0.9rem;">مثال على النتيجة: <strong dir="ltr" style="font-family:monospace;">KRMFHTNP</strong> — حروف فقط بدون شرطات أو أرقام، ويقبل كابيتال أو سمول عند التفعيل.</p>
                     <button type="submit" class="btn btn-primary" style="width:100%;"><i class="fas fa-magic"></i> توليد الأكواد الآن</button>
                 </form>
             `);
@@ -2269,6 +2332,7 @@
                 const fd = new FormData(e.target);
                 const btn = e.target.querySelector('button[type="submit"]');
                 const count = Number(fd.get('count'));
+                const length = Number(fd.get('length') || 8);
                 if (!Number.isInteger(count) || count < 1 || count > 500) return showErr('modal-err', 'أدخل عدداً صحيحاً بين 1 و 500.');
                 setBusy(btn, true, 'جاري التوليد...');
                 try {
@@ -2277,6 +2341,7 @@
                         body: {
                             channel_id: Number(fd.get('channel_id')),
                             count,
+                            length,
                             prefix: fd.get('prefix'),
                             batch_label: fd.get('batch_label')
                         }

@@ -292,8 +292,9 @@
 
             <form id="verify-form" novalidate>
                 <div class="field">
-                    <label for="v-code">كود التفعيل السري (المطبوع على الاستيكر)</label>
-                    <input id="v-code" name="code" class="input code-input" placeholder="SIMO-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                    <label for="v-code">كود التفعيل السري (حروف فقط بدون شرطات)</label>
+                    <input id="v-code" name="code" class="input code-input" placeholder="مثال: krmfhtnp" autocomplete="off" autocapitalize="none" spellcheck="false">
+                    <small style="display:block;margin-top:0.3rem;font-size:0.78rem;color:var(--muted);">يقبل الحروف الكابيتال أو السمول بدون أي فواصل أو شرطات.</small>
                 </div>
                 <div class="field">
                     <label for="v-name">اسم الطالب ثلاثياً</label>
@@ -379,12 +380,12 @@
             box.classList.remove('show');
             box.innerHTML = '';
 
-            const code = document.getElementById('v-code').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+            const code = document.getElementById('v-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
             const student_name = document.getElementById('v-name').value.trim();
             const student_phone = document.getElementById('v-phone').value.trim();
 
             if (!code || code.length < 6) {
-                showErr('يرجى إدخال كود تفعيل صحيح (مثال: SIMO-XXXX-XXXX).');
+                showErr('يرجى إدخال كود تفعيل صحيح (حروف فقط كابيتال أو سمول، مثال: krmfhtnp).');
                 document.getElementById('v-code').focus();
                 return;
             }

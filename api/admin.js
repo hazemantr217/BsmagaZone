@@ -1023,7 +1023,8 @@ export default async function handler(req, res) {
     if (action === 'tg_generate_codes' && req.method === 'POST') {
       const channelId = requirePositiveInt(body?.channel_id);
       const count = Math.floor(Number(body?.count) || 0);
-      const prefix = String(body?.prefix || 'SIMO').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'SIMO';
+      const prefix = String(body?.prefix || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6);
+      const codeLen = Math.max(6, Math.min(12, Math.floor(Number(body?.length) || 8)));
       const batchLabel = String(body?.batch_label || `دفعة-${getCairoDay()}`).trim().slice(0, 80);
       if (!channelId) return res.status(400).json({ error: 'اختر المذكرة / القناة أولاً.' });
       if (count < 1 || count > 500) return res.status(400).json({ error: 'عدد الأكواد يجب أن يكون بين 1 و 500 كود في الدفعة الواحدة.' });
@@ -1031,8 +1032,8 @@ export default async function handler(req, res) {
       const chRows = await sql`SELECT id, title_ar FROM tg_channels WHERE id = ${channelId} LIMIT 1`;
       if (!chRows.length) return res.status(404).json({ error: 'القناة غير موجودة.' });
 
-      // Unambiguous alphabet (excludes 0, O, 1, I) for crisp printed stickers
-      const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      // Letters-only unambiguous alphabet (excludes I and O) — NO digits, NO dashes, case-insensitive on redeem
+      const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
       const genPart = (len) => {
         const bytes = randomBytes(len);
         let out = '';
@@ -1041,7 +1042,7 @@ export default async function handler(req, res) {
       };
       const codeSet = new Set();
       while (codeSet.size < count) {
-        codeSet.add(`${prefix}-${genPart(4)}-${genPart(4)}`);
+        codeSet.add(`${prefix}${genPart(codeLen)}`);
       }
       const batchArr = [...codeSet].map((code) => ({
         channel_id: channelId,
