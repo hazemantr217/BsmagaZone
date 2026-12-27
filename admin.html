@@ -12,6 +12,7 @@
     <script src="shared/qrcode.min.js" defer></script>
     <style>
         :root {
+            color-scheme: dark;
             --bg: #09090b;
             --surface: #111113;
             --surface-2: #18181b;
@@ -37,6 +38,7 @@
         }
 
         body.light-mode {
+            color-scheme: light;
             --bg: #fafafa;
             --surface: #ffffff;
             --surface-2: #f4f4f5;
@@ -166,7 +168,20 @@
             align-items: start;
             transition: grid-template-columns 0.18s ease;
         }
-        .admin-shell.collapsed { grid-template-columns: 64px minmax(0, 1fr); }
+        @media (min-width: 901px) {
+            .admin-shell.collapsed { grid-template-columns: 64px minmax(0, 1fr); }
+            .admin-shell.collapsed .nav-txt,
+            .admin-shell.collapsed .nav-group-lbl,
+            .admin-shell.collapsed .brand-meta,
+            .admin-shell.collapsed .sf-full,
+            .admin-shell.collapsed .badge-count { display: none !important; }
+            .admin-shell.collapsed .nav-item { justify-content: center; padding: 0.62rem 0; }
+            .admin-shell.collapsed .brand-row { justify-content: center; padding: 0.2rem 0 0.7rem; }
+            .admin-shell.collapsed .brand-row > i { display: none; }
+            .admin-shell.collapsed .sf-grid { grid-template-columns: 1fr; }
+            .admin-shell.collapsed .sidebar-footer .btn { padding: 0.45rem 0; }
+            .admin-shell.collapsed .collapse-btn { margin: 0 auto; }
+        }
 
         .sidebar {
             background: var(--surface);
@@ -183,16 +198,6 @@
             overflow-x: hidden;
             align-self: start;
         }
-        .admin-shell.collapsed .nav-txt,
-        .admin-shell.collapsed .nav-group-lbl,
-        .admin-shell.collapsed .brand-meta,
-        .admin-shell.collapsed .sf-full,
-        .admin-shell.collapsed .badge-count { display: none !important; }
-        .admin-shell.collapsed .nav-item { justify-content: center; padding: 0.62rem 0; }
-        .admin-shell.collapsed .brand-row { justify-content: center; padding: 0.2rem 0 0.7rem; }
-        .admin-shell.collapsed .brand-row > i { display: none; }
-        .admin-shell.collapsed .sf-grid { grid-template-columns: 1fr; }
-        .admin-shell.collapsed .sidebar-footer .btn { padding: 0.45rem 0; }
 
         .collapse-btn {
             width: 28px; height: 28px; border-radius: 7px;
@@ -202,7 +207,6 @@
             flex-shrink: 0; margin-right: auto; font-size: 0.8rem;
         }
         .collapse-btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--border); }
-        .admin-shell.collapsed .collapse-btn { margin: 0 auto; }
 
         /* Command palette trigger */
         .cmd-trigger {
@@ -328,23 +332,25 @@
         table.clean-table tbody tr:hover td { background: var(--surface-2); }
         table.clean-table tbody tr.selected td { background: rgba(234, 88, 12, 0.1); }
         table.clean-table tbody tr:last-child td { border-bottom: none; }
-        .row-check {
+        .row-check,
+        input[type="checkbox"] {
             appearance: none; -webkit-appearance: none;
-            width: 16px; height: 16px; border-radius: 5px;
+            width: 17px; height: 17px; border-radius: 5px;
             border: 1px solid var(--input-border);
             background: var(--surface-2);
             cursor: pointer; display: inline-grid; place-content: center;
             vertical-align: middle; flex-shrink: 0;
             transition: background 0.12s, border-color 0.12s;
         }
-        .row-check:hover { border-color: var(--muted); }
-        .row-check:checked { background: var(--accent-strong); border-color: var(--accent-strong); }
-        .row-check:checked::after {
+        .row-check { width: 16px; height: 16px; }
+        .row-check:hover, input[type="checkbox"]:hover { border-color: var(--muted); }
+        .row-check:checked, input[type="checkbox"]:checked { background: var(--accent-strong); border-color: var(--accent-strong); }
+        .row-check:checked::after, input[type="checkbox"]:checked::after {
             content: ""; width: 8px; height: 4.5px;
             border-left: 2px solid #fff; border-bottom: 2px solid #fff;
             transform: rotate(-45deg) translateY(-1px);
         }
-        .row-check:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+        .row-check:focus-visible, input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
         .kebab-btn {
             width: 30px; height: 30px; border-radius: 7px; border: 1px solid transparent;
             background: transparent; color: var(--muted); cursor: pointer;
@@ -520,15 +526,27 @@
             z-index: 40;
             padding: 0.95rem 0 0.85rem;
             margin-bottom: 1rem;
-            background: rgba(11, 14, 20, 0.88);
+            background: rgba(9, 9, 11, 0.86);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--border);
         }
-        body.light-mode .topbar { background: rgba(241, 245, 249, 0.9); }
+        body.light-mode .topbar { background: rgba(250, 250, 250, 0.9); }
 
         .topbar h2 { font-size: 1.25rem; font-weight: 800; }
-        .topbar-actions { display: none; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
+        .topbar-actions { display: none; gap: 0.4rem; align-items: center; }
+        .mob-menu-btn, .drawer-close-btn, .mob-nav-bg, .pop-backdrop, .mob-code-meta, .mob-sub-meta { display: none; }
+        .pop-backdrop.show {
+            display: block; position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.48); backdrop-filter: blur(2px); z-index: 2050;
+        }
+        .tg-head-row {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.2rem;
+        }
+        .tg-head-actions {
+            display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.1rem;
+        }
 
         /* Buttons (WCAG AA contrast!) */
         .btn {
@@ -920,30 +938,163 @@
 
         @media (max-width: 900px) {
             .admin-shell { grid-template-columns: 1fr; }
-            .sidebar {
-                position: static;
-                height: auto;
-                border-left: none;
-                border-bottom: 1px solid var(--border);
-                flex-direction: row;
-                flex-wrap: nowrap;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                gap: 0.4rem;
-                padding: 0.65rem;
+
+            .mob-nav-bg {
+                display: block; position: fixed; inset: 0;
+                background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(3px);
+                z-index: 1890; opacity: 0; pointer-events: none;
+                transition: opacity 0.2s ease;
             }
-            .brand-row, .sidebar-footer, .nav-group-lbl { display: none; }
-            .topbar-actions { display: flex; }
-            .nav-item { width: auto; white-space: nowrap; flex-shrink: 0; padding: 0.5rem 0.78rem; font-size: 0.83rem; }
-            .main-col { padding: 0 0.85rem 2rem; }
-            .topbar { padding: 0.75rem 0 0.7rem; }
+            .admin-shell.mob-nav-open .mob-nav-bg { opacity: 1; pointer-events: auto; }
+
+            .sidebar {
+                position: fixed; top: 0; right: 0; bottom: 0;
+                width: min(286px, 84vw); height: 100vh; height: 100dvh; max-height: 100dvh;
+                z-index: 1900; border-left: 1px solid var(--border);
+                box-shadow: -16px 0 44px rgba(0, 0, 0, 0.55);
+                padding: 0.95rem 0.8rem max(1rem, env(safe-area-inset-bottom));
+                transform: translateX(100%);
+                transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+                overflow-y: auto;
+            }
+            .admin-shell.mob-nav-open .sidebar { transform: translateX(0); }
+            .collapse-btn { display: none; }
+            .drawer-close-btn {
+                display: inline-flex; align-items: center; justify-content: center;
+                width: 38px; height: 38px; border-radius: 9px; margin-right: auto;
+                border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+                cursor: pointer; font-size: 0.92rem; flex-shrink: 0;
+            }
+            .nav-item { min-height: 46px; font-size: 0.92rem; }
+            .sidebar-footer .btn { min-height: 42px; }
+
+            .main-col { padding: 0 0.85rem 2.25rem; }
+            .topbar {
+                flex-wrap: nowrap;
+                padding: 0.55rem 0.85rem;
+                margin: 0 -0.85rem 0.85rem;
+                min-height: 56px;
+                gap: 0.5rem;
+            }
+            .topbar h2 {
+                font-size: 1.03rem; white-space: nowrap;
+                overflow: hidden; text-overflow: ellipsis;
+            }
+            .mob-menu-btn {
+                display: inline-flex; align-items: center; justify-content: center;
+                width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+                border: 1px solid var(--border); background: var(--surface);
+                color: var(--text); cursor: pointer; font-size: 0.95rem;
+            }
+            .mob-menu-btn:active { background: var(--surface-2); }
+            .cmd-trigger {
+                width: 40px; height: 40px; min-height: 40px; padding: 0;
+                justify-content: center; flex-shrink: 0;
+            }
+            .cmd-trigger .cmd-lbl, .cmd-trigger .kbd { display: none; }
+            .topbar-actions { display: flex; flex-shrink: 0; gap: 0.35rem; }
+            .topbar-actions .btn { width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 10px; }
+
             .grid-2, .grid-3 { grid-template-columns: 1fr; }
-            table.data-table.compact-desktop { min-width: 560px; }
         }
 
         @media (max-width: 768px) {
             .input, select.input, textarea.input { font-size: 16px; }
             .login-card { padding: 1.5rem 1.25rem; }
+        }
+
+        @media (max-width: 640px) {
+            /* Sub-tabs fit cleanly in 1 full-width 3-col row with zero clipping */
+            .subtabs {
+                display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+                width: 100%; overflow: visible; margin-bottom: 0.65rem;
+            }
+            .subtab {
+                justify-content: center; padding: 0.48rem 0.25rem;
+                font-size: 0.78rem; min-height: 42px; gap: 0.28rem;
+            }
+            .subtab .cnt { font-size: 0.67rem; padding: 0.04rem 0.34rem; }
+            .subtab .cnt-word { display: none; }
+
+            .tg-head-row { margin-bottom: 0.5rem; gap: 0.35rem; }
+            .tg-head-actions { width: 100%; justify-content: space-between; margin-bottom: 0.35rem; }
+            .tg-head-actions .btn-sm { min-height: 40px; padding: 0.4rem 0.85rem; }
+
+            /* Compact 2-column KPIs so charts & tables rise into the first fold */
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; margin-bottom: 0.8rem; }
+            .kpi-grid .kpi-quiet:last-child:nth-child(odd) { grid-column: 1 / -1; }
+            .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; margin-bottom: 0.75rem; }
+            .kpi-quiet { padding: 0.7rem 0.8rem; }
+            .kpi-quiet-val { font-size: 1.28rem; margin-top: 0.15rem; }
+            .kpi-quiet-lbl { font-size: 0.73rem; }
+            .kpi-quiet-sub { font-size: 0.69rem; }
+
+            /* Single-line swipeable channel chips */
+            .ch-strip {
+                flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+                scrollbar-width: none; padding-bottom: 0.25rem; margin-bottom: 0.6rem;
+            }
+            .ch-strip::-webkit-scrollbar { display: none; }
+            .ch-strip .filter-chip { flex-shrink: 0; white-space: nowrap; }
+
+            /* Comfortable mobile touch targets (>= 40px) */
+            .btn-sm { min-height: 40px; padding: 0.42rem 0.75rem; }
+            .filter-chip { min-height: 38px; padding: 0.38rem 0.72rem; font-size: 0.79rem; }
+            .data-toolbar { padding: 0.7rem; gap: 0.55rem; }
+            #tg-filter-search { max-width: 100% !important; min-height: 42px; }
+            #tg-qr-mode { min-height: 40px; font-size: 0.82rem; padding: 0.36rem 0.55rem; }
+            .kebab-btn { width: 40px; height: 40px; }
+            .panel { padding: 0.9rem; margin-bottom: 0.8rem; }
+            .panel-head { margin-bottom: 0.7rem; }
+
+            /* Popovers & kebab menus turn into sleek bottom sheets (never clip!) */
+            .pop-menu.open {
+                position: fixed; left: 12px; right: 12px; bottom: 14px; top: auto;
+                min-width: 0; max-height: 74vh; overflow-y: auto;
+                z-index: 2100; border-radius: 16px; padding: 0.6rem;
+                border-color: var(--input-border);
+                box-shadow: 0 -10px 44px rgba(0, 0, 0, 0.58);
+            }
+            .pop-item, .pop-check { min-height: 44px; font-size: 0.88rem; }
+
+            /* Zero horizontal scroll on Codes table */
+            .tg-codes-tbl .col-batch,
+            .tg-codes-tbl .col-channel,
+            .tg-codes-tbl .col-student,
+            .tg-codes-tbl .col-attempts { display: none !important; }
+            .mob-code-meta {
+                display: block; font-size: 0.72rem; color: var(--muted);
+                margin-top: 0.16rem; max-width: 165px;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            }
+            .tg-codes-tbl th, .tg-codes-tbl td { padding: 0.6rem 0.45rem; }
+            .data-scroll { max-height: none; }
+
+            /* Zero horizontal scroll on Subjects table */
+            table.data-table.subjects-tbl { min-width: 0 !important; }
+            .subjects-tbl .col-sub-term,
+            .subjects-tbl .col-sub-theme,
+            .subjects-tbl .col-sub-count,
+            .subjects-tbl .col-sub-cap { display: none !important; }
+            .mob-sub-meta {
+                display: block; font-size: 0.73rem; color: var(--muted);
+                margin-top: 0.2rem; line-height: 1.4;
+            }
+            .subjects-tbl th, .subjects-tbl td { padding: 0.62rem 0.45rem; }
+            .subjects-tbl .btn-sm { min-height: 36px; padding: 0.3rem 0.55rem; font-size: 0.76rem; }
+
+            /* Channels cards cleanly stacked on phones */
+            .ch-row { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+            .ch-row-actions { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 0.35rem; width: 100%; }
+            .ch-row-actions .btn-sm { width: 100%; min-width: 40px; }
+
+            /* Mobile Command/Search sheet & bulk bar */
+            .cmd-bg { padding: 14px 12px; }
+            .cmd-input { font-size: 16px; }
+            .cmd-item { min-height: 44px; font-size: 0.9rem; }
+            .bulk-bar { bottom: 12px; padding: 0.45rem 0.55rem; gap: 0.32rem; }
+            .bulk-bar .btn-sm { min-height: 38px; padding: 0.35rem 0.58rem; font-size: 0.76rem; }
+            .drawer-panel { padding: 1rem; }
         }
     </style>
 </head>
@@ -998,7 +1149,8 @@
     <!-- APP VIEW -->
     <div id="app-view">
         <div class="admin-shell" id="admin-shell">
-            <aside class="sidebar" aria-label="قائمة لوحة التحكم">
+            <div class="mob-nav-bg" id="mob-nav-bg" onclick="closeMobileNav()" aria-hidden="true"></div>
+            <aside class="sidebar" id="admin-sidebar" aria-label="قائمة لوحة التحكم">
                 <div class="brand-row">
                     <i class="fas fa-graduation-cap"></i>
                     <div class="brand-meta">
@@ -1007,6 +1159,9 @@
                     </div>
                     <button type="button" class="collapse-btn" onclick="toggleSidebarCollapse()" title="طي أو توسيع القائمة" aria-label="طي أو توسيع القائمة">
                         <i class="fas fa-bars" id="collapse-ico"></i>
+                    </button>
+                    <button type="button" class="drawer-close-btn" onclick="closeMobileNav()" aria-label="إغلاق القائمة">
+                        <i class="fas fa-times"></i>
                     </button>
                 </div>
                 <div class="nav-group-lbl">عام</div>
@@ -1036,7 +1191,7 @@
                     <span class="nav-lbl"><i class="fas fa-sliders-h"></i><span class="nav-txt"> الإعدادات</span></span>
                 </button>
                 <div class="sidebar-footer">
-                    <a href="index.html" target="_blank" rel="noopener" class="btn btn-sm" title="فتح المنصة"><i class="fas fa-external-link-alt"></i><span class="sf-full"> فتح المنصة</span></a>
+                    <a href="index.html" target="_blank" rel="noopener" class="btn btn-sm" title="الصفحة الرئيسية"><i class="fas fa-home"></i><span class="sf-full"> الصفحة الرئيسية</span></a>
                     <div class="sf-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:0.35rem;">
                         <button type="button" class="btn btn-sm" onclick="toggleTheme()" title="تبديل المظهر" aria-label="تبديل المظهر"><i class="fas fa-adjust"></i><span class="sf-full"> المظهر</span></button>
                         <button type="button" class="btn btn-sm btn-danger" onclick="logout()" title="تسجيل الخروج" aria-label="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i><span class="sf-full"> خروج</span></button>
@@ -1046,19 +1201,21 @@
 
             <main class="main-col">
                 <div class="topbar">
-                    <div style="display:flex;align-items:center;gap:0.7rem;">
+                    <div style="display:flex;align-items:center;gap:0.55rem;min-width:0;flex:1;">
+                        <button type="button" class="mob-menu-btn" onclick="toggleMobileNav()" aria-label="فتح القائمة" aria-controls="admin-sidebar">
+                            <i class="fas fa-bars"></i>
+                        </button>
                         <h2 id="page-title">نظرة عامة</h2>
                     </div>
-                    <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
-                        <button type="button" class="cmd-trigger" onclick="openCmdPalette()" aria-label="بحث سريع وأوامر">
+                    <div style="display:flex;align-items:center;gap:0.35rem;flex-shrink:0;">
+                        <button type="button" class="cmd-trigger" onclick="openCmdPalette()" aria-label="بحث وانتقال سريع">
                             <i class="fas fa-search"></i>
-                            <span>أمر سريع...</span>
+                            <span class="cmd-lbl">أمر سريع...</span>
                             <span class="kbd">Ctrl K</span>
                         </button>
                         <div class="topbar-actions">
-                            <a href="index.html" target="_blank" rel="noopener" class="btn btn-sm" aria-label="عرض الموقع"><i class="fas fa-globe"></i></a>
+                            <a href="index.html" target="_blank" rel="noopener" class="btn btn-sm" title="الصفحة الرئيسية" aria-label="الصفحة الرئيسية"><i class="fas fa-home"></i></a>
                             <button type="button" class="btn btn-sm" onclick="toggleTheme()" title="تبديل المظهر" aria-label="تبديل المظهر"><i class="fas fa-adjust"></i></button>
-                            <button type="button" class="btn btn-sm btn-danger" onclick="logout()" title="تسجيل الخروج" aria-label="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></button>
                         </div>
                     </div>
                 </div>
@@ -1181,7 +1338,7 @@
                             <label class="toggle-row"><input type="checkbox" id="set-ann-enabled" onchange="updateBannerPreview()"> إظهار الشريط للطلاب</label>
                             <div class="field">
                                 <label for="set-ann-text">نص الإعلان</label>
-                                <input type="text" id="set-ann-text" class="input" maxlength="260" placeholder="مثال: تم رفع امتحان المادة الجديدة للفرقة الرابعة!" oninput="updateBannerPreview()">
+                                <input type="text" id="set-ann-text" class="input" maxlength="260" placeholder="مثال: تم رفع امتحان جديد" oninput="updateBannerPreview()">
                             </div>
                             <div class="field">
                                 <label for="set-ann-type">لون التنبيه</label>
@@ -1267,7 +1424,7 @@
 
                 <!-- TAB 7: TELEGRAM BOT & MULTI-LIBRARY WORKSPACE (3 CALM SUB-TABS) -->
                 <section class="tab-pane" id="tab-library">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.2rem;">
+                    <div class="tg-head-row">
                         <div class="subtabs" role="tablist" aria-label="أقسام التليجرام">
                             <button type="button" class="subtab active" data-sub="codes" onclick="switchTgSubtab('codes')">
                                 الأكواد <span class="cnt" id="st-cnt-codes">0</span>
@@ -1279,7 +1436,7 @@
                                 السجل <span class="cnt" id="st-cnt-logs">0</span>
                             </button>
                         </div>
-                        <div style="display:flex;align-items:center;gap:0.45rem;margin-bottom:1.1rem;">
+                        <div class="tg-head-actions">
                             <span id="tg-top-bot-dot" class="status-dot warn">جاري الفحص...</span>
                             <button type="button" class="btn btn-sm btn-primary" id="tg-gen-btn" onclick="openTgBatchModal()">
                                 <i class="fas fa-plus"></i> توليد دفعة
@@ -1465,6 +1622,7 @@
         </div>
     </div>
 
+    <div class="pop-backdrop" id="pop-backdrop" onclick="closeAllPops()"></div>
     <div id="toast" role="status" aria-live="polite"></div>
 
     <!-- FLOATING BULK ACTION BAR -->
@@ -1490,7 +1648,7 @@
     <!-- COMMAND PALETTE (CTRL+K) -->
     <div class="cmd-bg" id="cmd-bg" onclick="if(event.target===this)closeCmdPalette()">
         <div class="cmd-box" role="dialog" aria-modal="true" aria-label="الأوامر السريعة">
-            <input type="search" id="cmd-input" class="cmd-input" placeholder="اكتب اسم صفحة أو إجراء (مثال: توليد، قنوات، مظهر)..." oninput="renderCmdList()">
+            <input type="search" id="cmd-input" class="cmd-input" placeholder="ابحث عن صفحة أو إجراء..." oninput="renderCmdList()">
             <div class="cmd-list" id="cmd-list"></div>
         </div>
     </div>
@@ -1620,7 +1778,8 @@
             }
             if (e.key === 'Escape') {
                 closeAllPops();
-                if (document.getElementById('cmd-bg')?.classList.contains('open')) closeCmdPalette();
+                if (document.getElementById('admin-shell')?.classList.contains('mob-nav-open')) closeMobileNav();
+                else if (document.getElementById('cmd-bg')?.classList.contains('open')) closeCmdPalette();
                 else if (document.getElementById('code-drawer-bg')?.classList.contains('open')) closeCodeDrawer();
                 else if (document.getElementById('confirm-bg').classList.contains('open')) resolveConfirm(false);
                 else if (document.getElementById('modal-bg').classList.contains('open')) closeModal();
@@ -1630,6 +1789,7 @@
 
         function closeAllPops() {
             document.querySelectorAll('.pop-menu.open').forEach(el => el.classList.remove('open'));
+            document.getElementById('pop-backdrop')?.classList.remove('show');
         }
         function togglePop(id, ev) {
             if (ev) ev.stopPropagation();
@@ -1637,7 +1797,19 @@
             if (!target) return;
             const willOpen = !target.classList.contains('open');
             closeAllPops();
-            if (willOpen) target.classList.add('open');
+            if (willOpen) {
+                target.classList.add('open');
+                if (window.matchMedia('(max-width: 640px)').matches) {
+                    document.getElementById('pop-backdrop')?.classList.add('show');
+                }
+            }
+        }
+
+        function toggleMobileNav() {
+            document.getElementById('admin-shell')?.classList.toggle('mob-nav-open');
+        }
+        function closeMobileNav() {
+            document.getElementById('admin-shell')?.classList.remove('mob-nav-open');
         }
 
         function toggleSidebarCollapse() {
@@ -1730,6 +1902,7 @@
 
         async function switchTab(tab) {
             lastTab = tab;
+            closeMobileNav();
             document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
             document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
             document.getElementById('page-title').textContent = TITLES[tab] || tab;
@@ -1971,16 +2144,16 @@
                 const d = await api('subjects', { query: termId ? `&termId=${encodeURIComponent(termId)}` : '' });
                 const list = d.subjects || [];
                 if (!termId) allSubjects = list;
-                box.innerHTML = list.length ? `<table class="data-table">
-                    <thead><tr><th>المادة</th><th>الترم</th><th>الإطار</th><th>الامتحانات</th><th>الكبسولة</th><th>إجراءات</th></tr></thead>
+                box.innerHTML = list.length ? `<table class="data-table subjects-tbl">
+                    <thead><tr><th>المادة</th><th class="col-sub-term">الترم</th><th class="col-sub-theme">الإطار</th><th class="col-sub-count">الامتحانات</th><th class="col-sub-cap">الكبسولة</th><th>إجراءات</th></tr></thead>
                     <tbody>${list.map(s => {
                         const [thLabel, thCls] = THEME_LABELS[s.theme_class] || ['برتقالي', 'pill-orange'];
                         return `<tr>
-                            <td><i class="${esc(s.icon_class)}" style="margin-left:.4rem;color:var(--accent);"></i><strong>${esc(s.title_ar)}</strong> ${s.is_coming_soon ? '<span class="pill pill-blue">قريباً</span>' : ''}</td>
-                            <td>${esc(s.term_title_ar)}</td>
-                            <td><span class="pill ${thCls}">${thLabel}</span></td>
-                            <td>${esc(s.exam_count)}</td>
-                            <td>${s.capsule_url ? `<a href="${esc(s.capsule_url)}" target="_blank" rel="noopener" class="btn btn-sm">فتح</a>` : '—'}</td>
+                            <td><i class="${esc(s.icon_class)}" style="margin-left:.4rem;color:var(--accent);"></i><strong>${esc(s.title_ar)}</strong> ${s.is_coming_soon ? '<span class="pill pill-blue">قريباً</span>' : ''}<span class="mob-sub-meta">${esc(s.term_title_ar)} · ${esc(s.exam_count)} امتحان</span></td>
+                            <td class="col-sub-term">${esc(s.term_title_ar)}</td>
+                            <td class="col-sub-theme"><span class="pill ${thCls}">${thLabel}</span></td>
+                            <td class="col-sub-count">${esc(s.exam_count)}</td>
+                            <td class="col-sub-cap">${s.capsule_url ? `<a href="${esc(s.capsule_url)}" target="_blank" rel="noopener" class="btn btn-sm">فتح</a>` : '—'}</td>
                             <td style="white-space:nowrap;">
                                 <button type="button" class="btn btn-sm" onclick="openSubjectById(${s.id})">تعديل</button>
                                 <button type="button" class="btn btn-sm btn-danger" onclick="deleteSubject(${s.id})">حذف</button>
@@ -2832,7 +3005,7 @@
                 document.getElementById('st-cnt-codes').textContent = st.total || 0;
                 document.getElementById('st-cnt-channels').textContent = tgChannels.length;
                 const logCntEl = document.getElementById('st-cnt-logs');
-                logCntEl.textContent = alerts > 0 ? `${alerts} تنبيه` : tgEventsRaw.length;
+                logCntEl.innerHTML = alerts > 0 ? `${alerts}<span class="cnt-word"> تنبيه</span>` : String(tgEventsRaw.length);
                 logCntEl.classList.toggle('alert', alerts > 0);
 
                 // Quiet status dot in subtab header
@@ -2925,11 +3098,11 @@
                             <span class="pill pill-blue">${typeLabel}</span>
                             ${c.library_name ? `<span class="pill pill-orange">${esc(c.library_name)}</span>` : ''}
                         </div>
-                        <div style="font-size:0.77rem;color:var(--muted);margin-top:0.25rem;font-variant-numeric:tabular-nums;" dir="ltr">
-                            ${esc(c.chat_id || 'بدون Chat ID')} · ${c.unused_codes} جاهز · ${c.used_codes} مفعّل · ${c.revoked_codes} ملغي
+                        <div style="font-size:0.77rem;color:var(--muted);margin-top:0.25rem;font-variant-numeric:tabular-nums;word-break:break-word;">
+                            <span dir="ltr" style="unicode-bidi:isolate;font-family:ui-monospace,monospace;">${esc(c.chat_id || 'بدون Chat ID')}</span> · ${c.unused_codes} جاهز · ${c.used_codes} مفعّل · ${c.revoked_codes} ملغي
                         </div>
                     </div>
-                    <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                    <div class="ch-row-actions" style="display:flex;gap:0.35rem;flex-wrap:wrap;">
                         <button type="button" class="btn btn-sm" onclick="switchTgSubtab('codes');selectTgChannelCard('${c.id}')">عرض الأكواد</button>
                         <button type="button" class="btn btn-sm btn-primary" onclick="openTgBatchModal(${c.id})"><i class="fas fa-plus"></i> دفعة</button>
                         <button type="button" class="btn btn-sm" onclick="openTgChannelModal(${c.id})" aria-label="تعديل"><i class="fas fa-edit"></i></button>
@@ -3073,7 +3246,7 @@
             summaryEl.textContent = `يعرض ${start + 1}–${start + slice.length} من ${total} كود`;
             const dense = getViewPrefs().dense;
 
-            box.innerHTML = `<div class="data-scroll"><table class="clean-table ${dense ? 'dense' : ''}">
+            box.innerHTML = `<div class="data-scroll"><table class="clean-table tg-codes-tbl ${dense ? 'dense' : ''}">
                 <thead><tr>
                     <th style="width:40px;text-align:center;"><input type="checkbox" class="row-check" ${allChecked ? 'checked' : ''} onchange="toggleAllVisibleChecks(this.checked)" aria-label="تحديد الكل"></th>
                     <th>الكود</th>
@@ -3095,6 +3268,7 @@
                         </td>
                         <td onclick="event.stopPropagation()">
                             <button type="button" class="code-copy-inline" dir="ltr" onclick="copyCodeLink('${esc(idStr)}')" title="نسخ رابط التفعيل">${esc(c.code)}</button>
+                            <span class="mob-code-meta" onclick="openCodeDrawer('${esc(idStr)}')">${esc([c.channel_title_ar, student !== '—' ? student : (c.batch_label || '')].filter(Boolean).join(' · '))}</span>
                         </td>
                         <td class="col-batch" style="color:var(--muted);font-size:0.78rem;">${esc(c.batch_label || '—')}</td>
                         <td class="col-channel" style="font-size:0.8rem;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(c.channel_title_ar)}">${esc(c.channel_title_ar)}</td>
