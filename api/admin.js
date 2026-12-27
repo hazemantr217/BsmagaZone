@@ -26,6 +26,17 @@ function getSessionSecret() {
   return createHash('sha256').update(`bz-admin-v2:${seed}`).digest();
 }
 
+function parseCookies(header) {
+  const out = {};
+  if (!header) return out;
+  for (const part of String(header).split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    out[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim());
+  }
+  return out;
+}
+
 function hashPasswordScrypt(password, saltHex) {
   const salt = saltHex ? Buffer.from(saltHex, 'hex') : randomBytes(16);
   const hash = scryptSync(String(password), salt, 64).toString('hex');
