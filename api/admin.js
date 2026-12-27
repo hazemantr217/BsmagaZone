@@ -1203,6 +1203,11 @@ async function syncCodeRemovalToTelegram(row, { kickMember = false } = {}) {
       return res.status(200).json({ ok: true, deleted: deletedRows.length, tgRevoked, tgKicked });
     }
 
+    if (action === 'tg_clear_events' && req.method === 'POST') {
+      const deleted = await sql`DELETE FROM tg_code_events RETURNING id`;
+      return res.status(200).json({ ok: true, deleted: deleted.length });
+    }
+
     if (action === 'tg_set_webhook' && req.method === 'POST') {
       const token = process.env.TELEGRAM_BOT_TOKEN;
       if (!token) {

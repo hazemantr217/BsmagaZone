@@ -895,7 +895,11 @@
                     <div class="panel">
                         <div class="panel-head">
                             <h3><i class="fas fa-shield-alt"></i> سجل الرقابة ومحاولات التزوير والتكرار</h3>
-                            <button type="button" class="btn btn-sm" onclick="loadLibraryTab()"><i class="fas fa-sync"></i> تحديث</button>
+                            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                                <button type="button" class="btn btn-sm" onclick="loadLibraryTab()"><i class="fas fa-sync"></i> تحديث</button>
+                                <button type="button" class="btn btn-sm" id="tg-events-toggle-btn" onclick="toggleTgEventsVisibility()"><i class="fas fa-eye-slash"></i> إخفاء السجل</button>
+                                <button type="button" class="btn btn-sm btn-danger" onclick="clearTgEvents()"><i class="fas fa-trash-alt"></i> حذف السجل</button>
+                            </div>
                         </div>
                         <div class="table-wrap" id="tg-events-table"></div>
                     </div>
@@ -2215,8 +2219,39 @@
                     }).join('')}</tbody></table>` : emptyBoxHtml('fa-shield-alt', 'لا توجد أحداث أو محاولات مسجلة بعد.');
 
                 await loadTgCodes();
+                applyTgEventsVisibility();
             } catch (err) {
                 document.getElementById('tg-channels-table').innerHTML = errorBoxHtml(err.message, 'loadLibraryTab()');
+            }
+        }
+
+        function applyTgEventsVisibility() {
+            let hidden = false;
+            try { hidden = localStorage.getItem('bz_hide_tg_events') === '1'; } catch {}
+            const tbl = document.getElementById('tg-events-table');
+            const btn = document.getElementById('tg-events-toggle-btn');
+            if (tbl) tbl.style.display = hidden ? 'none' : '';
+            if (btn) btn.innerHTML = hidden
+                ? '<i class="fas fa-eye"></i> إظهار السجل'
+                : '<i class="fas fa-eye-slash"></i> إخفاء السجل';
+        }
+
+        function toggleTgEventsVisibility() {
+            let hidden = false;
+            try { hidden = localStorage.getItem('bz_hide_tg_events') === '1'; } catch {}
+            try { localStorage.setItem('bz_hide_tg_events', hidden ? '0' : '1'); } catch {}
+            applyTgEventsVisibility();
+        }
+
+        async function clearTgEvents() {
+            const ok = await confirmDialog('حذف سجل الرقابة', 'هل أنت متأكد من مسح جميع سجلات التفعيل ومحاولات التزوير نهائياً؟');
+            if (!ok) return;
+            try {
+                const res = await api('tg_clear_events', { method: 'POST', body: {} });
+                toast(`✅ تم حذف سجل الرقابة (${res.deleted || 0} سجل)`);
+                await loadLibraryTab();
+            } catch (err) {
+                toast('⚠️ ' + err.message, true);
             }
         }
 
@@ -2260,7 +2295,7 @@
         }
 
         function openTgChannelModal(id = null) {
-            const c = id ? tgChannels.find(x => x.id === id) : null;
+            const c = id ? tgChannels.find(x => String(x.id) === String(id)) : null;
             openModal(c ? 'تعديل المذكرة / القناة' : 'إضافة مذكرة / قناة جديدة', `
                 <form id="tg-ch-form" novalidate>
                     <div class="field"><label for="tg-ch-title">اسم المذكرة / المادة</label><input id="tg-ch-title" name="title_ar" class="input" value="${esc(c?.title_ar || '')}" placeholder="مثال: SIMO — الفرقة الرابعة (أفراد) 2027"></div>
@@ -2369,8 +2404,8 @@
         }
 
         function viewSingleQr(id) {
-            const c = tgCodes.find(x => x.id === id);
-            if (!c) return;
+            const c = tgCodes.find(x => String(x.id) === String(id));
+            if (!c) return toast('⚠️ تعذر العثور على الكود، حدّث الجدول.', true);
             const url = getQrTargetUrl(c.code);
             const svg = buildQrSvg(url, 6, 2);
             openModal('ملصق كود التفعيل', `
@@ -2378,24 +2413,39 @@
                     <div style="background:#fff;padding:14px;border-radius:14px;display:inline-block;width:220px;height:220px;margin-bottom:0.85rem;">${svg || '<p style="color:#000;">تعذر توليد QR</p>'}</div>
                     <div style="font-family:monospace;font-size:1.25rem;font-weight:800;letter-spacing:0.08em;" dir="ltr">${esc(c.code)}</div>
                     <div style="color:var(--muted);font-size:0.86rem;margin:0.3rem 0 0.85rem;">${esc(c.channel_title_ar)}</div>
+                    <div style="font-size:0.74rem;color:var(--muted);word-break:break-all;margin-bottom:0.85rem;" dir="ltr">${esc(url)}</div>
                     <div style="display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap;">
                         <a href="verify.html?code=${encodeURIComponent(c.code)}" target="_blank" rel="noopener" class="btn btn-sm btn-primary"><i class="fas fa-external-link-alt"></i> تجربة التفعيل</a>
-                        <button type="button" class="btn btn-sm" onclick="copyCodeLink(${c.id})"><i class="fas fa-copy"></i> نسخ الرابط</button>
+                        <button type="button" class="btn btn-sm" onclick="copyCodeLink('${esc(c.id)}')"><i class="fas fa-copy"></i> نسخ الرابط</button>
                     </div>
                 </div>
             `);
         }
 
         async function copyCodeLink(id) {
-            const c = tgCodes.find(x => x.id === id);
-            if (!c) return;
+            const c = tgCodes.find(x => String(x.id) === String(id));
+            if (!c) return toast('⚠️ تعذر العثور على الكود.', true);
             const url = getQrTargetUrl(c.code);
+            let copied = false;
             try {
-                await navigator.clipboard.writeText(url);
-                toast('✅ تم نسخ رابط التفعيل');
-            } catch {
-                toast('الرابط: ' + url);
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(url);
+                    copied = true;
+                }
+            } catch {}
+            if (!copied) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = url;
+                    ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0;';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    copied = document.execCommand('copy');
+                    ta.remove();
+                } catch {}
             }
+            toast(copied ? '✅ تم نسخ رابط التفعيل' : ('الرابط: ' + url));
         }
 
         async function setTgCodeStatus(id, status, resetOwner) {
