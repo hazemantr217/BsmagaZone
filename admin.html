@@ -14,15 +14,23 @@
             --bg: #0b0e14;
             --surface: #131823;
             --surface-2: #1a2130;
-            --border: rgba(255, 255, 255, 0.09);
+            --border: rgba(255, 255, 255, 0.12);
+            --input-border: rgba(255, 255, 255, 0.22);
             --text: #f1f5f9;
-            --muted: #94a3b8;
+            --muted: #a3b3c9;
             --accent: #f97316;
-            --accent-2: #eab308;
-            --success: #22c55e;
-            --danger: #ef4444;
-            --info: #3b82f6;
-            --purple: #8b5cf6;
+            --accent-strong: #c2410c;
+            --accent-strong-2: #9a3412;
+            --success: #15803d;
+            --success-soft: rgba(34, 197, 94, 0.18);
+            --success-text: #4ade80;
+            --danger: #dc2626;
+            --danger-soft: rgba(239, 68, 68, 0.18);
+            --danger-text: #f87171;
+            --info-soft: rgba(59, 130, 246, 0.18);
+            --info-text: #60a5fa;
+            --gold-soft: rgba(234, 179, 8, 0.18);
+            --gold-text: #facc15;
             --radius: 14px;
         }
 
@@ -30,18 +38,31 @@
             --bg: #f1f5f9;
             --surface: #ffffff;
             --surface-2: #f8fafc;
-            --border: rgba(15, 23, 42, 0.1);
+            --border: rgba(15, 23, 42, 0.12);
+            --input-border: rgba(15, 23, 42, 0.24);
             --text: #0f172a;
-            --muted: #64748b;
+            --muted: #475569;
+            --accent: #c2410c;
+            --success-text: #166534;
+            --danger-text: #b91c1c;
+            --info-text: #1d4ed8;
+            --gold-text: #854d0e;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { overflow-x: hidden; }
         body {
             font-family: 'Cairo', system-ui, sans-serif;
             background: var(--bg);
             color: var(--text);
             min-height: 100vh;
             line-height: 1.55;
+            overflow-x: hidden;
+        }
+
+        :focus-visible {
+            outline: 2.5px solid #fb923c;
+            outline-offset: 2px;
         }
 
         /* Login View */
@@ -51,61 +72,84 @@
             align-items: center;
             justify-content: center;
             padding: 1.25rem;
-            background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.15), transparent 45%),
+            background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.14), transparent 45%),
                         radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.12), transparent 45%),
                         var(--bg);
+            position: relative;
+        }
+
+        .login-theme-btn {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 20;
         }
 
         .login-card {
             width: 100%;
-            max-width: 420px;
+            max-width: 430px;
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 20px;
             padding: 2rem 1.75rem;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
         }
 
         .login-brand {
             display: flex;
             align-items: center;
-            gap: 0.7rem;
-            margin-bottom: 1.25rem;
+            gap: 0.8rem;
+            margin-bottom: 1.35rem;
         }
 
         .login-brand .badge-icon {
-            width: 46px;
-            height: 46px;
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
             border-radius: 14px;
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
-            color: #fff;
+            background: linear-gradient(135deg, var(--accent-strong), var(--accent-strong-2));
+            color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
+            font-size: 1.28rem;
+            box-shadow: 0 8px 20px rgba(194, 65, 12, 0.35);
         }
 
-        .login-card h1 { font-size: 1.3rem; font-weight: 800; }
-        .login-card p { font-size: 0.86rem; color: var(--muted); }
+        .login-brand-text { min-width: 0; }
+        .login-card h1 { font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
+        .login-card p { font-size: 0.84rem; color: var(--muted); }
 
         .setup-warn {
-            background: rgba(234, 179, 8, 0.14);
-            border: 1px solid rgba(234, 179, 8, 0.4);
-            color: #fde047;
+            background: var(--gold-soft);
+            border: 1px solid rgba(234, 179, 8, 0.45);
+            color: var(--gold-text);
             padding: 0.75rem 0.9rem;
             border-radius: 12px;
             font-size: 0.82rem;
             margin-bottom: 1rem;
             display: none;
         }
-        body.light-mode .setup-warn { color: #854d0e; }
+
+        .form-err {
+            color: var(--danger-text);
+            background: var(--danger-soft);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            font-size: 0.83rem;
+            font-weight: 700;
+            margin-top: 0.75rem;
+            display: none;
+        }
+        .form-err.show { display: block; }
 
         /* Shell Layout */
         #app-view { display: none; min-height: 100vh; }
 
         .admin-shell {
             display: grid;
-            grid-template-columns: 250px minmax(0, 1fr);
+            grid-template-columns: 256px minmax(0, 1fr);
             min-height: 100vh;
         }
 
@@ -125,18 +169,19 @@
         .brand-row {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.65rem;
             padding: 0.4rem 0.5rem 1rem;
             border-bottom: 1px solid var(--border);
             margin-bottom: 0.5rem;
         }
 
         .brand-row i {
-            width: 36px;
-            height: 36px;
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
             border-radius: 10px;
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
-            color: #fff;
+            background: linear-gradient(135deg, var(--accent-strong), var(--accent-strong-2));
+            color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -151,7 +196,7 @@
             justify-content: space-between;
             gap: 0.5rem;
             width: 100%;
-            border: none;
+            border: 1px solid transparent;
             background: transparent;
             color: var(--muted);
             font-family: inherit;
@@ -168,16 +213,17 @@
         .nav-item .nav-lbl { display: flex; align-items: center; gap: 0.6rem; }
         .nav-item:hover { background: var(--surface-2); color: var(--text); }
         .nav-item.active {
-            background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(234, 179, 8, 0.14));
+            background: rgba(194, 65, 12, 0.18);
             color: var(--accent);
-            border: 1px solid rgba(249, 115, 22, 0.35);
+            border-color: rgba(249, 115, 22, 0.45);
         }
+        body.light-mode .nav-item.active { background: #fff7ed; color: #9a3412; border-color: #fdba74; }
 
         .badge-count {
             background: var(--danger);
-            color: #fff;
+            color: #ffffff;
             font-size: 0.7rem;
-            padding: 0.1rem 0.45rem;
+            padding: 0.1rem 0.5rem;
             border-radius: 50px;
             font-weight: 800;
         }
@@ -205,7 +251,7 @@
         .topbar h2 { font-size: 1.35rem; font-weight: 800; }
         .topbar-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 
-        /* Buttons & Inputs */
+        /* Buttons (WCAG AA contrast!) */
         .btn {
             display: inline-flex;
             align-items: center;
@@ -213,7 +259,7 @@
             gap: 0.45rem;
             padding: 0.55rem 1rem;
             border-radius: 10px;
-            border: 1px solid var(--border);
+            border: 1px solid var(--input-border);
             background: var(--surface-2);
             color: var(--text);
             font-family: inherit;
@@ -221,36 +267,78 @@
             font-weight: 700;
             cursor: pointer;
             text-decoration: none;
-            min-height: 40px;
+            min-height: 42px;
             transition: 0.15s ease;
         }
         .btn:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-        .btn-primary { background: linear-gradient(135deg, var(--accent), #ea580c); border-color: transparent; color: #fff; }
-        .btn-success { background: #16a34a; border-color: transparent; color: #fff; }
-        .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.35); color: #f87171; }
-        body.light-mode .btn-danger { color: #dc2626; }
-        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.78rem; min-height: 34px; }
+        .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-strong), var(--accent-strong-2));
+            border-color: transparent;
+            color: #ffffff;
+        }
+        .btn-success {
+            background: var(--success);
+            border-color: transparent;
+            color: #ffffff;
+        }
+        .btn-danger {
+            background: var(--danger-soft);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: var(--danger-text);
+        }
+        .btn-danger-solid {
+            background: var(--danger);
+            border-color: transparent;
+            color: #ffffff;
+        }
+        .btn-sm { padding: 0.36rem 0.72rem; font-size: 0.79rem; min-height: 36px; }
 
-        .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.85rem; }
-        .field label { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+        /* Inputs & Password wrapper */
+        .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.9rem; }
+        .field label { font-size: 0.83rem; font-weight: 700; color: var(--muted); }
         .input, select.input, textarea.input {
             width: 100%;
-            padding: 0.6rem 0.8rem;
+            padding: 0.62rem 0.82rem;
             border-radius: 10px;
-            border: 1px solid var(--border);
+            border: 1px solid var(--input-border);
             background: var(--surface-2);
             color: var(--text);
             font-family: inherit;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
         }
-        .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18); }
+        .input::placeholder { color: var(--muted); opacity: 0.8; }
+        .input:focus {
+            border-color: #fb923c;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22);
+        }
+        .input[dir="ltr"] { text-align: left; }
+        .input[dir="ltr"]::placeholder { text-align: right; }
+
+        .pass-wrap { position: relative; display: flex; align-items: center; }
+        .pass-wrap .input { padding-right: 2.75rem; }
+        .pass-eye {
+            position: absolute;
+            right: 8px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pass-eye:hover { color: var(--text); background: rgba(128, 128, 128, 0.14); }
 
         .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
         .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; }
 
-        /* Cards & KPIs */
+        /* Panels & KPIs */
         .panel {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -258,25 +346,22 @@
             padding: 1.15rem;
             margin-bottom: 1rem;
         }
-
         .panel-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 0.6rem;
+            gap: 0.65rem;
             flex-wrap: wrap;
             margin-bottom: 0.9rem;
         }
-
-        .panel-head h3 { font-size: 1rem; font-weight: 800; }
+        .panel-head h3 { font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 0.45rem; }
 
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
             gap: 0.85rem;
             margin-bottom: 1rem;
         }
-
         .kpi-card {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -286,7 +371,6 @@
             align-items: center;
             gap: 0.8rem;
         }
-
         .kpi-icon {
             width: 44px;
             height: 44px;
@@ -297,62 +381,81 @@
             font-size: 1.1rem;
             flex-shrink: 0;
         }
-        .kpi-val { font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
+        .kpi-val { font-size: 1.32rem; font-weight: 800; line-height: 1.25; }
         .kpi-lbl { font-size: 0.78rem; color: var(--muted); }
+
+        /* States */
+        .state-box {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .state-box i.state-ico { font-size: 1.75rem; margin-bottom: 0.6rem; display: block; opacity: 0.75; }
+        .state-box.error {
+            background: var(--danger-soft);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            border-radius: 12px;
+            color: var(--danger-text);
+        }
+
+        .skeleton {
+            height: 14px;
+            border-radius: 8px;
+            background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.24) 50%, rgba(148,163,184,0.12) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.2s infinite;
+            margin-bottom: 0.6rem;
+        }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
         /* Tables */
         .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
         table.data-table { width: 100%; border-collapse: collapse; min-width: 580px; }
         table.data-table th, table.data-table td {
-            padding: 0.65rem 0.7rem;
+            padding: 0.68rem 0.7rem;
             border-bottom: 1px solid var(--border);
             text-align: right;
-            font-size: 0.84rem;
+            font-size: 0.85rem;
             vertical-align: middle;
         }
         table.data-table th { color: var(--muted); font-weight: 700; background: var(--surface-2); }
-        table.data-table tr:hover td { background: rgba(255, 255, 255, 0.025); }
+        table.data-table tr:hover td { background: rgba(148, 163, 184, 0.06); }
 
         .pill {
             display: inline-flex;
             align-items: center;
             gap: 0.25rem;
-            padding: 0.18rem 0.55rem;
+            padding: 0.18rem 0.58rem;
             border-radius: 50px;
-            font-size: 0.72rem;
+            font-size: 0.73rem;
             font-weight: 700;
             white-space: nowrap;
         }
-        .pill-gold { background: rgba(234, 179, 8, 0.18); color: #facc15; }
+        .pill-gold { background: var(--gold-soft); color: var(--gold-text); }
         .pill-orange { background: rgba(249, 115, 22, 0.18); color: #fb923c; }
-        .pill-green { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
-        .pill-blue { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
-        .pill-red { background: rgba(239, 68, 68, 0.18); color: #f87171; }
-        body.light-mode .pill-gold { color: #854d0e; }
-        body.light-mode .pill-orange { color: #c2410c; }
-        body.light-mode .pill-green { color: #15803d; }
-        body.light-mode .pill-blue { color: #1d4ed8; }
-        body.light-mode .pill-red { color: #b91c1c; }
+        body.light-mode .pill-orange { color: #9a3412; }
+        .pill-green { background: var(--success-soft); color: var(--success-text); }
+        .pill-blue { background: var(--info-soft); color: var(--info-text); }
+        .pill-red { background: var(--danger-soft); color: var(--danger-text); }
 
         .tab-pane { display: none; }
         .tab-pane.active { display: block; }
 
         .banner-preview {
-            padding: 0.65rem 1rem;
+            padding: 0.68rem 1rem;
             border-radius: 10px;
             font-size: 0.86rem;
             font-weight: 700;
             text-align: center;
             margin-top: 0.5rem;
+            color: #ffffff;
         }
-        .banner-info { background: rgba(59, 130, 246, 0.18); border: 1px solid rgba(59, 130, 246, 0.4); color: #93c5fd; }
-        .banner-success { background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
-        .banner-warning { background: rgba(234, 179, 8, 0.18); border: 1px solid rgba(234, 179, 8, 0.4); color: #fde047; }
-        body.light-mode .banner-info { color: #1e40af; }
-        body.light-mode .banner-success { color: #166534; }
-        body.light-mode .banner-warning { color: #854d0e; }
+        .banner-info { background: linear-gradient(135deg, #1d4ed8, #1e40af); }
+        .banner-success { background: linear-gradient(135deg, #15803d, #166534); }
+        .banner-warning { background: linear-gradient(135deg, #b45309, #92400e); }
 
-        /* Modal */
+        /* Modals */
         .modal-bg {
             position: fixed;
             inset: 0;
@@ -374,7 +477,9 @@
             border: 1px solid var(--border);
             border-radius: 18px;
             padding: 1.35rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
         }
+        .modal-box.confirm-sm { max-width: 420px; }
         .modal-head {
             display: flex;
             align-items: center;
@@ -389,22 +494,25 @@
             position: fixed;
             bottom: 20px;
             left: 50%;
-            transform: translateX(-50%) translateY(90px);
+            transform: translateX(-50%) translateY(110px);
             background: var(--surface);
             color: var(--text);
-            border: 1px solid var(--accent);
-            padding: 0.65rem 1.25rem;
+            border: 1.5px solid var(--success);
+            padding: 0.68rem 1.25rem;
             border-radius: 50px;
             font-weight: 700;
             font-size: 0.86rem;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
             z-index: 3000;
             transition: transform 0.25s ease;
+            max-width: calc(100vw - 32px);
+            text-align: center;
         }
+        #toast.error { border-color: var(--danger); color: var(--danger-text); }
         #toast.show { transform: translateX(-50%) translateY(0); }
 
-        .toggle-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.8rem; cursor: pointer; font-weight: 700; font-size: 0.9rem; }
-        .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+        .toggle-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.8rem; cursor: pointer; font-weight: 700; font-size: 0.89rem; }
+        .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent-strong); flex-shrink: 0; }
 
         @media (max-width: 900px) {
             .admin-shell { grid-template-columns: 1fr; }
@@ -416,13 +524,19 @@
                 flex-direction: row;
                 flex-wrap: nowrap;
                 overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
                 gap: 0.4rem;
                 padding: 0.65rem;
             }
             .brand-row, .sidebar-footer { display: none; }
-            .nav-item { width: auto; white-space: nowrap; flex-shrink: 0; padding: 0.5rem 0.75rem; font-size: 0.82rem; }
+            .nav-item { width: auto; white-space: nowrap; flex-shrink: 0; padding: 0.5rem 0.78rem; font-size: 0.83rem; }
             .main-col { padding: 1rem; }
             .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .input, select.input, textarea.input { font-size: 16px; }
+            .login-card { padding: 1.5rem 1.25rem; }
         }
     </style>
 </head>
@@ -430,31 +544,39 @@
 <body>
     <!-- LOGIN VIEW -->
     <div id="login-view">
+        <button type="button" class="btn btn-sm login-theme-btn" onclick="toggleTheme()" title="تبديل المظهر" aria-label="تبديل المظهر">
+            <i class="fas fa-adjust"></i>
+        </button>
         <div class="login-card">
             <div class="login-brand">
                 <div class="badge-icon"><i class="fas fa-shield-alt"></i></div>
-                <div>
+                <div class="login-brand-text">
                     <h1>لوحة تحكم بصمجة زون</h1>
                     <p>إدارة المواد والأرشيف والامتحانات والذكاء الاصطناعي</p>
                 </div>
             </div>
             <div class="setup-warn" id="setup-warn">
-                ⚠️ متغير <strong>ADMIN_PASSWORD</strong> غير مُضاف بعد على Vercel.<br>
-                أضفه من: <em>Settings → Environment Variables</em> كمتغير <strong>Sensitive</strong> ثم أعد النشر.
+                ⚠️ متغيرات دخول المدير غير مُضافة بعد على Vercel.<br>
+                أضف <strong>ADMIN_USERNAME</strong> و<strong>ADMIN_PASSWORD</strong> كمتغيرات <strong>Sensitive</strong> ثم أعد النشر.
             </div>
-            <form id="login-form">
+            <form id="login-form" novalidate>
                 <div class="field">
                     <label for="admin-user">اسم المستخدم</label>
-                    <input type="text" id="admin-user" class="input" placeholder="username" autocomplete="username" autocapitalize="none" dir="ltr" required>
+                    <input type="text" id="admin-user" name="username" class="input" placeholder="اكتب اسم المستخدم..." autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr">
                 </div>
                 <div class="field">
                     <label for="admin-pass">كلمة المرور</label>
-                    <input type="password" id="admin-pass" class="input" placeholder="أدخل كلمة المرور..." autocomplete="current-password" dir="ltr" required>
+                    <div class="pass-wrap">
+                        <input type="password" id="admin-pass" name="password" class="input" placeholder="أدخل كلمة المرور..." autocomplete="current-password" dir="ltr">
+                        <button type="button" class="pass-eye" onclick="togglePass('admin-pass', this)" title="إظهار أو إخفاء كلمة المرور" aria-label="إظهار أو إخفاء كلمة المرور">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
                 <button type="submit" class="btn btn-primary" style="width: 100%;" id="login-btn">
                     <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
                 </button>
-                <div id="login-err" style="color: #f87171; font-size: 0.82rem; margin-top: 0.75rem; text-align: center;"></div>
+                <div id="login-err" class="form-err" role="alert"></div>
             </form>
         </div>
     </div>
@@ -462,7 +584,7 @@
     <!-- APP VIEW -->
     <div id="app-view">
         <div class="admin-shell">
-            <aside class="sidebar">
+            <aside class="sidebar" aria-label="قائمة لوحة التحكم">
                 <div class="brand-row">
                     <i class="fas fa-graduation-cap"></i>
                     <div>
@@ -470,29 +592,29 @@
                         <small>لوحة الإدارة</small>
                     </div>
                 </div>
-                <button class="nav-item active" data-tab="overview" onclick="switchTab('overview')">
+                <button type="button" class="nav-item active" data-tab="overview" onclick="switchTab('overview')">
                     <span class="nav-lbl"><i class="fas fa-chart-pie"></i> نظرة عامة</span>
                 </button>
-                <button class="nav-item" data-tab="catalog" onclick="switchTab('catalog')">
+                <button type="button" class="nav-item" data-tab="catalog" onclick="switchTab('catalog')">
                     <span class="nav-lbl"><i class="fas fa-layer-group"></i> المواد والأرشيف</span>
                 </button>
-                <button class="nav-item" data-tab="exams" onclick="switchTab('exams')">
+                <button type="button" class="nav-item" data-tab="exams" onclick="switchTab('exams')">
                     <span class="nav-lbl"><i class="fas fa-file-alt"></i> الامتحانات والأسئلة</span>
                 </button>
-                <button class="nav-item" data-tab="flashcards" onclick="switchTab('flashcards')">
+                <button type="button" class="nav-item" data-tab="flashcards" onclick="switchTab('flashcards')">
                     <span class="nav-lbl"><i class="fas fa-bolt"></i> البطاقات السريعة</span>
                 </button>
-                <button class="nav-item" data-tab="ai" onclick="switchTab('ai')">
+                <button type="button" class="nav-item" data-tab="ai" onclick="switchTab('ai')">
                     <span class="nav-lbl"><i class="fas fa-robot"></i> الذكاء والإعدادات</span>
                 </button>
-                <button class="nav-item" data-tab="reports" onclick="switchTab('reports')">
+                <button type="button" class="nav-item" data-tab="reports" onclick="switchTab('reports')">
                     <span class="nav-lbl"><i class="fas fa-flag"></i> بلاغات الطلاب</span>
                     <span class="badge-count" id="nav-reports-badge" style="display:none;">0</span>
                 </button>
                 <div class="sidebar-footer">
-                    <a href="index.html" target="_blank" class="btn btn-sm"><i class="fas fa-external-link-alt"></i> فتح المنصة</a>
-                    <button class="btn btn-sm" onclick="toggleTheme()"><i class="fas fa-adjust"></i> تبديل المظهر</button>
-                    <button class="btn btn-sm btn-danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> خروج</button>
+                    <a href="index.html" target="_blank" rel="noopener" class="btn btn-sm"><i class="fas fa-external-link-alt"></i> فتح المنصة</a>
+                    <button type="button" class="btn btn-sm" onclick="toggleTheme()"><i class="fas fa-adjust"></i> تبديل المظهر</button>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> خروج</button>
                 </div>
             </aside>
 
@@ -500,9 +622,9 @@
                 <div class="topbar">
                     <h2 id="page-title">نظرة عامة</h2>
                     <div class="topbar-actions">
-                        <a href="index.html" target="_blank" class="btn btn-sm"><i class="fas fa-globe"></i> عرض الموقع</a>
-                        <button class="btn btn-sm" onclick="toggleTheme()"><i class="fas fa-adjust"></i></button>
-                        <button class="btn btn-sm btn-danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+                        <a href="index.html" target="_blank" rel="noopener" class="btn btn-sm"><i class="fas fa-globe"></i> عرض الموقع</a>
+                        <button type="button" class="btn btn-sm" onclick="toggleTheme()" title="تبديل المظهر" aria-label="تبديل المظهر"><i class="fas fa-adjust"></i></button>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="logout()" title="تسجيل الخروج" aria-label="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></button>
                     </div>
                 </div>
 
@@ -512,7 +634,7 @@
                     <div class="grid-2">
                         <div class="panel">
                             <div class="panel-head"><h3><i class="fas fa-chart-bar"></i> نشاط الذكاء الاصطناعي (آخر 7 أيام)</h3></div>
-                            <div id="ai-chart" style="min-height: 170px;"></div>
+                            <div id="ai-chart"></div>
                         </div>
                         <div class="panel">
                             <div class="panel-head"><h3><i class="fas fa-fire"></i> أكثر الامتحانات استخداماً للتصحيح</h3></div>
@@ -529,17 +651,17 @@
                 <section class="tab-pane" id="tab-catalog">
                     <div class="panel">
                         <div class="panel-head">
-                            <h3>الترمات والأرشيف</h3>
-                            <button class="btn btn-primary btn-sm" onclick="openTermModal()"><i class="fas fa-plus"></i> إضافة ترم</button>
+                            <h3><i class="fas fa-calendar-alt"></i> الترمات والأرشيف</h3>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="openTermModal()"><i class="fas fa-plus"></i> إضافة ترم</button>
                         </div>
                         <div class="table-wrap" id="terms-table"></div>
                     </div>
                     <div class="panel">
                         <div class="panel-head">
-                            <h3>المواد الدراسية</h3>
+                            <h3><i class="fas fa-book"></i> المواد الدراسية</h3>
                             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                                <select id="catalog-term-filter" class="input" style="width:auto;" onchange="loadSubjects()"></select>
-                                <button class="btn btn-primary btn-sm" onclick="openSubjectModal()"><i class="fas fa-plus"></i> إضافة مادة</button>
+                                <select id="catalog-term-filter" class="input" style="width:auto;" aria-label="تصفية حسب الترم" onchange="loadSubjects()"></select>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="openSubjectModal()"><i class="fas fa-plus"></i> إضافة مادة</button>
                             </div>
                         </div>
                         <div class="table-wrap" id="subjects-table"></div>
@@ -551,16 +673,16 @@
                     <div class="panel">
                         <div class="grid-3">
                             <div class="field" style="margin-bottom:0;">
-                                <label>1. اختر المادة</label>
+                                <label for="eq-subject-select">1. اختر المادة</label>
                                 <select id="eq-subject-select" class="input" onchange="loadExamsForSubject()"></select>
                             </div>
                             <div class="field" style="margin-bottom:0;">
-                                <label>2. اختر الامتحان</label>
+                                <label for="eq-exam-select">2. اختر الامتحان</label>
                                 <select id="eq-exam-select" class="input" onchange="loadQuestionsForExam()"></select>
                             </div>
                             <div style="display:flex;align-items:flex-end;gap:0.45rem;flex-wrap:wrap;">
-                                <button class="btn btn-primary btn-sm" onclick="openExamModal()"><i class="fas fa-plus"></i> امتحان جديد</button>
-                                <button class="btn btn-sm" onclick="openBulkModal()"><i class="fas fa-file-import"></i> استيراد جماعي</button>
+                                <button type="button" class="btn btn-primary btn-sm" id="btn-new-exam" onclick="openExamModal()"><i class="fas fa-plus"></i> امتحان جديد</button>
+                                <button type="button" class="btn btn-sm" id="btn-bulk-import" onclick="openBulkModal()"><i class="fas fa-file-import"></i> استيراد جماعي</button>
                             </div>
                         </div>
                     </div>
@@ -569,14 +691,14 @@
                         <div class="panel-head">
                             <h3>الأسئلة (<span id="q-count">0</span>)</h3>
                             <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-                                <input id="q-search" class="input" placeholder="بحث في الأسئلة..." style="width:190px;" oninput="renderQuestionsTable()">
-                                <select id="q-type-filter" class="input" style="width:auto;" onchange="renderQuestionsTable()">
+                                <input id="q-search" class="input" placeholder="بحث في الأسئلة..." aria-label="بحث في الأسئلة" style="width:190px;" oninput="renderQuestionsTable()">
+                                <select id="q-type-filter" class="input" aria-label="تصفية حسب نوع السؤال" style="width:auto;" onchange="renderQuestionsTable()">
                                     <option value="">كل الأنواع</option>
                                     <option value="tf">صح / خطأ</option>
                                     <option value="mcq">اختيار من متعدد</option>
                                     <option value="essay">مقالي</option>
                                 </select>
-                                <button class="btn btn-success btn-sm" onclick="openQuestionModal()"><i class="fas fa-plus"></i> إضافة سؤال</button>
+                                <button type="button" class="btn btn-success btn-sm" id="btn-add-question" onclick="openQuestionModal()"><i class="fas fa-plus"></i> إضافة سؤال</button>
                             </div>
                         </div>
                         <div class="table-wrap" id="questions-table"></div>
@@ -588,12 +710,12 @@
                     <div class="panel">
                         <div class="panel-head">
                             <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
-                                <h3>البطاقات السريعة</h3>
-                                <select id="fc-subject-select" class="input" style="width:auto;" onchange="loadFlashcards()"></select>
+                                <h3><i class="fas fa-bolt"></i> البطاقات السريعة</h3>
+                                <select id="fc-subject-select" class="input" aria-label="اختر المادة" style="width:auto;" onchange="loadFlashcards()"></select>
                             </div>
                             <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-                                <button class="btn btn-sm" onclick="generateFlashcards()"><i class="fas fa-magic"></i> توليد تلقائي من الأسئلة</button>
-                                <button class="btn btn-primary btn-sm" onclick="openFlashcardModal()"><i class="fas fa-plus"></i> بطاقة جديدة</button>
+                                <button type="button" class="btn btn-sm" id="btn-gen-fc" onclick="generateFlashcards()"><i class="fas fa-magic"></i> توليد تلقائي من الأسئلة</button>
+                                <button type="button" class="btn btn-primary btn-sm" id="btn-add-fc" onclick="openFlashcardModal()"><i class="fas fa-plus"></i> بطاقة جديدة</button>
                             </div>
                         </div>
                         <div class="table-wrap" id="flashcards-table"></div>
@@ -602,19 +724,20 @@
 
                 <!-- TAB 5: AI & SETTINGS -->
                 <section class="tab-pane" id="tab-ai">
-                    <div class="grid-2">
+                    <div id="settings-error" class="form-err" role="alert"></div>
+                    <div class="grid-2" style="margin-top:0.5rem;">
                         <div class="panel">
                             <div class="panel-head"><h3><i class="fas fa-robot"></i> حدود الذكاء الاصطناعي (Gemini)</h3></div>
                             <label class="toggle-row"><input type="checkbox" id="set-ai-enabled"> تفعيل التصحيح بالذكاء الاصطناعي</label>
                             <div class="field">
-                                <label>الحد اليومي لكل طالب (طلب / يوم بتوقيت مصر)</label>
-                                <input type="number" min="1" max="200" id="set-user-limit" class="input">
+                                <label for="set-user-limit">الحد اليومي لكل طالب (طلب / يوم بتوقيت مصر)</label>
+                                <input type="number" min="1" max="200" id="set-user-limit" class="input" dir="ltr">
                             </div>
                             <div class="field">
-                                <label>السقف العام اليومي للمنصة كلها</label>
-                                <input type="number" min="10" max="10000" id="set-global-limit" class="input">
+                                <label for="set-global-limit">السقف العام اليومي للمنصة كلها</label>
+                                <input type="number" min="10" max="10000" id="set-global-limit" class="input" dir="ltr">
                             </div>
-                            <button class="btn btn-primary" onclick="saveAiSettings()"><i class="fas fa-save"></i> حفظ إعدادات الذكاء</button>
+                            <button type="button" class="btn btn-primary" id="btn-save-ai" onclick="saveAiSettings(this)"><i class="fas fa-save"></i> حفظ إعدادات الذكاء</button>
                             <p style="font-size:0.78rem;color:var(--muted);margin-top:0.65rem;">يتفعّل التعديل تلقائياً خلال دقيقة واحدة بدون الحاجة لإعادة نشر الموقع.</p>
                         </div>
 
@@ -622,68 +745,76 @@
                             <div class="panel-head"><h3><i class="fas fa-bullhorn"></i> شريط الإعلانات بالصفحة الرئيسية</h3></div>
                             <label class="toggle-row"><input type="checkbox" id="set-ann-enabled" onchange="updateBannerPreview()"> إظهار الشريط للطلاب</label>
                             <div class="field">
-                                <label>نص الإعلان</label>
+                                <label for="set-ann-text">نص الإعلان</label>
                                 <input type="text" id="set-ann-text" class="input" maxlength="260" placeholder="مثال: تم رفع امتحان المادة الجديدة للفرقة الرابعة!" oninput="updateBannerPreview()">
                             </div>
                             <div class="field">
-                                <label>لون التنبيه</label>
+                                <label for="set-ann-type">لون التنبيه</label>
                                 <select id="set-ann-type" class="input" onchange="updateBannerPreview()">
                                     <option value="info">أزرق (معلومة)</option>
                                     <option value="success">أخضر (إضافة جديدة)</option>
-                                    <option value="warning">أصفر (تنبيه هام)</option>
+                                    <option value="warning">برتقالي (تنبيه هام)</option>
                                 </select>
                             </div>
                             <div id="banner-preview" class="banner-preview banner-info" style="display:none;"></div>
-                            <button class="btn btn-primary" style="margin-top:0.8rem;" onclick="saveAnnouncement()"><i class="fas fa-save"></i> حفظ الإعلان</button>
+                            <button type="button" class="btn btn-primary" style="margin-top:0.8rem;" onclick="saveAnnouncement(this)"><i class="fas fa-save"></i> حفظ الإعلان</button>
                         </div>
                     </div>
-                    <div class="panel" style="margin-top:0;">
+
+                    <div class="panel">
                         <div class="panel-head"><h3><i class="fas fa-comment-dots"></i> الرسالة الترحيبية المنبثقة (Popup عند فتح الموقع)</h3></div>
                         <label class="toggle-row"><input type="checkbox" id="set-wp-enabled" onchange="updatePopupPreview()"> تفعيل الرسالة المنبثقة (إظهار للطلاب عند فتح الصفحة الرئيسية)</label>
                         <div class="grid-2">
                             <div class="field">
-                                <label>العنوان</label>
+                                <label for="set-wp-title">العنوان</label>
                                 <input type="text" id="set-wp-title" class="input" maxlength="120" placeholder="مثال: عزيزي البصمجي ❤️" oninput="updatePopupPreview()">
                             </div>
                             <div class="field">
-                                <label>نص الزر</label>
+                                <label for="set-wp-btn">نص الزر</label>
                                 <input type="text" id="set-wp-btn" class="input" maxlength="60" placeholder="حسناً" oninput="updatePopupPreview()">
                             </div>
                         </div>
                         <div class="field">
-                            <label>نص الرسالة (كل سطر يظهر في فقرة مستقلة)</label>
+                            <label for="set-wp-body">نص الرسالة (كل سطر يظهر في فقرة مستقلة)</label>
                             <textarea id="set-wp-body" class="input" rows="4" maxlength="1500" placeholder="اكتب رسالتك للطلاب هنا..." oninput="updatePopupPreview()"></textarea>
                         </div>
                         <div style="display:flex;gap:1.25rem;flex-wrap:wrap;margin-bottom:0.8rem;">
                             <label class="toggle-row" style="margin-bottom:0;"><input type="checkbox" id="set-wp-once"> إظهار مرة واحدة فقط لكل زائر</label>
-                            <label class="toggle-row" style="margin-bottom:0;"><input type="checkbox" id="set-wp-confetti"> تشغيل تأثير الاحتفال (Confetti)</label>
-                            <label class="toggle-row" style="margin-bottom:0;"><input type="checkbox" id="set-wp-bump" checked> إظهار الرسالة الجديدة حتى لمن أغلق القديمة</label>
+                            <label class="toggle-row" style="margin-bottom:0;"><input type="checkbox" id="set-wp-confetti"> تشغيل تأثير الاحتفال</label>
+                            <label class="toggle-row" style="margin-bottom:0;"><input type="checkbox" id="set-wp-bump" checked> إظهار النسخة الجديدة حتى لمن أغلق القديمة</label>
                         </div>
                         <div id="popup-preview" style="display:none;padding:1rem;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);text-align:center;margin-bottom:0.85rem;"></div>
-                        <button class="btn btn-primary" onclick="saveWelcomePopup()"><i class="fas fa-save"></i> حفظ إعدادات الرسالة</button>
+                        <button type="button" class="btn btn-primary" onclick="saveWelcomePopup(this)"><i class="fas fa-save"></i> حفظ إعدادات الرسالة</button>
                     </div>
 
-                    <div class="panel" style="margin-top:0;">
+                    <div class="panel">
                         <div class="panel-head">
                             <h3><i class="fas fa-user-shield"></i> تغيير اسم المستخدم وكلمة المرور</h3>
                             <span class="pill pill-red" id="weak-pass-pill" style="display:none;">يُفضّل تغيير كلمة المرور الابتدائية الآن</span>
                         </div>
-                        <form onsubmit="submitChangeCredentials(event)">
+                        <form id="cred-form" onsubmit="submitChangeCredentials(event)" novalidate>
                             <div class="grid-3">
                                 <div class="field">
-                                    <label>كلمة المرور الحالية</label>
-                                    <input type="password" id="cred-cur" class="input" dir="ltr" autocomplete="current-password" required>
+                                    <label for="cred-cur">كلمة المرور الحالية</label>
+                                    <div class="pass-wrap">
+                                        <input type="password" id="cred-cur" class="input" dir="ltr" placeholder="كلمة المرور الحالية" autocomplete="current-password">
+                                        <button type="button" class="pass-eye" onclick="togglePass('cred-cur', this)" aria-label="إظهار أو إخفاء كلمة المرور"><i class="fas fa-eye"></i></button>
+                                    </div>
                                 </div>
                                 <div class="field">
-                                    <label>اسم المستخدم الجديد (حروف صغيرة)</label>
-                                    <input type="text" id="cred-user" class="input" dir="ltr" autocapitalize="none" required>
+                                    <label for="cred-user">اسم المستخدم الجديد (حروف صغيرة)</label>
+                                    <input type="text" id="cred-user" class="input" dir="ltr" placeholder="اسم المستخدم الجديد" autocapitalize="none" spellcheck="false">
                                 </div>
                                 <div class="field">
-                                    <label>كلمة المرور الجديدة (8+ أحرف/أرقام)</label>
-                                    <input type="password" id="cred-new" class="input" dir="ltr" minlength="8" autocomplete="new-password" required>
+                                    <label for="cred-new">كلمة المرور الجديدة (8+ أحرف/أرقام)</label>
+                                    <div class="pass-wrap">
+                                        <input type="password" id="cred-new" class="input" dir="ltr" placeholder="كلمة المرور الجديدة" autocomplete="new-password">
+                                        <button type="button" class="pass-eye" onclick="togglePass('cred-new', this)" aria-label="إظهار أو إخفاء كلمة المرور"><i class="fas fa-eye"></i></button>
+                                    </div>
                                 </div>
                             </div>
-                            <button type="submit" class="btn btn-primary"><i class="fas fa-key"></i> حفظ بيانات الدخول الجديدة</button>
+                            <button type="submit" class="btn btn-primary" id="btn-save-cred"><i class="fas fa-key"></i> حفظ بيانات الدخول الجديدة</button>
+                            <div id="cred-err" class="form-err" role="alert"></div>
                         </form>
                     </div>
                 </section>
@@ -692,8 +823,8 @@
                 <section class="tab-pane" id="tab-reports">
                     <div class="panel">
                         <div class="panel-head">
-                            <h3>بلاغات الطلاب عن أخطاء الأسئلة</h3>
-                            <button class="btn btn-sm" onclick="loadReports()"><i class="fas fa-sync"></i> تحديث</button>
+                            <h3><i class="fas fa-flag"></i> بلاغات الطلاب عن أخطاء الأسئلة</h3>
+                            <button type="button" class="btn btn-sm" onclick="loadReports()"><i class="fas fa-sync"></i> تحديث</button>
                         </div>
                         <div class="table-wrap" id="reports-table"></div>
                     </div>
@@ -703,17 +834,33 @@
     </div>
 
     <!-- REUSABLE MODAL -->
-    <div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeModal()">
-        <div class="modal-box">
+    <div class="modal-bg" id="modal-bg" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box" id="modal-box">
             <div class="modal-head">
                 <h3 id="modal-title">تعديل</h3>
-                <button class="btn btn-sm" onclick="closeModal()"><i class="fas fa-times"></i></button>
+                <button type="button" class="btn btn-sm" onclick="closeModal()" aria-label="إغلاق النافذة"><i class="fas fa-times"></i></button>
             </div>
+            <div id="modal-err" class="form-err" role="alert" style="margin-top:0;margin-bottom:0.85rem;"></div>
             <div id="modal-body"></div>
         </div>
     </div>
 
-    <div id="toast"></div>
+    <!-- CONFIRM MODAL -->
+    <div class="modal-bg" id="confirm-bg" role="dialog" aria-modal="true" aria-labelledby="confirm-title" onclick="if(event.target===this)resolveConfirm(false)">
+        <div class="modal-box confirm-sm">
+            <div class="modal-head">
+                <h3 id="confirm-title">تأكيد الإجراء</h3>
+                <button type="button" class="btn btn-sm" onclick="resolveConfirm(false)" aria-label="إغلاق"><i class="fas fa-times"></i></button>
+            </div>
+            <p id="confirm-msg" style="font-size:0.92rem;margin-bottom:1.15rem;"></p>
+            <div style="display:flex;gap:0.6rem;justify-content:flex-end;">
+                <button type="button" class="btn" onclick="resolveConfirm(false)">إلغاء</button>
+                <button type="button" class="btn btn-danger-solid" id="confirm-ok-btn" onclick="resolveConfirm(true)">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <script>
         let allTerms = [];
@@ -721,6 +868,17 @@
         let currentExams = [];
         let currentQuestions = [];
         let currentFlashcards = [];
+        let confirmResolver = null;
+        let lastTab = 'overview';
+
+        const THEME_LABELS = {
+            'theme-gold': ['ذهبي (حالية)', 'pill-gold'],
+            'theme-orange': ['برتقالي (أرشيف)', 'pill-orange'],
+            'theme-blue': ['أزرق', 'pill-blue'],
+            'theme-green': ['أخضر', 'pill-green'],
+            'theme-purple': ['بنفسجي', 'pill-blue'],
+            'theme-teal': ['زمردي', 'pill-green']
+        };
 
         function esc(v) {
             return String(v ?? '')
@@ -728,11 +886,52 @@
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
-        function toast(msg) {
+        function toast(msg, isError = false) {
             const el = document.getElementById('toast');
             el.textContent = msg;
+            el.classList.toggle('error', isError);
             el.classList.add('show');
-            setTimeout(() => el.classList.remove('show'), 2800);
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+        }
+
+        function showErr(id, msg) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = msg || '';
+            el.classList.toggle('show', Boolean(msg));
+        }
+
+        function setBusy(btn, busy, busyLabel = 'جاري الحفظ...') {
+            if (!btn) return;
+            if (busy) {
+                btn.dataset.origHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${busyLabel}`;
+            } else {
+                btn.disabled = false;
+                if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+            }
+        }
+
+        function skeletonHtml(rows = 3) {
+            return Array.from({ length: rows }, () => '<div class="skeleton"></div>').join('');
+        }
+
+        function errorBoxHtml(msg, retryJs) {
+            return `<div class="state-box error">
+                <i class="fas fa-exclamation-circle state-ico"></i>
+                <p style="margin-bottom:0.7rem;">${esc(msg)}</p>
+                <button type="button" class="btn btn-sm" onclick="${retryJs}"><i class="fas fa-redo"></i> إعادة المحاولة</button>
+            </div>`;
+        }
+
+        function emptyBoxHtml(icon, msg, ctaLabel, ctaJs) {
+            return `<div class="state-box">
+                <i class="fas ${icon} state-ico"></i>
+                <p style="margin-bottom:0.75rem;">${esc(msg)}</p>
+                ${ctaLabel ? `<button type="button" class="btn btn-primary btn-sm" onclick="${ctaJs}"><i class="fas fa-plus"></i> ${esc(ctaLabel)}</button>` : ''}
+            </div>`;
         }
 
         function toggleTheme() {
@@ -740,7 +939,17 @@
             localStorage.setItem('exam_theme', document.body.classList.contains('light-mode') ? 'light-mode' : '');
         }
 
-        function openModal(title, html) {
+        function togglePass(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            btn.innerHTML = show ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+        }
+
+        function openModal(title, html, maxWidth = 620) {
+            showErr('modal-err', '');
+            document.getElementById('modal-box').style.maxWidth = maxWidth + 'px';
             document.getElementById('modal-title').textContent = title;
             document.getElementById('modal-body').innerHTML = html;
             document.getElementById('modal-bg').classList.add('open');
@@ -748,6 +957,29 @@
         function closeModal() {
             document.getElementById('modal-bg').classList.remove('open');
         }
+
+        function confirmDialog(title, msg, okText = 'تأكيد الحذف') {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-msg').textContent = msg;
+            document.getElementById('confirm-ok-btn').textContent = okText;
+            document.getElementById('confirm-bg').classList.add('open');
+            return new Promise((resolve) => { confirmResolver = resolve; });
+        }
+        function resolveConfirm(ans) {
+            document.getElementById('confirm-bg').classList.remove('open');
+            if (confirmResolver) {
+                const fn = confirmResolver;
+                confirmResolver = null;
+                fn(ans);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('confirm-bg').classList.contains('open')) resolveConfirm(false);
+                else if (document.getElementById('modal-bg').classList.contains('open')) closeModal();
+            }
+        });
 
         async function api(action, opts = {}) {
             const url = `/api/admin?action=${encodeURIComponent(action)}${opts.query || ''}`;
@@ -758,11 +990,11 @@
                 body: opts.body ? JSON.stringify(opts.body) : undefined
             });
             const data = await res.json().catch(() => ({}));
-            if (res.status === 401 && action !== 'login' && action !== 'me') {
-                showLogin();
-                throw new Error(data.error || 'يرجى تسجيل الدخول');
+            if (res.status === 401 && action !== 'login' && action !== 'me' && action !== 'change_credentials') {
+                showLogin(false);
+                throw new Error(data.error || 'انتهت الجلسة، يرجى تسجيل الدخول');
             }
-            if (!res.ok) throw new Error(data.error || 'حدث خطأ');
+            if (!res.ok) throw new Error(data.error || `خطأ في الاتصال (${res.status})`);
             return data;
         }
 
@@ -779,7 +1011,8 @@
 
         async function logout() {
             await api('logout', { method: 'POST', body: {} }).catch(() => {});
-            showLogin();
+            showLogin(false);
+            toast('تم تسجيل الخروج بنجاح');
         }
 
         const TITLES = {
@@ -792,164 +1025,219 @@
         };
 
         async function switchTab(tab) {
+            lastTab = tab;
             document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
             document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
             document.getElementById('page-title').textContent = TITLES[tab] || tab;
+            showErr('settings-error', '');
             try {
                 if (tab === 'overview') await loadOverview();
                 if (tab === 'catalog') { await loadTerms(); await loadSubjects(); }
-                if (tab === 'exams') { await ensureSubjectsLoaded(); await loadExamsForSubject(); }
-                if (tab === 'flashcards') { await ensureSubjectsLoaded(); await loadFlashcards(); }
+                if (tab === 'exams') { await loadExamsTab(); }
+                if (tab === 'flashcards') { await loadFlashcardsTab(); }
                 if (tab === 'ai') await loadOverview();
                 if (tab === 'reports') await loadReports();
             } catch (err) {
-                toast('⚠️ ' + err.message);
+                toast('⚠️ ' + err.message, true);
+                if (tab === 'ai') showErr('settings-error', err.message);
             }
         }
 
+        // TAB 1: OVERVIEW
         async function loadOverview() {
-            const d = await api('overview');
-            const c = d.counts || {};
-            const ai = d.aiToday || {};
-            const rt = d.rateToday || {};
-            const openRep = c.open_reports || 0;
-            const badge = document.getElementById('nav-reports-badge');
-            badge.style.display = openRep > 0 ? 'inline-block' : 'none';
-            badge.textContent = openRep;
+            document.getElementById('overview-kpis').innerHTML = skeletonHtml(2);
+            document.getElementById('ai-chart').innerHTML = skeletonHtml(3);
+            try {
+                const d = await api('overview');
+                const c = d.counts || {};
+                const ai = d.aiToday || {};
+                const rt = d.rateToday || {};
+                const openRep = c.open_reports || 0;
+                const badge = document.getElementById('nav-reports-badge');
+                badge.style.display = openRep > 0 ? 'inline-block' : 'none';
+                badge.textContent = openRep;
 
-            const kpis = [
-                ['fa-layer-group', 'rgba(59,130,246,.18)', '#60a5fa', c.subjects || 0, 'إجمالي المواد'],
-                ['fa-file-alt', 'rgba(249,115,22,.18)', '#fb923c', c.exams || 0, 'إجمالي الامتحانات'],
-                ['fa-question-circle', 'rgba(139,92,246,.18)', '#a78bfa', c.questions || 0, 'إجمالي الأسئلة'],
-                ['fa-robot', 'rgba(34,197,94,.18)', '#4ade80', `${ai.gemini || 0} / ${ai.total || 0}`, 'تقييم Gemini آخر 24س'],
-                ['fa-users', 'rgba(234,179,8,.18)', '#facc15', rt.active_users || 0, 'طلاب استخدموا الذكاء اليوم'],
-                ['fa-flag', 'rgba(239,68,68,.18)', '#f87171', openRep, 'بلاغات مفتوحة']
-            ];
-            document.getElementById('overview-kpis').innerHTML = kpis.map(([icon, bg, col, val, lbl]) => `
-                <div class="kpi-card">
-                    <div class="kpi-icon" style="background:${bg};color:${col};"><i class="fas ${icon}"></i></div>
-                    <div><div class="kpi-val">${esc(val)}</div><div class="kpi-lbl">${esc(lbl)}</div></div>
-                </div>
-            `).join('');
-
-            // 7-day SVG Bar Chart
-            const days = d.ai7Days || [];
-            const maxV = Math.max(1, ...days.map(x => Number(x.total) || 0));
-            const chartEl = document.getElementById('ai-chart');
-            if (!days.length) {
-                chartEl.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem 0;">لا يوجد نشاط تقييم خلال آخر 7 أيام.</p>';
-            } else {
-                const w = 100 / days.length;
-                chartEl.innerHTML = `<svg viewBox="0 0 100 52" style="width:100%;height:175px;overflow:visible;">` +
-                    days.map((r, i) => {
-                        const h = Math.max(3, (Number(r.total) / maxV) * 36);
-                        const x = i * w + w * 0.18;
-                        const bw = w * 0.64;
-                        return `<rect x="${x.toFixed(2)}" y="${(40 - h).toFixed(2)}" width="${bw.toFixed(2)}" height="${h.toFixed(2)}" rx="2" fill="#f97316"/>
-                                <text x="${(x + bw / 2).toFixed(2)}" y="${(38 - h).toFixed(2)}" text-anchor="middle" fill="currentColor" font-size="3.4">${Number(r.total)}</text>
-                                <text x="${(x + bw / 2).toFixed(2)}" y="47" text-anchor="middle" fill="#94a3b8" font-size="3">${esc(String(r.day).slice(5))}</text>`;
-                    }).join('') + `</svg>`;
-            }
-
-            // Top exams
-            const te = d.topExams || [];
-            document.getElementById('top-exams-list').innerHTML = te.length
-                ? te.map(x => `<div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.86rem;">
-                    <span>${esc(x.exam_slug)}</span>
-                    <span><strong>${esc(x.eval_count)}</strong> تقييم · متوسط ${esc(x.avg_score ?? '-')}/10</span>
-                </div>`).join('')
-                : '<p style="color:var(--muted);font-size:.85rem;">لا توجد بيانات بعد.</p>';
-
-            // Most missed
-            const mm = d.mostMissed || [];
-            document.getElementById('missed-list').innerHTML = mm.length
-                ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>الامتحان</th><th>السؤال</th><th>مرات الخطأ</th></tr></thead><tbody>` +
-                  mm.map(x => `<tr><td>${esc(x.exam_slug)}</td><td>${esc(x.question_text)}</td><td><span class="pill pill-red">${esc(x.wrong_count)} / ${esc(x.total_count)}</span></td></tr>`).join('') +
-                  `</tbody></table></div>`
-                : '<p style="color:var(--muted);font-size:.85rem;">تظهر هنا الأسئلة الأكثر خطأً بمجرد بدء الطلاب في الحل.</p>';
-
-            // Populate AI & announcement settings form
-            const aiCfg = d.settings?.ai_config || { enabled: true, user_daily_limit: 15, global_daily_limit: 500 };
-            document.getElementById('set-ai-enabled').checked = aiCfg.enabled !== false;
-            document.getElementById('set-user-limit').value = aiCfg.user_daily_limit ?? 15;
-            document.getElementById('set-global-limit').value = aiCfg.global_daily_limit ?? 500;
-
-            const ann = d.settings?.announcement || { enabled: false, text: '', type: 'info' };
-            document.getElementById('set-ann-enabled').checked = Boolean(ann.enabled);
-            document.getElementById('set-ann-text').value = ann.text || '';
-            document.getElementById('set-ann-type').value = ann.type || 'info';
-            updateBannerPreview();
-
-            const wp = d.settings?.welcome_popup || { enabled: false, title: '', body: '', button_text: 'حسناً', show_once: true, confetti: false, version: '1' };
-            window._wpVersion = wp.version || '1';
-            document.getElementById('set-wp-enabled').checked = Boolean(wp.enabled);
-            document.getElementById('set-wp-title').value = wp.title || '';
-            document.getElementById('set-wp-body').value = wp.body || '';
-            document.getElementById('set-wp-btn').value = wp.button_text || 'حسناً';
-            document.getElementById('set-wp-once').checked = wp.show_once !== false;
-            document.getElementById('set-wp-confetti').checked = Boolean(wp.confetti);
-            updatePopupPreview();
-        }
-
-        // TERMS & SUBJECTS
-        async function loadTerms() {
-            const d = await api('terms');
-            allTerms = d.terms || [];
-            const sel = document.getElementById('catalog-term-filter');
-            const prev = sel.value;
-            sel.innerHTML = `<option value="">كل الترمات</option>` + allTerms.map(t => `<option value="${t.id}">${esc(t.title_ar)}</option>`).join('');
-            sel.value = prev;
-
-            document.getElementById('terms-table').innerHTML = `<table class="data-table">
-                <thead><tr><th>الترم</th><th>Slug</th><th>الحالة</th><th>المواد</th><th>إجراءات</th></tr></thead>
-                <tbody>${allTerms.map(t => `<tr>
-                    <td><strong>${esc(t.title_ar)}</strong> ${t.is_default ? '<span class="pill pill-gold">افتراضي</span>' : ''}</td>
-                    <td><code>${esc(t.slug)}</code></td>
-                    <td>${t.is_archived ? '<span class="pill pill-orange">أرشيف</span>' : '<span class="pill pill-green">نشط</span>'}</td>
-                    <td>${esc(t.subject_count)}</td>
-                    <td style="white-space:nowrap;">
-                        <button class="btn btn-sm" onclick="toggleArchiveTerm(${t.id})">${t.is_archived ? 'تفعيل' : 'أرشفة'}</button>
-                    </td>
-                </tr>`).join('')}</tbody></table>`;
-        }
-
-        async function toggleArchiveTerm(id) {
-            await api('toggle_archive_term', { method: 'POST', body: { id } });
-            toast('تم تحديث حالة الترم');
-            await loadTerms();
-        }
-
-        function openTermModal() {
-            openModal('إضافة ترم جديد', `
-                <form onsubmit="submitTerm(event)">
-                    <div class="grid-2">
-                        <div class="field"><label>السنة الدراسية</label><input type="number" name="year_number" class="input" value="4" min="1" max="8" required></div>
-                        <div class="field"><label>رقم الترم</label><input type="number" name="term_number" class="input" value="2" min="1" max="3" required></div>
+                const kpis = [
+                    ['fa-layer-group', 'var(--info-soft)', 'var(--info-text)', `${c.subjects || 0}`, `المواد (${c.terms || 0} ترم)`],
+                    ['fa-file-alt', 'rgba(249,115,22,.18)', '#fb923c', c.exams || 0, 'إجمالي الامتحانات'],
+                    ['fa-question-circle', 'rgba(139,92,246,.18)', '#a78bfa', c.questions || 0, 'إجمالي الأسئلة'],
+                    ['fa-bolt', 'var(--gold-soft)', 'var(--gold-text)', c.flashcards || 0, 'البطاقات السريعة'],
+                    ['fa-robot', 'var(--success-soft)', 'var(--success-text)', `${ai.gemini || 0} / ${ai.total || 0}`, ai.avg_score != null ? `Gemini آخر 24س (متوسط ${ai.avg_score})` : 'Gemini آخر 24 ساعة'],
+                    ['fa-flag', 'var(--danger-soft)', 'var(--danger-text)', openRep, `بلاغات مفتوحة · ${rt.active_users || 0} نشط اليوم`]
+                ];
+                document.getElementById('overview-kpis').innerHTML = kpis.map(([icon, bg, col, val, lbl]) => `
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background:${bg};color:${col};"><i class="fas ${icon}"></i></div>
+                        <div><div class="kpi-val">${esc(val)}</div><div class="kpi-lbl">${esc(lbl)}</div></div>
                     </div>
-                    <div class="field"><label>اسم الترم الكامل</label><input name="title_ar" class="input" placeholder="مثال: الفرقة الرابعة — الترم الثاني" required></div>
-                    <div class="field"><label>المعرّف (Slug)</label><input name="slug" class="input" placeholder="y4-t2" required></div>
-                    <label class="toggle-row"><input type="checkbox" name="is_archived"> وضع في الأرشيف</label>
-                    <button type="submit" class="btn btn-primary" style="width:100%;">حفظ الترم</button>
+                `).join('');
+
+                // Clean padded 7-day SVG bar chart
+                const days = d.ai7Days || [];
+                const maxV = Math.max(1, ...days.map(x => Number(x.total) || 0));
+                const slot = 100 / Math.max(1, days.length);
+                const bw = Math.min(8.5, slot * 0.56);
+                const hasAny = days.some(x => Number(x.total) > 0);
+                document.getElementById('ai-chart').innerHTML = hasAny
+                    ? `<svg viewBox="0 0 100 50" style="width:100%;height:185px;display:block;" role="img" aria-label="رسم بياني لنشاط الذكاء الاصطناعي خلال 7 أيام">` +
+                        `<line x1="0" y1="40" x2="100" y2="40" stroke="var(--border)" stroke-width="0.5"/>` +
+                        days.map((r, i) => {
+                            const val = Number(r.total) || 0;
+                            const h = val > 0 ? Math.max(3.5, (val / maxV) * 31) : 1.2;
+                            const cx = i * slot + slot / 2;
+                            const fill = val > 0 ? '#ea580c' : 'rgba(148,163,184,0.28)';
+                            return `<rect x="${(cx - bw / 2).toFixed(2)}" y="${(40 - h).toFixed(2)}" width="${bw.toFixed(2)}" height="${h.toFixed(2)}" rx="1.6" fill="${fill}"/>` +
+                                   (val > 0 ? `<text x="${cx.toFixed(2)}" y="${(37.5 - h).toFixed(2)}" text-anchor="middle" fill="var(--text)" font-size="3.1" font-weight="700">${val}</text>` : '') +
+                                   `<text x="${cx.toFixed(2)}" y="46.2" text-anchor="middle" fill="var(--muted)" font-size="2.7">${esc(String(r.day).slice(5))}</text>`;
+                        }).join('') + `</svg>`
+                    : emptyBoxHtml('fa-chart-bar', 'لا يوجد نشاط تقييم بالذكاء الاصطناعي خلال آخر 7 أيام.');
+
+                const te = d.topExams || [];
+                document.getElementById('top-exams-list').innerHTML = te.length
+                    ? te.map(x => `<div style="display:flex;justify-content:space-between;gap:0.6rem;padding:.55rem 0;border-bottom:1px solid var(--border);font-size:.86rem;">
+                        <span>${esc(x.exam_slug)}</span>
+                        <span style="white-space:nowrap;"><strong>${esc(x.eval_count)}</strong> تقييم · ${esc(x.avg_score ?? '-')}/10</span>
+                    </div>`).join('')
+                    : emptyBoxHtml('fa-fire', 'لا توجد بيانات تصحيح بعد.');
+
+                const mm = d.mostMissed || [];
+                document.getElementById('missed-list').innerHTML = mm.length
+                    ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>الامتحان</th><th>السؤال</th><th>مرات الخطأ</th></tr></thead><tbody>` +
+                      mm.map(x => `<tr><td>${esc(x.exam_slug)}</td><td>${esc(x.question_text)}</td><td><span class="pill pill-red">${esc(x.wrong_count)} / ${esc(x.total_count)}</span></td></tr>`).join('') +
+                      `</tbody></table></div>`
+                    : emptyBoxHtml('fa-check-circle', 'تظهر هنا أكثر الأسئلة التي يخطئ فيها الطلاب بمجرد بدء الحل.');
+
+                const aiCfg = d.settings?.ai_config || { enabled: true, user_daily_limit: 15, global_daily_limit: 500 };
+                document.getElementById('set-ai-enabled').checked = aiCfg.enabled !== false;
+                document.getElementById('set-user-limit').value = aiCfg.user_daily_limit ?? 15;
+                document.getElementById('set-global-limit').value = aiCfg.global_daily_limit ?? 500;
+
+                const ann = d.settings?.announcement || { enabled: false, text: '', type: 'info' };
+                document.getElementById('set-ann-enabled').checked = Boolean(ann.enabled);
+                document.getElementById('set-ann-text').value = ann.text || '';
+                document.getElementById('set-ann-type').value = ann.type || 'info';
+                updateBannerPreview();
+
+                const wp = d.settings?.welcome_popup || { enabled: false, title: '', body: '', button_text: 'حسناً', show_once: true, confetti: false, version: '1' };
+                window._wpVersion = wp.version || '1';
+                document.getElementById('set-wp-enabled').checked = Boolean(wp.enabled);
+                document.getElementById('set-wp-title').value = wp.title || '';
+                document.getElementById('set-wp-body').value = wp.body || '';
+                document.getElementById('set-wp-btn').value = wp.button_text || 'حسناً';
+                document.getElementById('set-wp-once').checked = wp.show_once !== false;
+                document.getElementById('set-wp-confetti').checked = Boolean(wp.confetti);
+                updatePopupPreview();
+            } catch (err) {
+                document.getElementById('overview-kpis').innerHTML = errorBoxHtml(err.message, 'loadOverview()');
+                document.getElementById('ai-chart').innerHTML = '';
+                throw err;
+            }
+        }
+
+        // TAB 2: TERMS & SUBJECTS
+        async function loadTerms() {
+            const box = document.getElementById('terms-table');
+            box.innerHTML = skeletonHtml(3);
+            try {
+                const d = await api('terms');
+                allTerms = d.terms || [];
+                const sel = document.getElementById('catalog-term-filter');
+                const prev = sel.value;
+                sel.innerHTML = `<option value="">كل الترمات</option>` + allTerms.map(t => `<option value="${t.id}">${esc(t.title_ar)}</option>`).join('');
+                if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+
+                box.innerHTML = allTerms.length ? `<table class="data-table">
+                    <thead><tr><th>الترم</th><th>المعرّف</th><th>الحالة</th><th>المواد</th><th>إجراءات</th></tr></thead>
+                    <tbody>${allTerms.map(t => `<tr>
+                        <td><strong>${esc(t.title_ar)}</strong> ${t.is_default ? '<span class="pill pill-gold">افتراضي</span>' : ''}</td>
+                        <td><code dir="ltr">${esc(t.slug)}</code></td>
+                        <td>${t.is_archived ? '<span class="pill pill-orange">أرشيف</span>' : '<span class="pill pill-green">نشط</span>'}</td>
+                        <td>${esc(t.subject_count)}</td>
+                        <td style="white-space:nowrap;">
+                            <button type="button" class="btn btn-sm" onclick="openTermById(${t.id})">تعديل</button>
+                            <button type="button" class="btn btn-sm" onclick="toggleArchiveTerm(${t.id})">${t.is_archived ? 'تفعيل' : 'أرشفة'}</button>
+                            ${Number(t.subject_count) === 0 ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteTerm(${t.id})">حذف</button>` : ''}
+                        </td>
+                    </tr>`).join('')}</tbody></table>` : emptyBoxHtml('fa-calendar-plus', 'لا توجد ترمات بعد.', 'إضافة أول ترم', 'openTermModal()');
+            } catch (err) {
+                box.innerHTML = errorBoxHtml(err.message, 'loadTerms()');
+            }
+        }
+
+        function openTermById(id) {
+            const t = allTerms.find(x => Number(x.id) === Number(id));
+            if (t) openTermModal(t);
+        }
+
+        function openTermModal(t = null) {
+            openModal(t ? 'تعديل ترم' : 'إضافة ترم جديد', `
+                <form onsubmit="submitTerm(event, ${t ? t.id : 'null'})" novalidate>
+                    <div class="grid-2">
+                        <div class="field"><label for="tm-year">السنة الدراسية</label><input id="tm-year" type="number" name="year_number" class="input" value="${esc(t?.year_number ?? 4)}" min="1" max="8" dir="ltr"></div>
+                        <div class="field"><label for="tm-num">رقم الترم</label><input id="tm-num" type="number" name="term_number" class="input" value="${esc(t?.term_number ?? 2)}" min="1" max="3" dir="ltr"></div>
+                    </div>
+                    <div class="field"><label for="tm-title">اسم الترم الكامل</label><input id="tm-title" name="title_ar" class="input" value="${esc(t?.title_ar || '')}" placeholder="مثال: الفرقة الرابعة — الترم الثاني"></div>
+                    <div class="grid-2">
+                        <div class="field"><label for="tm-slug">المعرّف الإنجليزي (Slug)</label><input id="tm-slug" name="slug" class="input" dir="ltr" value="${esc(t?.slug || '')}" placeholder="y4-t2"></div>
+                        <div class="field"><label for="tm-order">الترتيب</label><input id="tm-order" type="number" name="sort_order" class="input" dir="ltr" value="${esc(t?.sort_order ?? 10)}"></div>
+                    </div>
+                    <label class="toggle-row"><input type="checkbox" name="is_archived" ${t?.is_archived ? 'checked' : ''}> وضع في الأرشيف</label>
+                    <label class="toggle-row"><input type="checkbox" name="is_default" ${t?.is_default ? 'checked' : ''}> جعله الترم الافتراضي للطلاب</label>
+                    <button type="submit" class="btn btn-primary" style="width:100%;" id="tm-submit"><i class="fas fa-save"></i> حفظ الترم</button>
                 </form>
             `);
         }
 
-        async function submitTerm(e) {
+        async function submitTerm(e, id) {
             e.preventDefault();
+            showErr('modal-err', '');
+            const btn = document.getElementById('tm-submit');
             const fd = new FormData(e.target);
-            await api('save_term', {
-                method: 'POST',
-                body: {
-                    year_number: Number(fd.get('year_number')),
-                    term_number: Number(fd.get('term_number')),
-                    title_ar: fd.get('title_ar'),
-                    slug: fd.get('slug'),
-                    is_archived: fd.get('is_archived') === 'on'
-                }
-            });
-            closeModal();
-            toast('✅ تم حفظ الترم');
-            await loadTerms();
+            if (!String(fd.get('title_ar') || '').trim()) {
+                return showErr('modal-err', 'اكتب اسم الترم أولاً.');
+            }
+            setBusy(btn, true);
+            try {
+                await api('save_term', {
+                    method: 'POST',
+                    body: {
+                        id,
+                        year_number: Number(fd.get('year_number')),
+                        term_number: Number(fd.get('term_number')),
+                        title_ar: fd.get('title_ar'),
+                        slug: fd.get('slug'),
+                        sort_order: Number(fd.get('sort_order')),
+                        is_archived: fd.get('is_archived') === 'on',
+                        is_default: fd.get('is_default') === 'on'
+                    }
+                });
+                closeModal();
+                toast('✅ تم حفظ الترم بنجاح');
+                await loadTerms();
+                await loadSubjects();
+            } catch (err) {
+                showErr('modal-err', err.message);
+            } finally {
+                setBusy(btn, false);
+            }
+        }
+
+        async function toggleArchiveTerm(id) {
+            try {
+                await api('toggle_archive_term', { method: 'POST', body: { id } });
+                toast('✅ تم تحديث حالة الترم');
+                await loadTerms();
+            } catch (err) { toast('⚠️ ' + err.message, true); }
+        }
+
+        async function deleteTerm(id) {
+            const ok = await confirmDialog('حذف الترم', 'هل أنت متأكد من حذف هذا الترم الفارغ نهائياً؟');
+            if (!ok) return;
+            try {
+                await api('delete_term', { method: 'POST', body: { id } });
+                toast('✅ تم حذف الترم');
+                await loadTerms();
+            } catch (err) { toast('⚠️ ' + err.message, true); }
         }
 
         async function ensureSubjectsLoaded() {
@@ -959,7 +1247,9 @@
             }
             const d = await api('subjects');
             allSubjects = d.subjects || [];
-            const opts = allSubjects.map(s => `<option value="${s.id}">${esc(s.title_ar)} (${esc(s.term_slug)})</option>`).join('');
+            const opts = allSubjects.length
+                ? allSubjects.map(s => `<option value="${s.id}">${esc(s.title_ar)} — ${esc(s.term_title_ar)}</option>`).join('')
+                : '<option value="">لا توجد مواد بعد</option>';
             ['eq-subject-select', 'fc-subject-select'].forEach(id => {
                 const el = document.getElementById(id);
                 const prev = el.value;
@@ -969,23 +1259,33 @@
         }
 
         async function loadSubjects() {
-            const termId = document.getElementById('catalog-term-filter').value;
-            const d = await api('subjects', { query: termId ? `&termId=${termId}` : '' });
-            const list = d.subjects || [];
-            if (!termId) allSubjects = list;
-            document.getElementById('subjects-table').innerHTML = list.length ? `<table class="data-table">
-                <thead><tr><th>المادة</th><th>الترم</th><th>الإطار</th><th>الامتحانات</th><th>الكبسولة</th><th>إجراءات</th></tr></thead>
-                <tbody>${list.map(s => `<tr>
-                    <td><i class="${esc(s.icon_class)}" style="margin-left:.35rem;color:var(--accent);"></i><strong>${esc(s.title_ar)}</strong> ${s.is_coming_soon ? '<span class="pill pill-blue">قريباً</span>' : ''}</td>
-                    <td>${esc(s.term_title_ar)}</td>
-                    <td><span class="pill ${s.theme_class === 'theme-gold' ? 'pill-gold' : 'pill-orange'}">${esc(s.theme_class)}</span></td>
-                    <td>${esc(s.exam_count)}</td>
-                    <td>${s.capsule_url ? `<a href="${esc(s.capsule_url)}" target="_blank" class="btn btn-sm">فتح</a>` : '—'}</td>
-                    <td style="white-space:nowrap;">
-                        <button class="btn btn-sm" onclick="openSubjectById(${s.id})">تعديل</button>
-                        <button class="btn btn-sm btn-danger" onclick="deleteSubject(${s.id})">حذف</button>
-                    </td>
-                </tr>`).join('')}</tbody></table>` : '<p style="color:var(--muted);">لا توجد مواد في هذا الترم بعد.</p>';
+            const box = document.getElementById('subjects-table');
+            box.innerHTML = skeletonHtml(4);
+            try {
+                const termId = document.getElementById('catalog-term-filter').value;
+                const d = await api('subjects', { query: termId ? `&termId=${encodeURIComponent(termId)}` : '' });
+                const list = d.subjects || [];
+                if (!termId) allSubjects = list;
+                box.innerHTML = list.length ? `<table class="data-table">
+                    <thead><tr><th>المادة</th><th>الترم</th><th>الإطار</th><th>الامتحانات</th><th>الكبسولة</th><th>إجراءات</th></tr></thead>
+                    <tbody>${list.map(s => {
+                        const [thLabel, thCls] = THEME_LABELS[s.theme_class] || ['برتقالي', 'pill-orange'];
+                        return `<tr>
+                            <td><i class="${esc(s.icon_class)}" style="margin-left:.4rem;color:var(--accent);"></i><strong>${esc(s.title_ar)}</strong> ${s.is_coming_soon ? '<span class="pill pill-blue">قريباً</span>' : ''}</td>
+                            <td>${esc(s.term_title_ar)}</td>
+                            <td><span class="pill ${thCls}">${thLabel}</span></td>
+                            <td>${esc(s.exam_count)}</td>
+                            <td>${s.capsule_url ? `<a href="${esc(s.capsule_url)}" target="_blank" rel="noopener" class="btn btn-sm">فتح</a>` : '—'}</td>
+                            <td style="white-space:nowrap;">
+                                <button type="button" class="btn btn-sm" onclick="openSubjectById(${s.id})">تعديل</button>
+                                <button type="button" class="btn btn-sm btn-danger" onclick="deleteSubject(${s.id})">حذف</button>
+                            </td>
+                        </tr>`;
+                    }).join('')}</tbody></table>`
+                    : emptyBoxHtml('fa-book-open', 'لا توجد مواد في هذا الترم بعد.', 'إضافة مادة الآن', 'openSubjectModal()');
+            } catch (err) {
+                box.innerHTML = errorBoxHtml(err.message, 'loadSubjects()');
+            }
         }
 
         function openSubjectById(id) {
@@ -994,18 +1294,20 @@
         }
 
         function openSubjectModal(s = null) {
-            const termOpts = allTerms.map(t => `<option value="${t.id}" ${s && s.term_id === t.id ? 'selected' : ''}>${esc(t.title_ar)}</option>`).join('');
+            if (!allTerms.length) return toast('⚠️ أضف ترماً أولاً', true);
+            const activeTermId = s?.term_id || Number(document.getElementById('catalog-term-filter').value) || allTerms[0]?.id;
+            const termOpts = allTerms.map(t => `<option value="${t.id}" ${Number(activeTermId) === Number(t.id) ? 'selected' : ''}>${esc(t.title_ar)}</option>`).join('');
             openModal(s ? 'تعديل مادة' : 'إضافة مادة جديدة', `
-                <form onsubmit="submitSubject(event, ${s ? s.id : 'null'})">
-                    <div class="field"><label>الترم</label><select name="term_id" class="input" required>${termOpts}</select></div>
+                <form onsubmit="submitSubject(event, ${s ? s.id : 'null'})" novalidate>
+                    <div class="field"><label for="sb-term">الترم</label><select id="sb-term" name="term_id" class="input">${termOpts}</select></div>
                     <div class="grid-2">
-                        <div class="field"><label>اسم المادة</label><input name="title_ar" class="input" value="${esc(s?.title_ar || '')}" required></div>
-                        <div class="field"><label>Slug (إنجليزي)</label><input name="slug" class="input" value="${esc(s?.slug || '')}" placeholder="social-policy"></div>
+                        <div class="field"><label for="sb-title">اسم المادة</label><input id="sb-title" name="title_ar" class="input" value="${esc(s?.title_ar || '')}" placeholder="مثال: السياسة الاجتماعية"></div>
+                        <div class="field"><label for="sb-slug">المعرّف الإنجليزي (Slug)</label><input id="sb-slug" name="slug" class="input" dir="ltr" value="${esc(s?.slug || '')}" placeholder="social-policy"></div>
                     </div>
                     <div class="grid-2">
-                        <div class="field"><label>أيقونة FontAwesome</label><input name="icon_class" class="input" value="${esc(s?.icon_class || 'fas fa-book')}"></div>
-                        <div class="field"><label>لون الإطار</label>
-                            <select name="theme_class" class="input">
+                        <div class="field"><label for="sb-icon">أيقونة FontAwesome</label><input id="sb-icon" name="icon_class" class="input" dir="ltr" value="${esc(s?.icon_class || 'fas fa-book')}"></div>
+                        <div class="field"><label for="sb-theme">لون الإطار</label>
+                            <select id="sb-theme" name="theme_class" class="input">
                                 <option value="theme-gold" ${s?.theme_class === 'theme-gold' ? 'selected' : ''}>ذهبي (مادة حالية)</option>
                                 <option value="theme-orange" ${!s || s?.theme_class === 'theme-orange' ? 'selected' : ''}>برتقالي (أرشيف)</option>
                                 <option value="theme-blue" ${s?.theme_class === 'theme-blue' ? 'selected' : ''}>أزرق</option>
@@ -1015,70 +1317,109 @@
                         </div>
                     </div>
                     <div class="grid-2">
-                        <div class="field"><label>رابط الكبسولة المستقلة</label><input name="capsule_url" class="input" value="${esc(s?.capsule_url || '')}" placeholder="year4/subject/الخريطة_الذهنية.html"></div>
-                        <div class="field"><label>رابط صفحة المادة (اختياري)</label><input name="hub_url" class="input" value="${esc(s?.hub_url || '')}" placeholder="exam.html?examId=..."></div>
+                        <div class="field"><label for="sb-cap">رابط الكبسولة المستقلة</label><input id="sb-cap" name="capsule_url" class="input" dir="ltr" value="${esc(s?.capsule_url || '')}" placeholder="term1/elderly_care/الخريطة_الذهنية.html"></div>
+                        <div class="field"><label for="sb-hub">رابط صفحة المادة (اختياري)</label><input id="sb-hub" name="hub_url" class="input" dir="ltr" value="${esc(s?.hub_url || '')}" placeholder="exam.html?examId=..."></div>
                     </div>
                     <div class="grid-2">
-                        <div class="field"><label>ملخص قصير (مثال: 3 امتحانات)</label><input name="exam_summary_ar" class="input" value="${esc(s?.exam_summary_ar || '')}"></div>
-                        <div class="field"><label>الترتيب</label><input type="number" name="sort_order" class="input" value="${esc(s?.sort_order ?? 1)}"></div>
+                        <div class="field"><label for="sb-sum">ملخص قصير</label><input id="sb-sum" name="exam_summary_ar" class="input" value="${esc(s?.exam_summary_ar || '')}" placeholder="مثال: 3 امتحانات"></div>
+                        <div class="field"><label for="sb-ord">الترتيب</label><input id="sb-ord" type="number" name="sort_order" class="input" dir="ltr" value="${esc(s?.sort_order ?? 1)}"></div>
                     </div>
                     <label class="toggle-row"><input type="checkbox" name="is_coming_soon" ${s?.is_coming_soon ? 'checked' : ''}> إظهار شارة «قريباً»</label>
-                    <button type="submit" class="btn btn-primary" style="width:100%;">حفظ المادة</button>
+                    <button type="submit" class="btn btn-primary" style="width:100%;" id="sb-submit"><i class="fas fa-save"></i> حفظ المادة</button>
                 </form>
             `);
         }
 
         async function submitSubject(e, id) {
             e.preventDefault();
+            showErr('modal-err', '');
+            const btn = document.getElementById('sb-submit');
             const fd = new FormData(e.target);
-            await api('save_subject', {
-                method: 'POST',
-                body: {
-                    id,
-                    term_id: Number(fd.get('term_id')),
-                    title_ar: fd.get('title_ar'),
-                    slug: fd.get('slug'),
-                    icon_class: fd.get('icon_class'),
-                    theme_class: fd.get('theme_class'),
-                    capsule_url: fd.get('capsule_url'),
-                    hub_url: fd.get('hub_url'),
-                    exam_summary_ar: fd.get('exam_summary_ar'),
-                    sort_order: Number(fd.get('sort_order')),
-                    is_coming_soon: fd.get('is_coming_soon') === 'on'
-                }
-            });
-            closeModal();
-            toast('✅ تم حفظ المادة');
-            await loadSubjects();
+            if (!String(fd.get('title_ar') || '').trim()) {
+                return showErr('modal-err', 'اكتب اسم المادة أولاً.');
+            }
+            setBusy(btn, true);
+            try {
+                await api('save_subject', {
+                    method: 'POST',
+                    body: {
+                        id,
+                        term_id: Number(fd.get('term_id')),
+                        title_ar: fd.get('title_ar'),
+                        slug: fd.get('slug'),
+                        icon_class: fd.get('icon_class'),
+                        theme_class: fd.get('theme_class'),
+                        capsule_url: fd.get('capsule_url'),
+                        hub_url: fd.get('hub_url'),
+                        exam_summary_ar: fd.get('exam_summary_ar'),
+                        sort_order: Number(fd.get('sort_order')),
+                        is_coming_soon: fd.get('is_coming_soon') === 'on'
+                    }
+                });
+                closeModal();
+                toast('✅ تم حفظ المادة بنجاح');
+                await loadSubjects();
+            } catch (err) {
+                showErr('modal-err', err.message);
+            } finally {
+                setBusy(btn, false);
+            }
         }
 
         async function deleteSubject(id) {
-            if (!confirm('متأكد من حذف هذه المادة وجميع امتحاناتها من قاعدة البيانات؟')) return;
-            await api('delete_subject', { method: 'POST', body: { id } });
-            toast('تم حذف المادة');
-            await loadSubjects();
+            const sub = allSubjects.find(x => Number(x.id) === Number(id));
+            const ok = await confirmDialog('حذف المادة', `متأكد من حذف «${sub?.title_ar || 'المادة'}» وجميع امتحاناتها وأسئلتها من قاعدة البيانات؟`);
+            if (!ok) return;
+            try {
+                await api('delete_subject', { method: 'POST', body: { id } });
+                toast('✅ تم حذف المادة');
+                await loadSubjects();
+            } catch (err) { toast('⚠️ ' + err.message, true); }
         }
 
-        // EXAMS & QUESTIONS
+        // TAB 3: EXAMS & QUESTIONS
+        async function loadExamsTab() {
+            document.getElementById('questions-table').innerHTML = skeletonHtml(3);
+            try {
+                await ensureSubjectsLoaded();
+                await loadExamsForSubject();
+            } catch (err) {
+                document.getElementById('questions-table').innerHTML = errorBoxHtml(err.message, 'loadExamsTab()');
+            }
+        }
+
         async function loadExamsForSubject() {
             const subId = document.getElementById('eq-subject-select').value;
-            if (!subId) return;
-            const d = await api('exams', { query: `&subjectId=${subId}` });
+            document.getElementById('btn-new-exam').disabled = !subId;
+            if (!subId) {
+                currentExams = [];
+                document.getElementById('eq-exam-select').innerHTML = '<option value="">لا توجد مواد</option>';
+                await loadQuestionsForExam();
+                return;
+            }
+            const d = await api('exams', { query: `&subjectId=${encodeURIComponent(subId)}` });
             currentExams = d.exams || [];
             const sel = document.getElementById('eq-exam-select');
+            const prev = sel.value;
             sel.innerHTML = currentExams.length
                 ? currentExams.map(e => `<option value="${e.id}">${esc(e.title_ar)} (${e.question_count} سؤال)</option>`).join('')
                 : '<option value="">لا توجد امتحانات بعد</option>';
+            if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
             await loadQuestionsForExam();
         }
 
         async function loadQuestionsForExam() {
             const examId = document.getElementById('eq-exam-select').value;
             const metaBar = document.getElementById('exam-meta-bar');
-            if (!examId) {
+            const hasExam = Boolean(examId);
+            document.getElementById('btn-add-question').disabled = !hasExam;
+            document.getElementById('btn-bulk-import').disabled = !hasExam;
+
+            if (!hasExam) {
                 currentQuestions = [];
                 metaBar.style.display = 'none';
-                renderQuestionsTable();
+                document.getElementById('q-count').textContent = '0';
+                document.getElementById('questions-table').innerHTML = emptyBoxHtml('fa-file-alt', 'لا توجد امتحانات لهذه المادة بعد.', 'إنشاء أول امتحان', 'openExamModal()');
                 return;
             }
             const ex = currentExams.find(x => String(x.id) === String(examId));
@@ -1089,20 +1430,27 @@
                 metaBar.style.flexWrap = 'wrap';
                 metaBar.style.gap = '0.6rem';
                 metaBar.innerHTML = `
-                    <div>
+                    <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
                         <strong>${esc(ex.title_ar)}</strong>
-                        <span class="pill pill-green" style="margin-right:.4rem;">صح/خطأ: ${ex.tf_count}</span>
+                        ${ex.is_published === false ? '<span class="pill pill-red">مخفي</span>' : '<span class="pill pill-green">منشور</span>'}
+                        <span class="pill pill-green">صح/خطأ: ${ex.tf_count}</span>
                         <span class="pill pill-blue">اختيار: ${ex.mcq_count}</span>
                         <span class="pill pill-orange">مقالي: ${ex.essay_count}</span>
                     </div>
                     <div style="display:flex;gap:.45rem;flex-wrap:wrap;">
-                        <a href="exam.html?examId=${ex.id}" target="_blank" class="btn btn-sm"><i class="fas fa-play"></i> تجربة بالمحرك الديناميكي</a>
-                        <button class="btn btn-sm btn-danger" onclick="deleteExam(${ex.id})">حذف الامتحان</button>
+                        <a href="exam.html?examId=${ex.id}" target="_blank" rel="noopener" class="btn btn-sm"><i class="fas fa-play"></i> تجربة الامتحان</a>
+                        <button type="button" class="btn btn-sm" onclick="openExamById(${ex.id})">تعديل</button>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="deleteExam(${ex.id})">حذف الامتحان</button>
                     </div>`;
             }
-            const d = await api('questions', { query: `&examId=${examId}` });
-            currentQuestions = d.questions || [];
-            renderQuestionsTable();
+            document.getElementById('questions-table').innerHTML = skeletonHtml(4);
+            try {
+                const d = await api('questions', { query: `&examId=${encodeURIComponent(examId)}` });
+                currentQuestions = d.questions || [];
+                renderQuestionsTable();
+            } catch (err) {
+                document.getElementById('questions-table').innerHTML = errorBoxHtml(err.message, 'loadQuestionsForExam()');
+            }
         }
 
         function renderQuestionsTable() {
@@ -1120,52 +1468,74 @@
                         <td><span class="pill ${cls}">${lbl}</span></td>
                         <td>${esc(item.question_text.slice(0, 140))}${item.question_text.length > 140 ? '...' : ''}</td>
                         <td style="white-space:nowrap;">
-                            <button class="btn btn-sm" onclick="openQuestionById(${item.id})">تعديل</button>
-                            <button class="btn btn-sm btn-danger" onclick="deleteQuestion(${item.id})">حذف</button>
+                            <button type="button" class="btn btn-sm" onclick="openQuestionById(${item.id})">تعديل</button>
+                            <button type="button" class="btn btn-sm btn-danger" onclick="deleteQuestion(${item.id})">حذف</button>
                         </td>
                     </tr>`;
-                }).join('')}</tbody></table>` : '<p style="color:var(--muted);">لا توجد أسئلة مطابقة.</p>';
+                }).join('')}</tbody></table>`
+                : emptyBoxHtml('fa-search', currentQuestions.length ? 'لا توجد أسئلة مطابقة لبحثك.' : 'هذا الامتحان لا يحتوي على أسئلة بعد.', currentQuestions.length ? '' : 'إضافة أول سؤال', 'openQuestionModal()');
         }
 
-        function openExamModal() {
+        function openExamById(id) {
+            const ex = currentExams.find(x => Number(x.id) === Number(id));
+            if (ex) openExamModal(ex);
+        }
+
+        function openExamModal(ex = null) {
             const subId = document.getElementById('eq-subject-select').value;
-            if (!subId) return toast('اختر مادة أولاً');
-            openModal('إضافة امتحان جديد', `
-                <form onsubmit="submitExam(event)">
+            if (!subId) return toast('⚠️ اختر مادة أولاً', true);
+            openModal(ex ? 'تعديل امتحان' : 'إضافة امتحان جديد', `
+                <form onsubmit="submitExam(event, ${ex ? ex.id : 'null'})" novalidate>
                     <div class="grid-2">
-                        <div class="field"><label>رقم الامتحان</label><input type="number" name="exam_number" class="input" value="${currentExams.length + 1}" min="1" required></div>
-                        <div class="field"><label>المدة (بالدقائق)</label><input type="number" name="duration_min" class="input" value="120" min="5" max="360"></div>
+                        <div class="field"><label for="ex-num">رقم الامتحان</label><input id="ex-num" type="number" name="exam_number" class="input" dir="ltr" value="${esc(ex?.exam_number ?? (currentExams.length + 1))}" min="1"></div>
+                        <div class="field"><label for="ex-dur">المدة (بالدقائق)</label><input id="ex-dur" type="number" name="duration_min" class="input" dir="ltr" value="${esc(Math.round((ex?.duration_seconds || 7200) / 60))}" min="5" max="360"></div>
                     </div>
-                    <div class="field"><label>عنوان الامتحان</label><input name="title_ar" class="input" value="الامتحان ${currentExams.length + 1}" required></div>
-                    <p style="font-size:.78rem;color:var(--muted);margin-bottom:.75rem;">يُربط الامتحان تلقائياً بالمحرك الديناميكي <code>exam.html?examId=...</code> دون الحاجة لإنشاء ملف HTML جديد.</p>
-                    <button type="submit" class="btn btn-primary" style="width:100%;">إنشاء الامتحان</button>
+                    <div class="field"><label for="ex-title">عنوان الامتحان</label><input id="ex-title" name="title_ar" class="input" value="${esc(ex?.title_ar || `الامتحان ${currentExams.length + 1}`)}"></div>
+                    ${ex ? `<div class="field"><label for="ex-url">رابط الامتحان (اتركه كما هو للحفاظ عليه)</label><input id="ex-url" name="exam_url" class="input" dir="ltr" value="${esc(ex.exam_url || '')}"></div>` : ''}
+                    <label class="toggle-row"><input type="checkbox" name="is_published" ${!ex || ex.is_published !== false ? 'checked' : ''}> منشور للطلاب</label>
+                    <button type="submit" class="btn btn-primary" style="width:100%;" id="ex-submit"><i class="fas fa-save"></i> ${ex ? 'حفظ التعديلات' : 'إنشاء الامتحان'}</button>
                 </form>
             `);
         }
 
-        async function submitExam(e) {
+        async function submitExam(e, id) {
             e.preventDefault();
+            showErr('modal-err', '');
+            const btn = document.getElementById('ex-submit');
             const fd = new FormData(e.target);
-            await api('save_exam', {
-                method: 'POST',
-                body: {
+            if (!String(fd.get('title_ar') || '').trim()) {
+                return showErr('modal-err', 'اكتب عنوان الامتحان.');
+            }
+            setBusy(btn, true);
+            try {
+                const body = {
+                    id,
                     subject_id: Number(document.getElementById('eq-subject-select').value),
                     exam_number: Number(fd.get('exam_number')),
                     title_ar: fd.get('title_ar'),
                     duration_seconds: Number(fd.get('duration_min')) * 60,
-                    is_published: true
-                }
-            });
-            closeModal();
-            toast('✅ تم إنشاء الامتحان');
-            await loadExamsForSubject();
+                    is_published: fd.get('is_published') === 'on'
+                };
+                if (id && fd.has('exam_url')) body.exam_url = fd.get('exam_url');
+                await api('save_exam', { method: 'POST', body });
+                closeModal();
+                toast(id ? '✅ تم تعديل الامتحان' : '✅ تم إنشاء الامتحان');
+                await loadExamsForSubject();
+            } catch (err) {
+                showErr('modal-err', err.message);
+            } finally {
+                setBusy(btn, false);
+            }
         }
 
         async function deleteExam(id) {
-            if (!confirm('حذف الامتحان بجميع أسئلته؟')) return;
-            await api('delete_exam', { method: 'POST', body: { id } });
-            toast('تم حذف الامتحان');
-            await loadExamsForSubject();
+            const ok = await confirmDialog('حذف الامتحان', 'متأكد من حذف هذا الامتحان بجميع أسئلته؟ لا يمكن التراجع.');
+            if (!ok) return;
+            try {
+                await api('delete_exam', { method: 'POST', body: { id } });
+                toast('✅ تم حذف الامتحان');
+                await loadExamsForSubject();
+            } catch (err) { toast('⚠️ ' + err.message, true); }
         }
 
         function openQuestionById(id) {
@@ -1175,38 +1545,38 @@
 
         function openQuestionModal(item = null) {
             const examId = document.getElementById('eq-exam-select').value;
-            if (!examId && !item) return toast('اختر امتحاناً أولاً');
+            if (!examId && !item) return toast('⚠️ اختر امتحاناً أولاً', true);
             const qt = item?.question_type || 'tf';
             const opts = Array.isArray(item?.options) ? item.options : ['', '', '', ''];
             openModal(item ? 'تعديل سؤال' : 'إضافة سؤال جديد', `
-                <form onsubmit="submitQuestion(event, ${item ? item.id : 'null'})">
-                    <div class="field"><label>نوع السؤال</label>
+                <form onsubmit="submitQuestion(event, ${item ? item.id : 'null'})" novalidate>
+                    <div class="field"><label for="qm-type">نوع السؤال</label>
                         <select name="question_type" id="qm-type" class="input" onchange="toggleQFields()">
                             <option value="tf" ${qt === 'tf' ? 'selected' : ''}>صح / خطأ</option>
                             <option value="mcq" ${qt === 'mcq' ? 'selected' : ''}>اختيار من متعدد</option>
                             <option value="essay" ${qt === 'essay' ? 'selected' : ''}>مقالي (AI)</option>
                         </select>
                     </div>
-                    <div class="field"><label>نص السؤال</label><textarea name="question_text" class="input" rows="3" required>${esc(item?.question_text || '')}</textarea></div>
+                    <div class="field"><label for="qm-text">نص السؤال</label><textarea id="qm-text" name="question_text" class="input" rows="3">${esc(item?.question_text || '')}</textarea></div>
                     <div id="qm-tf" class="field" style="display:${qt === 'tf' ? 'flex' : 'none'};">
-                        <label>الإجابة الصحيحة</label>
-                        <select name="tf_ans" class="input">
+                        <label for="qm-tf-ans">الإجابة الصحيحة</label>
+                        <select id="qm-tf-ans" name="tf_ans" class="input">
                             <option value="true" ${item?.correct_answer !== 'false' ? 'selected' : ''}>صح</option>
                             <option value="false" ${item?.correct_answer === 'false' ? 'selected' : ''}>خطأ</option>
                         </select>
                     </div>
                     <div id="qm-mcq" style="display:${qt === 'mcq' ? 'block' : 'none'};">
                         <div class="grid-2">
-                            ${[0, 1, 2, 3].map(i => `<div class="field"><label>اختيار ${i + 1}</label><input name="opt_${i}" class="input" value="${esc(opts[i] || '')}"></div>`).join('')}
+                            ${[0, 1, 2, 3].map(i => `<div class="field"><label for="opt_${i}">اختيار ${i + 1}</label><input id="opt_${i}" name="opt_${i}" class="input" value="${esc(opts[i] || '')}"></div>`).join('')}
                         </div>
-                        <div class="field"><label>رقم الاختيار الصحيح (1–4)</label>
-                            <select name="mcq_ans" class="input">${[0, 1, 2, 3].map(i => `<option value="${i}" ${String(item?.correct_answer) === String(i) ? 'selected' : ''}>اختيار ${i + 1}</option>`).join('')}</select>
+                        <div class="field"><label for="qm-mcq-ans">الإجابة الصحيحة</label>
+                            <select id="qm-mcq-ans" name="mcq_ans" class="input">${[0, 1, 2, 3].map(i => `<option value="${i}" ${String(item?.correct_answer) === String(i) ? 'selected' : ''}>اختيار ${i + 1}</option>`).join('')}</select>
                         </div>
                     </div>
-                    <div class="field"><label>${qt === 'essay' ? 'الإجابة النموذجية' : 'التعليل / الشرح'}</label>
-                        <textarea name="explanation" class="input" rows="3">${esc(item?.explanation || '')}</textarea>
+                    <div class="field"><label for="qm-exp" id="qm-exp-lbl">${qt === 'essay' ? 'الإجابة النموذجية' : 'التعليل / الشرح'}</label>
+                        <textarea id="qm-exp" name="explanation" class="input" rows="3">${esc(item?.explanation || '')}</textarea>
                     </div>
-                    <button type="submit" class="btn btn-primary" style="width:100%;">حفظ السؤال</button>
+                    <button type="submit" class="btn btn-primary" style="width:100%;" id="qm-submit"><i class="fas fa-save"></i> حفظ السؤال</button>
                 </form>
             `);
         }
@@ -1215,59 +1585,86 @@
             const t = document.getElementById('qm-type').value;
             document.getElementById('qm-tf').style.display = t === 'tf' ? 'flex' : 'none';
             document.getElementById('qm-mcq').style.display = t === 'mcq' ? 'block' : 'none';
+            document.getElementById('qm-exp-lbl').textContent = t === 'essay' ? 'الإجابة النموذجية' : 'التعليل / الشرح';
         }
 
         async function submitQuestion(e, id) {
             e.preventDefault();
+            showErr('modal-err', '');
+            const btn = document.getElementById('qm-submit');
             const fd = new FormData(e.target);
             const qt = fd.get('question_type');
+            const text = String(fd.get('question_text') || '').trim();
+            if (!text) return showErr('modal-err', 'اكتب نص السؤال.');
             const options = qt === 'mcq' ? [0, 1, 2, 3].map(i => String(fd.get(`opt_${i}`) || '').trim()).filter(Boolean) : null;
-            await api('save_question', {
-                method: 'POST',
-                body: {
-                    id,
-                    exam_id: Number(document.getElementById('eq-exam-select').value),
-                    question_type: qt,
-                    question_text: fd.get('question_text'),
-                    options,
-                    correct_answer: qt === 'tf' ? fd.get('tf_ans') : (qt === 'mcq' ? Number(fd.get('mcq_ans')) : null),
-                    explanation: fd.get('explanation')
-                }
-            });
-            closeModal();
-            toast('✅ تم حفظ السؤال');
-            await loadExamsForSubject();
+            if (qt === 'mcq' && options.length < 2) return showErr('modal-err', 'أدخل اختيارين على الأقل لسؤال الاختيار من متعدد.');
+            setBusy(btn, true);
+            try {
+                await api('save_question', {
+                    method: 'POST',
+                    body: {
+                        id,
+                        exam_id: Number(document.getElementById('eq-exam-select').value),
+                        question_type: qt,
+                        question_text: text,
+                        options,
+                        correct_answer: qt === 'tf' ? fd.get('tf_ans') : (qt === 'mcq' ? Number(fd.get('mcq_ans')) : null),
+                        explanation: fd.get('explanation')
+                    }
+                });
+                closeModal();
+                toast('✅ تم حفظ السؤال');
+                await loadExamsForSubject();
+            } catch (err) {
+                showErr('modal-err', err.message);
+            } finally {
+                setBusy(btn, false);
+            }
         }
 
         async function deleteQuestion(id) {
-            if (!confirm('حذف هذا السؤال؟')) return;
-            await api('delete_question', { method: 'POST', body: { id } });
-            toast('تم حذف السؤال');
-            await loadExamsForSubject();
+            const ok = await confirmDialog('حذف السؤال', 'هل تريد حذف هذا السؤال نهائياً؟');
+            if (!ok) return;
+            try {
+                await api('delete_question', { method: 'POST', body: { id } });
+                toast('✅ تم حذف السؤال');
+                await loadExamsForSubject();
+            } catch (err) { toast('⚠️ ' + err.message, true); }
         }
 
         function openBulkModal() {
             const examId = document.getElementById('eq-exam-select').value;
-            if (!examId) return toast('اختر امتحاناً أولاً');
+            if (!examId) return toast('⚠️ اختر امتحاناً أولاً', true);
             openModal('استيراد جماعي للأسئلة (JSON)', `
-                <p style="font-size:.82rem;color:var(--muted);margin-bottom:.65rem;">الصق مصفوفة JSON للأسئلة وسيتم فحص التكرار وتجاهل المكرر تلقائياً:</p>
-                <textarea id="bulk-json" class="input" rows="8" dir="ltr" placeholder='[{"type":"tf","text":"السؤال...","correctAnswer":"true","explanation":"الشرح..."},{"type":"mcq","text":"...","options":["أ","ب","ج","د"],"correctAnswer":0,"explanation":"..."}]'></textarea>
-                <div id="bulk-preview" style="font-size:.82rem;margin:.65rem 0;color:var(--muted);"></div>
-                <div style="display:flex;gap:.5rem;">
-                    <button class="btn" onclick="previewBulk()">معاينة وفحص</button>
-                    <button class="btn btn-primary" onclick="runBulkImport()">استيراد وحفظ</button>
+                <p style="font-size:.83rem;color:var(--muted);margin-bottom:.6rem;">الصق مصفوفة JSON للأسئلة وسيتم فحص الصيغة وتجاهل المكرر تلقائياً:</p>
+                <textarea id="bulk-json" class="input" rows="8" dir="ltr" placeholder='[{"type":"tf","text":"...","correctAnswer":"true","explanation":"..."}]'></textarea>
+                <div id="bulk-preview" style="font-size:.83rem;margin:.65rem 0;color:var(--muted);"></div>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" onclick="fillBulkExample()">إدراج مثال</button>
+                    <button type="button" class="btn btn-sm" onclick="previewBulk()">معاينة وفحص</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-run-bulk" onclick="runBulkImport(this)">استيراد وحفظ</button>
                 </div>
             `);
         }
 
+        function fillBulkExample() {
+            document.getElementById('bulk-json').value = JSON.stringify([
+                { type: 'tf', text: 'التخطيط الاجتماعي عملية مستمرة ومقصودة.', correctAnswer: 'true', explanation: 'صواب لأنها عملية دائرية مستمرة.' },
+                { type: 'mcq', text: 'رائد النموذج المرحلي هو:', options: ['لندبلوم', 'أتزيوني', 'كينز', 'فيبر'], correctAnswer: 0, explanation: 'لندبلوم صاحب النموذج المرحلي.' }
+            ], null, 2);
+            previewBulk();
+        }
+
         function parseBulk() {
             const raw = (document.getElementById('bulk-json').value || '').trim();
+            if (!raw) throw new Error('الصق البيانات أولاً.');
             const arr = JSON.parse(raw);
-            if (!Array.isArray(arr)) throw new Error('يجب أن تكون البيانات مصفوفة JSON [...]');
+            if (!Array.isArray(arr) || !arr.length) throw new Error('يجب أن تكون البيانات مصفوفة JSON غير فارغة [...].');
             return arr;
         }
 
         function previewBulk() {
+            showErr('modal-err', '');
             try {
                 const arr = parseBulk();
                 const tf = arr.filter(x => x.type === 'tf').length;
@@ -1275,15 +1672,19 @@
                 const essay = arr.filter(x => x.type === 'essay').length;
                 const tTrue = arr.filter(x => x.type === 'tf' && String(x.correctAnswer) === 'true').length;
                 document.getElementById('bulk-preview').innerHTML =
-                    `✅ صالح: <strong>${arr.length}</strong> سؤال — صح/خطأ: ${tf} (صح: ${tTrue}) | اختيار: ${mcq} | مقالي: ${essay}`;
+                    `✅ صالح: <strong>${arr.length}</strong> سؤال — صح/خطأ: ${tf} (صح: ${tTrue} / خطأ: ${tf - tTrue}) | اختيار: ${mcq} | مقالي: ${essay}`;
             } catch (err) {
-                document.getElementById('bulk-preview').textContent = '❌ ' + err.message;
+                document.getElementById('bulk-preview').textContent = '';
+                showErr('modal-err', 'صيغة JSON غير صحيحة: ' + err.message);
             }
         }
 
-        async function runBulkImport() {
+        async function runBulkImport(btn) {
+            showErr('modal-err', '');
+            let questions;
+            try { questions = parseBulk(); } catch (err) { return showErr('modal-err', err.message); }
+            setBusy(btn, true, 'جاري الاستيراد...');
             try {
-                const questions = parseBulk();
                 const d = await api('bulk_import_questions', {
                     method: 'POST',
                     body: { exam_id: Number(document.getElementById('eq-exam-select').value), questions }
@@ -1292,28 +1693,50 @@
                 toast(`✅ تم استيراد ${d.imported} سؤال (تخطّي ${d.skipped})`);
                 await loadExamsForSubject();
             } catch (err) {
-                toast('⚠️ ' + err.message);
+                showErr('modal-err', err.message);
+            } finally {
+                setBusy(btn, false);
             }
         }
 
-        // FLASHCARDS
+        // TAB 4: FLASHCARDS
+        async function loadFlashcardsTab() {
+            document.getElementById('flashcards-table').innerHTML = skeletonHtml(3);
+            try {
+                await ensureSubjectsLoaded();
+                await loadFlashcards();
+            } catch (err) {
+                document.getElementById('flashcards-table').innerHTML = errorBoxHtml(err.message, 'loadFlashcardsTab()');
+            }
+        }
+
         async function loadFlashcards() {
             const subId = document.getElementById('fc-subject-select').value;
-            if (!subId) return;
-            const d = await api('flashcards', { query: `&subjectId=${subId}` });
-            currentFlashcards = d.flashcards || [];
-            document.getElementById('flashcards-table').innerHTML = currentFlashcards.length
-                ? `<table class="data-table"><thead><tr><th>الفئة</th><th>السؤال (الوجه الأمامي)</th><th>الإجابة</th><th>إجراءات</th></tr></thead><tbody>` +
-                  currentFlashcards.map(c => `<tr>
-                    <td><span class="pill pill-blue">${esc(c.category)}</span></td>
-                    <td>${esc(c.front_text.slice(0, 90))}</td>
-                    <td>${esc(c.back_text.slice(0, 90))}</td>
-                    <td style="white-space:nowrap;">
-                        <button class="btn btn-sm" onclick="openFlashcardById(${c.id})">تعديل</button>
-                        <button class="btn btn-sm btn-danger" onclick="deleteFlashcard(${c.id})">حذف</button>
-                    </td>
-                  </tr>`).join('') + `</tbody></table>`
-                : '<p style="color:var(--muted);">لا توجد بطاقات لهذه المادة بعد — اضغط «توليد تلقائي» أو «بطاقة جديدة».</p>';
+            document.getElementById('btn-gen-fc').disabled = !subId;
+            document.getElementById('btn-add-fc').disabled = !subId;
+            if (!subId) {
+                document.getElementById('flashcards-table').innerHTML = emptyBoxHtml('fa-bolt', 'أضف مادة أولاً لإدارة بطاقاتها.');
+                return;
+            }
+            document.getElementById('flashcards-table').innerHTML = skeletonHtml(3);
+            try {
+                const d = await api('flashcards', { query: `&subjectId=${encodeURIComponent(subId)}` });
+                currentFlashcards = d.flashcards || [];
+                document.getElementById('flashcards-table').innerHTML = currentFlashcards.length
+                    ? `<table class="data-table"><thead><tr><th>الفئة</th><th>السؤال (الوجه الأمامي)</th><th>الإجابة</th><th>إجراءات</th></tr></thead><tbody>` +
+                      currentFlashcards.map(c => `<tr>
+                        <td><span class="pill pill-blue">${esc(c.category)}</span></td>
+                        <td>${esc(c.front_text.slice(0, 90))}</td>
+                        <td>${esc(c.back_text.slice(0, 90))}</td>
+                        <td style="white-space:nowrap;">
+                            <button type="button" class="btn btn-sm" onclick="openFlashcardById(${c.id})">تعديل</button>
+                            <button type="button" class="btn btn-sm btn-danger" onclick="deleteFlashcard(${c.id})">حذف</button>
+                        </td>
+                      </tr>`).join('') + `</tbody></table>`
+                    : emptyBoxHtml('fa-bolt', 'لا توجد بطاقات لهذه المادة بعد.', 'توليد تلقائي من أسئلة الامتحان', 'generateFlashcards()');
+            } catch (err) {
+                document.getElementById('flashcards-table').innerHTML = errorBoxHtml(err.message, 'loadFlashcards()');
+            }
         }
 
         function openFlashcardById(id) {
@@ -1322,49 +1745,74 @@
         }
 
         function openFlashcardModal(c = null) {
+            if (!document.getElementById('fc-subject-select').value) return toast('⚠️ اختر مادة أولاً', true);
             openModal(c ? 'تعديل بطاقة' : 'بطاقة سريعة جديدة', `
-                <form onsubmit="submitFlashcard(event, ${c ? c.id : 'null'})">
-                    <div class="field"><label>الفئة</label><input name="category" class="input" value="${esc(c?.category || 'عام')}"></div>
-                    <div class="field"><label>السؤال / المصطلح</label><textarea name="front_text" class="input" rows="2" required>${esc(c?.front_text || '')}</textarea></div>
-                    <div class="field"><label>الإجابة المختصرة</label><textarea name="back_text" class="input" rows="3" required>${esc(c?.back_text || '')}</textarea></div>
-                    <button type="submit" class="btn btn-primary" style="width:100%;">حفظ البطاقة</button>
+                <form onsubmit="submitFlashcard(event, ${c ? c.id : 'null'})" novalidate>
+                    <div class="field"><label for="fc-cat">الفئة</label><input id="fc-cat" name="category" class="input" value="${esc(c?.category || 'عام')}"></div>
+                    <div class="field"><label for="fc-front">السؤال / المصطلح</label><textarea id="fc-front" name="front_text" class="input" rows="2">${esc(c?.front_text || '')}</textarea></div>
+                    <div class="field"><label for="fc-back">الإجابة المختصرة</label><textarea id="fc-back" name="back_text" class="input" rows="3">${esc(c?.back_text || '')}</textarea></div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;" id="fc-submit"><i class="fas fa-save"></i> حفظ البطاقة</button>
                 </form>
             `);
         }
 
         async function submitFlashcard(e, id) {
             e.preventDefault();
+            showErr('modal-err', '');
+            const btn = document.getElementById('fc-submit');
             const fd = new FormData(e.target);
-            await api('save_flashcard', {
-                method: 'POST',
-                body: {
-                    id,
-                    subject_id: Number(document.getElementById('fc-subject-select').value),
-                    category: fd.get('category'),
-                    front_text: fd.get('front_text'),
-                    back_text: fd.get('back_text')
-                }
-            });
-            closeModal();
-            toast('✅ تم حفظ البطاقة');
-            await loadFlashcards();
+            if (!String(fd.get('front_text') || '').trim() || !String(fd.get('back_text') || '').trim()) {
+                return showErr('modal-err', 'اكتب وجهي البطاقة (السؤال والإجابة).');
+            }
+            setBusy(btn, true);
+            try {
+                await api('save_flashcard', {
+                    method: 'POST',
+                    body: {
+                        id,
+                        subject_id: Number(document.getElementById('fc-subject-select').value),
+                        category: fd.get('category'),
+                        front_text: fd.get('front_text'),
+                        back_text: fd.get('back_text')
+                    }
+                });
+                closeModal();
+                toast('✅ تم حفظ البطاقة');
+                await loadFlashcards();
+            } catch (err) {
+                showErr('modal-err', err.message);
+            } finally {
+                setBusy(btn, false);
+            }
         }
 
         async function deleteFlashcard(id) {
-            if (!confirm('حذف البطاقة؟')) return;
-            await api('delete_flashcard', { method: 'POST', body: { id } });
-            await loadFlashcards();
+            const ok = await confirmDialog('حذف البطاقة', 'متأكد من حذف هذه البطاقة؟');
+            if (!ok) return;
+            try {
+                await api('delete_flashcard', { method: 'POST', body: { id } });
+                toast('✅ تم حذف البطاقة');
+                await loadFlashcards();
+            } catch (err) { toast('⚠️ ' + err.message, true); }
         }
 
         async function generateFlashcards() {
             const subId = Number(document.getElementById('fc-subject-select').value);
             if (!subId) return;
-            const d = await api('generate_flashcards', { method: 'POST', body: { subject_id: subId } });
-            toast(`✨ تم توليد ${d.created} بطاقة جديدة`);
-            await loadFlashcards();
+            const btn = document.getElementById('btn-gen-fc');
+            setBusy(btn, true, 'جاري التوليد...');
+            try {
+                const d = await api('generate_flashcards', { method: 'POST', body: { subject_id: subId } });
+                toast(`✨ تم توليد ${d.created} بطاقة جديدة`);
+                await loadFlashcards();
+            } catch (err) {
+                toast('⚠️ ' + err.message, true);
+            } finally {
+                setBusy(btn, false);
+            }
         }
 
-        // AI & ANNOUNCEMENT SETTINGS
+        // TAB 5: AI, ANNOUNCEMENT, POPUP & CREDENTIALS
         function updateBannerPreview() {
             const en = document.getElementById('set-ann-enabled').checked;
             const txt = document.getElementById('set-ann-text').value.trim();
@@ -1376,34 +1824,42 @@
             el.textContent = txt;
         }
 
-        async function saveAiSettings() {
-            await api('save_settings', {
-                method: 'POST',
-                body: {
-                    key: 'ai_config',
-                    value: {
-                        enabled: document.getElementById('set-ai-enabled').checked,
-                        user_daily_limit: Number(document.getElementById('set-user-limit').value) || 15,
-                        global_daily_limit: Number(document.getElementById('set-global-limit').value) || 500
+        async function saveAiSettings(btn) {
+            setBusy(btn, true);
+            try {
+                await api('save_settings', {
+                    method: 'POST',
+                    body: {
+                        key: 'ai_config',
+                        value: {
+                            enabled: document.getElementById('set-ai-enabled').checked,
+                            user_daily_limit: Number(document.getElementById('set-user-limit').value) || 15,
+                            global_daily_limit: Number(document.getElementById('set-global-limit').value) || 500
+                        }
                     }
-                }
-            });
-            toast('✅ تم حفظ حدود الذكاء الاصطناعي');
+                });
+                toast('✅ تم حفظ حدود الذكاء الاصطناعي');
+            } catch (err) { toast('⚠️ ' + err.message, true); }
+            finally { setBusy(btn, false); }
         }
 
-        async function saveAnnouncement() {
-            await api('save_settings', {
-                method: 'POST',
-                body: {
-                    key: 'announcement',
-                    value: {
-                        enabled: document.getElementById('set-ann-enabled').checked,
-                        text: document.getElementById('set-ann-text').value.trim(),
-                        type: document.getElementById('set-ann-type').value
+        async function saveAnnouncement(btn) {
+            setBusy(btn, true);
+            try {
+                await api('save_settings', {
+                    method: 'POST',
+                    body: {
+                        key: 'announcement',
+                        value: {
+                            enabled: document.getElementById('set-ann-enabled').checked,
+                            text: document.getElementById('set-ann-text').value.trim(),
+                            type: document.getElementById('set-ann-type').value
+                        }
                     }
-                }
-            });
-            toast('✅ تم حفظ شريط الإعلان');
+                });
+                toast('✅ تم حفظ شريط الإعلان');
+            } catch (err) { toast('⚠️ ' + err.message, true); }
+            finally { setBusy(btn, false); }
         }
 
         function updatePopupPreview() {
@@ -1417,37 +1873,46 @@
             el.innerHTML = `<div style="font-weight:800;font-size:1.05rem;margin-bottom:0.4rem;">${esc(title)}</div>${lines}<div style="margin-top:0.65rem;"><span class="pill pill-orange" style="padding:0.3rem 0.9rem;font-size:0.82rem;">${esc(btnText)}</span></div>`;
         }
 
-        async function saveWelcomePopup() {
-            const d = await api('save_settings', {
-                method: 'POST',
-                body: {
-                    key: 'welcome_popup',
-                    value: {
-                        enabled: document.getElementById('set-wp-enabled').checked,
-                        title: document.getElementById('set-wp-title').value.trim(),
-                        body: document.getElementById('set-wp-body').value.trim(),
-                        button_text: document.getElementById('set-wp-btn').value.trim() || 'حسناً',
-                        show_once: document.getElementById('set-wp-once').checked,
-                        confetti: document.getElementById('set-wp-confetti').checked,
-                        bump_version: document.getElementById('set-wp-bump').checked,
-                        version: window._wpVersion || '1'
+        async function saveWelcomePopup(btn) {
+            setBusy(btn, true);
+            try {
+                const d = await api('save_settings', {
+                    method: 'POST',
+                    body: {
+                        key: 'welcome_popup',
+                        value: {
+                            enabled: document.getElementById('set-wp-enabled').checked,
+                            title: document.getElementById('set-wp-title').value.trim(),
+                            body: document.getElementById('set-wp-body').value.trim(),
+                            button_text: document.getElementById('set-wp-btn').value.trim() || 'حسناً',
+                            show_once: document.getElementById('set-wp-once').checked,
+                            confetti: document.getElementById('set-wp-confetti').checked,
+                            bump_version: document.getElementById('set-wp-bump').checked,
+                            version: window._wpVersion || '1'
+                        }
                     }
-                }
-            });
-            if (d?.value?.version) window._wpVersion = d.value.version;
-            toast('✅ تم حفظ إعدادات الرسالة الترحيبية');
+                });
+                if (d?.value?.version) window._wpVersion = d.value.version;
+                toast('✅ تم حفظ إعدادات الرسالة الترحيبية');
+            } catch (err) { toast('⚠️ ' + err.message, true); }
+            finally { setBusy(btn, false); }
         }
 
         async function submitChangeCredentials(e) {
             e.preventDefault();
+            showErr('cred-err', '');
+            const cur = document.getElementById('cred-cur').value;
+            const usr = document.getElementById('cred-user').value.trim().toLowerCase();
+            const nw = document.getElementById('cred-new').value;
+            if (!cur) return showErr('cred-err', 'أدخل كلمة المرور الحالية.');
+            if (usr.length < 3) return showErr('cred-err', 'اسم المستخدم يجب أن يكون 3 أحرف إنجليزية صغيرة على الأقل.');
+            if (nw.length < 8) return showErr('cred-err', 'كلمة المرور الجديدة يجب أن لا تقل عن 8 أحرف أو أرقام.');
+            const btn = document.getElementById('btn-save-cred');
+            setBusy(btn, true);
             try {
                 const d = await api('change_credentials', {
                     method: 'POST',
-                    body: {
-                        current_password: document.getElementById('cred-cur').value,
-                        new_username: document.getElementById('cred-user').value.trim().toLowerCase(),
-                        new_password: document.getElementById('cred-new').value
-                    }
+                    body: { current_password: cur, new_username: usr, new_password: nw }
                 });
                 document.getElementById('cred-cur').value = '';
                 document.getElementById('cred-new').value = '';
@@ -1455,59 +1920,70 @@
                 document.getElementById('weak-pass-pill').style.display = 'none';
                 toast('✅ تم تحديث اسم المستخدم وكلمة المرور وتأمين الجلسة');
             } catch (err) {
-                toast('⚠️ ' + err.message);
+                showErr('cred-err', err.message);
+            } finally {
+                setBusy(btn, false);
             }
         }
 
-        // REPORTS
+        // TAB 6: REPORTS
         async function loadReports() {
-            const d = await api('reports');
-            const list = d.reports || [];
-            document.getElementById('reports-table').innerHTML = list.length ? `<table class="data-table">
-                <thead><tr><th>الحالة</th><th>الامتحان</th><th>السؤال</th><th>ملاحظة الطالب</th><th>إجراءات</th></tr></thead>
-                <tbody>${list.map(r => `<tr>
-                    <td><span class="pill ${r.status === 'open' ? 'pill-red' : 'pill-green'}">${r.status === 'open' ? 'مفتوح' : 'تمت المراجعة'}</span></td>
-                    <td>${esc(r.exam_slug || '—')}</td>
-                    <td>${esc((r.question_text || '').slice(0, 80)) || `#${esc(r.question_external_id || '')}`}</td>
-                    <td>${esc(r.note)}</td>
-                    <td style="white-space:nowrap;">
-                        <button class="btn btn-sm" onclick="setReportStatus(${r.id}, '${r.status === 'open' ? 'resolved' : 'open'}')">${r.status === 'open' ? 'إغلاق' : 'إعادة فتح'}</button>
-                        <button class="btn btn-sm btn-danger" onclick="setReportStatus(${r.id}, 'delete')">حذف</button>
-                    </td>
-                </tr>`).join('')}</tbody></table>` : '<p style="color:var(--muted);">لا توجد بلاغات حالياً 🎉</p>';
+            const box = document.getElementById('reports-table');
+            box.innerHTML = skeletonHtml(3);
+            try {
+                const d = await api('reports');
+                const list = d.reports || [];
+                box.innerHTML = list.length ? `<table class="data-table">
+                    <thead><tr><th>الحالة</th><th>الامتحان</th><th>السؤال</th><th>ملاحظة الطالب</th><th>إجراءات</th></tr></thead>
+                    <tbody>${list.map(r => `<tr>
+                        <td><span class="pill ${r.status === 'open' ? 'pill-red' : 'pill-green'}">${r.status === 'open' ? 'مفتوح' : 'تمت المراجعة'}</span></td>
+                        <td>${esc(r.exam_slug || '—')}</td>
+                        <td>${esc((r.question_text || '').slice(0, 80)) || `#${esc(r.question_external_id || '')}`}</td>
+                        <td>${esc(r.note)}</td>
+                        <td style="white-space:nowrap;">
+                            <button type="button" class="btn btn-sm" onclick="setReportStatus(${r.id}, '${r.status === 'open' ? 'resolved' : 'open'}')">${r.status === 'open' ? 'إغلاق' : 'إعادة فتح'}</button>
+                            <button type="button" class="btn btn-sm btn-danger" onclick="setReportStatus(${r.id}, 'delete')">حذف</button>
+                        </td>
+                    </tr>`).join('')}</tbody></table>` : emptyBoxHtml('fa-check-double', 'لا توجد بلاغات حالياً.');
+            } catch (err) {
+                box.innerHTML = errorBoxHtml(err.message, 'loadReports()');
+            }
         }
 
         async function setReportStatus(id, status) {
-            await api('resolve_report', { method: 'POST', body: { id, status } });
-            toast('تم تحديث البلاغ');
-            await loadReports();
-            await loadOverview();
+            if (status === 'delete') {
+                const ok = await confirmDialog('حذف البلاغ', 'متأكد من حذف هذا البلاغ نهائياً؟');
+                if (!ok) return;
+            }
+            try {
+                await api('resolve_report', { method: 'POST', body: { id, status } });
+                toast('✅ تم تحديث البلاغ');
+                await loadReports();
+                loadOverview().catch(() => {});
+            } catch (err) { toast('⚠️ ' + err.message, true); }
         }
 
         // BOOTSTRAP
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            showErr('login-err', '');
+            const usr = document.getElementById('admin-user').value.trim().toLowerCase();
+            const pwd = document.getElementById('admin-pass').value;
+            if (!usr) { showErr('login-err', 'يرجى إدخال اسم المستخدم.'); document.getElementById('admin-user').focus(); return; }
+            if (!pwd) { showErr('login-err', 'يرجى إدخال كلمة المرور.'); document.getElementById('admin-pass').focus(); return; }
             const btn = document.getElementById('login-btn');
-            const errEl = document.getElementById('login-err');
-            errEl.textContent = '';
-            btn.disabled = true;
+            setBusy(btn, true, 'جاري الدخول...');
             try {
-                const res = await api('login', {
-                    method: 'POST',
-                    body: {
-                        username: document.getElementById('admin-user').value.trim().toLowerCase(),
-                        password: document.getElementById('admin-pass').value
-                    }
-                });
+                const res = await api('login', { method: 'POST', body: { username: usr, password: pwd } });
                 document.getElementById('admin-pass').value = '';
                 if (res.username) document.getElementById('cred-user').value = res.username;
                 document.getElementById('weak-pass-pill').style.display = res.usingInitialEnv ? 'inline-flex' : 'none';
                 showApp();
                 await loadOverview();
             } catch (err) {
-                errEl.textContent = err.message;
+                showErr('login-err', err.message);
             } finally {
-                btn.disabled = false;
+                setBusy(btn, false);
             }
         });
 
