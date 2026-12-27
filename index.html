@@ -563,6 +563,25 @@
             direction: ltr;
             font-family: sans-serif;
             margin-top: 6px;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            cursor: default;
+            display: inline-block;
+            padding: 8px 14px;
+        }
+
+        #creator-mark {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            cursor: default;
         }
 
         /* Responsive Media Queries */
@@ -1122,7 +1141,7 @@
                         تواصل معي <i class="fab fa-whatsapp"></i>
                     </a>
                 </div>
-                <div class="hub-footer-text">Created by <span id="creator-mark" style="user-select:none;-webkit-user-select:none;cursor:default;">Hazem</span> Anter</div>
+                <div class="hub-footer-text" id="footer-credit">Created by <span id="creator-mark">Hazem Anter</span></div>
             </footer>
 
         </div> <!-- /landing-container -->
@@ -1436,11 +1455,23 @@
 
         // Discreet 10-tap portal trigger on footer mark (actual access remains protected by server login)
         (function bindCreatorTap() {
+            const credit = document.getElementById('footer-credit');
             const mark = document.getElementById('creator-mark');
             if (!mark) return;
+            const blockSelect = (e) => e.preventDefault();
+            if (credit) {
+                credit.addEventListener('selectstart', blockSelect);
+                credit.addEventListener('contextmenu', blockSelect);
+                credit.addEventListener('mousedown', (e) => { if (e.detail > 1) e.preventDefault(); });
+                credit.addEventListener('copy', blockSelect);
+            }
             let taps = 0;
             let resetTimer = null;
-            mark.addEventListener('click', () => {
+            mark.addEventListener('click', (e) => {
+                if (window.getSelection) {
+                    const sel = window.getSelection();
+                    if (sel && sel.removeAllRanges) sel.removeAllRanges();
+                }
                 taps += 1;
                 clearTimeout(resetTimer);
                 if (taps >= 10) {
