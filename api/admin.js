@@ -1,4 +1,4 @@
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 
 const SESSION_COOKIE = 'bz_admin';
@@ -22,38 +22,80 @@ function safeEqualStr(a, b) {
 }
 
 function getSessionSecret() {
-  const seed = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || '';
-  return createHash('sha256').update(`bz-admin-v1:${seed}`).digest();
+  const seed = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || process.env.DATABASE_URL || '';
+  return createHash('sha256').update(`bz-admin-v2:${seed}`).digest();
 }
 
-function parseCookies(header) {
-  const out = {};
-  if (!header) return out;
-  for (const part of String(header).split(';')) {
-    const idx = part.indexOf('=');
-    if (idx <= 0) continue;
-    out[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim());
+function hashPasswordScrypt(password, saltHex) {
+  const salt = saltHex ? Buffer.from(saltHex, 'hex') : randomBytes(16);
+  const hash = scryptSync(String(password), salt, 64).toString('hex');
+  return { saltHex: salt.toString('hex'), hashHex: hash };
+}
+
+function verifyScrypt(password, saltHex, expectedHex) {
+  if (!saltHex || !expectedHex) return false;
+  try {
+    const derived = scryptSync(String(password), Buffer.from(saltHex, 'hex'), 64);
+    const expected = Buffer.from(expectedHex, 'hex');
+    return derived.length === expected.length && timingSafeEqual(derived, expected);
+  } catch {
+    return false;
   }
-  return out;
 }
 
-function createSessionToken() {
+async function loadAdminAuth(sql) {
+  try {
+    const rows = await sql`SELECT setting_value FROM site_settings WHERE setting_key = 'admin_auth' LIMIT 1`;
+    const v = rows?.[0]?.setting_value;
+    if (v && v.username && v.password_hash && v.salt) {
+      return {
+        source: 'db',
+        username: String(v.username).toLowerCase(),
+        salt: String(v.salt),
+        passwordHash: String(v.password_hash),
+        version: String(v.version || '1')
+      };
+    }
+  } catch {}
+
+  if (process.env.ADMIN_PASSWORD) {
+    return {
+      source: 'env',
+      username: String(process.env.ADMIN_USERNAME || '').trim().toLowerCase(),
+      password: String(process.env.ADMIN_PASSWORD),
+      version: 'env-1'
+    };
+  }
+  return null;
+}
+
+function createSessionToken(version = 'env-1') {
   const exp = Math.floor(Date.now() / 1000) + SESSION_TTL_SEC;
-  const payload = `admin.${exp}`;
+  const payload = `admin.${exp}.${version}`;
   const sig = createHmac('sha256', getSessionSecret()).update(payload).digest('hex');
   return `${payload}.${sig}`;
 }
 
-function verifySession(req) {
-  if (!process.env.ADMIN_PASSWORD) return false;
+function verifySession(req, expectedVersion) {
   const token = parseCookies(req.headers?.cookie)[SESSION_COOKIE] || '';
   const parts = token.split('.');
-  if (parts.length !== 3 || parts[0] !== 'admin' || !/^\d+$/.test(parts[1])) return false;
+  if (parts.length !== 4 || parts[0] !== 'admin' || !/^\d+$/.test(parts[1])) return false;
   const exp = Number(parts[1]);
   if (exp < Math.floor(Date.now() / 1000)) return false;
-  const payload = `${parts[0]}.${parts[1]}`;
+  if (expectedVersion && !safeEqualStr(parts[2], expectedVersion)) return false;
+  const payload = `${parts[0]}.${parts[1]}.${parts[2]}`;
   const expected = createHmac('sha256', getSessionSecret()).update(payload).digest('hex');
-  return safeEqualStr(parts[2], expected);
+  return safeEqualStr(parts[3], expected);
+}
+
+function verifyCredentials(auth, usernameInput, passwordInput) {
+  if (!auth) return false;
+  const userNorm = String(usernameInput || '').trim().toLowerCase();
+  if (auth.username && !safeEqualStr(userNorm, auth.username)) return false;
+  if (auth.source === 'db') {
+    return verifyScrypt(passwordInput, auth.salt, auth.passwordHash);
+  }
+  return safeEqualStr(String(passwordInput || ''), auth.password);
 }
 
 function setSessionCookie(req, res, token, maxAge = SESSION_TTL_SEC) {
@@ -128,12 +170,21 @@ export default async function handler(req, res) {
   }
 
   const action = String(req.query?.action || body?.action || '').trim();
-  const configured = Boolean(process.env.ADMIN_PASSWORD);
+  const dbUrl = process.env.DATABASE_URL;
+  if (!dbUrl) {
+    return res.status(503).json({ error: 'قاعدة البيانات غير متصلة.' });
+  }
+  const sql = neon(dbUrl);
+  const auth = await loadAdminAuth(sql);
+  const configured = Boolean(auth);
 
   if (action === 'me') {
+    const isAuth = configured && verifySession(req, auth.version);
     return res.status(200).json({
       configured,
-      authenticated: configured && verifySession(req)
+      authenticated: isAuth,
+      requireUsername: Boolean(auth?.username),
+      ...(isAuth ? { username: auth.username, usingInitialEnv: auth.source === 'env' } : {})
     });
   }
 
@@ -142,16 +193,10 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  const dbUrl = process.env.DATABASE_URL;
-  if (!dbUrl) {
-    return res.status(503).json({ error: 'قاعدة البيانات غير متصلة.' });
-  }
-  const sql = neon(dbUrl);
-
   if (action === 'login' && req.method === 'POST') {
     if (!configured) {
       return res.status(503).json({
-        error: 'لم يتم إعداد كلمة مرور المدير (ADMIN_PASSWORD) في متغيرات البيئة على Vercel بعد.'
+        error: 'لم يتم إعداد بيانات دخول المدير في متغيرات البيئة على Vercel بعد.'
       });
     }
 
@@ -173,23 +218,54 @@ export default async function handler(req, res) {
       }
     } catch {}
 
+    const username = String(body?.username || '').trim().toLowerCase();
     const password = String(body?.password || '');
-    if (!safeEqualStr(password, process.env.ADMIN_PASSWORD)) {
-      return res.status(401).json({ error: 'كلمة المرور غير صحيحة.' });
+    if (!verifyCredentials(auth, username, password)) {
+      return res.status(401).json({ error: 'اسم المستخدم أو كلمة المرور غير صحيحة.' });
     }
 
     // Clear throttle on successful login
     await sql`DELETE FROM ai_rate_limits WHERE bucket_key = ${`adm:${ipHash}`} AND day_key = ${dayKey}`.catch(() => {});
-    setSessionCookie(req, res, createSessionToken());
-    return res.status(200).json({ ok: true, authenticated: true });
+    setSessionCookie(req, res, createSessionToken(auth.version));
+    return res.status(200).json({ ok: true, authenticated: true, username: auth.username, usingInitialEnv: auth.source === 'env' });
   }
 
   // All remaining actions require valid admin session
   if (!configured) {
-    return res.status(503).json({ error: 'ADMIN_PASSWORD غير مُعد في Vercel.' });
+    return res.status(503).json({ error: 'بيانات المدير غير مُعدة في Vercel.' });
   }
-  if (!verifySession(req)) {
+  if (!verifySession(req, auth.version)) {
     return res.status(401).json({ error: 'انتهت الجلسة، يرجى تسجيل الدخول.' });
+  }
+
+  if (action === 'change_credentials' && req.method === 'POST') {
+    const currentPassword = String(body?.current_password || '');
+    const newUsername = String(body?.new_username || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+    const newPassword = String(body?.new_password || '');
+    if (!verifyCredentials(auth, auth.username, currentPassword)) {
+      return res.status(401).json({ error: 'كلمة المرور الحالية غير صحيحة.' });
+    }
+    if (newUsername.length < 3 || newUsername.length > 40) {
+      return res.status(400).json({ error: 'اسم المستخدم يجب أن يكون من 3 إلى 40 حرفاً إنجليزياً صغيراً أو أرقاماً.' });
+    }
+    if (newPassword.length < 8) {
+      return res.status(400).json({ error: 'كلمة المرور الجديدة يجب أن لا تقل عن 8 أحرف أو أرقام.' });
+    }
+    const { saltHex, hashHex } = hashPasswordScrypt(newPassword);
+    const version = String(Date.now());
+    const stored = {
+      username: newUsername,
+      salt: saltHex,
+      password_hash: hashHex,
+      version
+    };
+    await sql`
+      INSERT INTO site_settings (setting_key, setting_value, updated_at)
+      VALUES ('admin_auth', ${JSON.stringify(stored)}::jsonb, now())
+      ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value, updated_at = now()
+    `;
+    setSessionCookie(req, res, createSessionToken(version));
+    return res.status(200).json({ ok: true, username: newUsername, usingInitialEnv: false });
   }
 
   try {

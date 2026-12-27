@@ -444,8 +444,12 @@
             </div>
             <form id="login-form">
                 <div class="field">
-                    <label for="admin-pass">كلمة مرور الإدارة</label>
-                    <input type="password" id="admin-pass" class="input" placeholder="أدخل كلمة المرور..." autocomplete="current-password" required>
+                    <label for="admin-user">اسم المستخدم</label>
+                    <input type="text" id="admin-user" class="input" placeholder="username" autocomplete="username" autocapitalize="none" dir="ltr" required>
+                </div>
+                <div class="field">
+                    <label for="admin-pass">كلمة المرور</label>
+                    <input type="password" id="admin-pass" class="input" placeholder="أدخل كلمة المرور..." autocomplete="current-password" dir="ltr" required>
                 </div>
                 <button type="submit" class="btn btn-primary" style="width: 100%;" id="login-btn">
                     <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
@@ -657,6 +661,30 @@
                         </div>
                         <div id="popup-preview" style="display:none;padding:1rem;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);text-align:center;margin-bottom:0.85rem;"></div>
                         <button class="btn btn-primary" onclick="saveWelcomePopup()"><i class="fas fa-save"></i> حفظ إعدادات الرسالة</button>
+                    </div>
+
+                    <div class="panel" style="margin-top:0;">
+                        <div class="panel-head">
+                            <h3><i class="fas fa-user-shield"></i> تغيير اسم المستخدم وكلمة المرور</h3>
+                            <span class="pill pill-red" id="weak-pass-pill" style="display:none;">يُفضّل تغيير كلمة المرور الابتدائية الآن</span>
+                        </div>
+                        <form onsubmit="submitChangeCredentials(event)">
+                            <div class="grid-3">
+                                <div class="field">
+                                    <label>كلمة المرور الحالية</label>
+                                    <input type="password" id="cred-cur" class="input" dir="ltr" autocomplete="current-password" required>
+                                </div>
+                                <div class="field">
+                                    <label>اسم المستخدم الجديد (حروف صغيرة)</label>
+                                    <input type="text" id="cred-user" class="input" dir="ltr" autocapitalize="none" required>
+                                </div>
+                                <div class="field">
+                                    <label>كلمة المرور الجديدة (8+ أحرف/أرقام)</label>
+                                    <input type="password" id="cred-new" class="input" dir="ltr" minlength="8" autocomplete="new-password" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-key"></i> حفظ بيانات الدخول الجديدة</button>
+                        </form>
                     </div>
                 </section>
 
@@ -1410,6 +1438,27 @@
             toast('✅ تم حفظ إعدادات الرسالة الترحيبية');
         }
 
+        async function submitChangeCredentials(e) {
+            e.preventDefault();
+            try {
+                const d = await api('change_credentials', {
+                    method: 'POST',
+                    body: {
+                        current_password: document.getElementById('cred-cur').value,
+                        new_username: document.getElementById('cred-user').value.trim().toLowerCase(),
+                        new_password: document.getElementById('cred-new').value
+                    }
+                });
+                document.getElementById('cred-cur').value = '';
+                document.getElementById('cred-new').value = '';
+                if (d.username) document.getElementById('cred-user').value = d.username;
+                document.getElementById('weak-pass-pill').style.display = 'none';
+                toast('✅ تم تحديث اسم المستخدم وكلمة المرور وتأمين الجلسة');
+            } catch (err) {
+                toast('⚠️ ' + err.message);
+            }
+        }
+
         // REPORTS
         async function loadReports() {
             const d = await api('reports');
@@ -1443,8 +1492,16 @@
             errEl.textContent = '';
             btn.disabled = true;
             try {
-                await api('login', { method: 'POST', body: { password: document.getElementById('admin-pass').value } });
+                const res = await api('login', {
+                    method: 'POST',
+                    body: {
+                        username: document.getElementById('admin-user').value.trim().toLowerCase(),
+                        password: document.getElementById('admin-pass').value
+                    }
+                });
                 document.getElementById('admin-pass').value = '';
+                if (res.username) document.getElementById('cred-user').value = res.username;
+                document.getElementById('weak-pass-pill').style.display = res.usingInitialEnv ? 'inline-flex' : 'none';
                 showApp();
                 await loadOverview();
             } catch (err) {
@@ -1459,6 +1516,8 @@
             try {
                 const me = await api('me');
                 if (me.authenticated) {
+                    if (me.username) document.getElementById('cred-user').value = me.username;
+                    document.getElementById('weak-pass-pill').style.display = me.usingInitialEnv ? 'inline-flex' : 'none';
                     showApp();
                     await loadOverview();
                 } else {
