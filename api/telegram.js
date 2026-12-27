@@ -102,6 +102,39 @@ function checkSameOrigin(req) {
 }
 
 async function handleBotUpdate(sql, update) {
+  // 0) Auto-discover any Channel / Group / Supergroup where the bot is added, promoted, or removed
+  if (update?.my_chat_member) {
+    const mcm = update.my_chat_member;
+    const chat = mcm.chat;
+    const newStatus = mcm.new_chat_member?.status || '';
+    if (chat && ['channel', 'supergroup', 'group'].includes(chat.type)) {
+      const chatIdStr = String(chat.id);
+      const chatTitle = String(chat.title || 'قناة / جروب جديد').trim().slice(0, 140);
+      const chatType = chat.type;
+      const autoSlug = `tg-${chatIdStr.replace(/[^0-9]/g, '').slice(-16)}`;
+
+      if (newStatus === 'administrator' || newStatus === 'member') {
+        const existing = await sql`SELECT id FROM tg_channels WHERE chat_id = ${chatIdStr} LIMIT 1`;
+        if (existing.length) {
+          await sql`
+            UPDATE tg_channels
+            SET title_ar = ${chatTitle}, chat_type = ${chatType}, is_active = true, is_demo = false
+            WHERE id = ${existing[0].id}
+          `;
+        } else {
+          await sql`
+            INSERT INTO tg_channels (slug, title_ar, chat_id, chat_type, library_name, description, use_join_request, is_demo, is_active)
+            VALUES (${autoSlug}, ${chatTitle}, ${chatIdStr}, ${chatType}, '', 'تم اكتشافها تلقائياً عند إضافة البوت كمشرف', true, false, true)
+            ON CONFLICT (slug) DO UPDATE SET title_ar = EXCLUDED.title_ar, chat_type = EXCLUDED.chat_type, chat_id = EXCLUDED.chat_id, is_active = true, is_demo = false
+          `;
+        }
+      } else if (newStatus === 'left' || newStatus === 'kicked') {
+        await sql`UPDATE tg_channels SET is_active = false WHERE chat_id = ${chatIdStr}`;
+      }
+    }
+    return;
+  }
+
   // 1) Anti-sharing: approve Join Request ONLY if Telegram user ID matches the code owner
   if (update?.chat_join_request) {
     const jrq = update.chat_join_request;

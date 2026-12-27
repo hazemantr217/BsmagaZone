@@ -133,6 +133,8 @@ CREATE TABLE IF NOT EXISTS tg_channels (
   slug TEXT UNIQUE NOT NULL,
   title_ar TEXT NOT NULL,
   chat_id TEXT,
+  chat_type TEXT NOT NULL DEFAULT 'channel',
+  library_name TEXT NOT NULL DEFAULT '',
   description TEXT NOT NULL DEFAULT '',
   use_join_request BOOLEAN NOT NULL DEFAULT true,
   is_demo BOOLEAN NOT NULL DEFAULT true,

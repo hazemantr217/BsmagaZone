@@ -854,12 +854,16 @@
 
                     <div class="panel">
                         <div class="panel-head">
-                            <h3><i class="fas fa-book-open"></i> المذكرات وقنوات التليجرام المحمية</h3>
+                            <h3><i class="fas fa-book-open"></i> القنوات والجروبات المربوطة بالبوت</h3>
                             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                                 <a href="verify.html" target="_blank" rel="noopener" class="btn btn-sm"><i class="fas fa-external-link-alt"></i> صفحة التحقق (Demo)</a>
-                                <button type="button" class="btn btn-sm btn-primary" onclick="openTgChannelModal()"><i class="fas fa-plus"></i> إضافة مذكرة / قناة</button>
+                                <button type="button" class="btn btn-sm" onclick="loadLibraryTab()"><i class="fas fa-sync"></i> تحديث</button>
+                                <button type="button" class="btn btn-sm btn-primary" onclick="openTgChannelModal()"><i class="fas fa-plus"></i> إضافة يدوياً</button>
                             </div>
                         </div>
+                        <p style="font-size:0.8rem;color:var(--muted);margin:-0.35rem 0 0.85rem;">
+                            ✨ عند إضافة البوت <strong>@copyright2027_bot</strong> كمشرف في أي قناة أو جروب جديد على تليجرام (مكتبة المنقذ، سيمو، أو أي جهة أخرى)، سيظهر هنا تلقائياً فوراً لتوليد أكواد له.
+                        </p>
                         <div class="table-wrap" id="tg-channels-table"></div>
                     </div>
 
@@ -1102,7 +1106,7 @@
             flashcards: 'البطاقات السريعة',
             ai: 'الذكاء الاصطناعي والإعدادات',
             reports: 'بلاغات الطلاب',
-            library: 'أكواد المكتبة (SIMO)'
+            library: 'أكواد المكتبات والقنوات'
         };
 
         async function switchTab(tab) {
@@ -2182,9 +2186,15 @@
                 const chBox = document.getElementById('tg-channels-table');
                 chBox.innerHTML = tgChannels.length ? `<table class="data-table">
                     <thead><tr><th>المذكرة / القناة</th><th>الوضع</th><th>حماية Join Request</th><th>الأكواد</th><th>إجراءات</th></tr></thead>
-                    <tbody>${tgChannels.map(c => `<tr>
-                        <td><strong>${esc(c.title_ar)}</strong><div style="font-size:0.78rem;color:var(--muted);" dir="ltr">${esc(c.slug)}${c.chat_id ? ' • ' + esc(c.chat_id) : ''}</div></td>
-                        <td><span class="pill ${c.is_demo || !c.chat_id ? 'pill-gold' : 'pill-green'}">${c.is_demo || !c.chat_id ? 'عرض تجريبي' : 'مربوط فعلياً'}</span> ${!c.is_active ? '<span class="pill pill-red">معطّلة</span>' : ''}</td>
+                    <tbody>${tgChannels.map(c => {
+                        const typeLabel = c.chat_type === 'supergroup' ? 'سوبر جروب' : (c.chat_type === 'group' ? 'جروب' : 'قناة');
+                        return `<tr>
+                        <td>
+                            <strong>${esc(c.title_ar)}</strong>
+                            ${c.library_name ? `<span class="pill pill-orange" style="margin-right:0.35rem;">${esc(c.library_name)}</span>` : ''}
+                            <div style="font-size:0.78rem;color:var(--muted);" dir="ltr">${esc(c.slug)}${c.chat_id ? ' • ' + esc(c.chat_id) : ''}</div>
+                        </td>
+                        <td><span class="pill pill-blue">${typeLabel}</span> <span class="pill ${c.is_demo || !c.chat_id ? 'pill-gold' : 'pill-green'}">${c.is_demo || !c.chat_id ? 'تجريبي' : 'مربوط فعلياً'}</span> ${!c.is_active ? '<span class="pill pill-red">معطّلة</span>' : ''}</td>
                         <td><span class="pill ${c.use_join_request ? 'pill-blue' : 'pill-orange'}">${c.use_join_request ? 'مفعّلة' : 'رابط مباشر'}</span></td>
                         <td style="white-space:nowrap;">${c.unused_codes} جاهز / ${c.used_codes} مفعّل / ${c.revoked_codes} ملغي</td>
                         <td style="white-space:nowrap;">
@@ -2192,7 +2202,8 @@
                             <button type="button" class="btn btn-sm" onclick="openTgChannelModal(${c.id})" aria-label="تعديل القناة"><i class="fas fa-edit"></i></button>
                             <button type="button" class="btn btn-sm btn-danger" onclick="deleteTgChannel(${c.id})" aria-label="حذف القناة"><i class="fas fa-trash"></i></button>
                         </td>
-                    </tr>`).join('')}</tbody></table>` : emptyBoxHtml('fa-book-open', 'لا توجد مذكرات أو قنوات بعد.', '<button type="button" class="btn btn-sm btn-primary" onclick="openTgChannelModal()"><i class="fas fa-plus"></i> إضافة أول مذكرة</button>');
+                    </tr>`;
+                    }).join('')}</tbody></table>` : emptyBoxHtml('fa-book-open', 'لا توجد قنوات أو جروبات بعد.', '<button type="button" class="btn btn-sm btn-primary" onclick="openTgChannelModal()"><i class="fas fa-plus"></i> إضافة أول قناة</button>');
 
                 // Update channel filter dropdown
                 const sel = document.getElementById('tg-filter-channel');
@@ -2298,7 +2309,18 @@
             const c = id ? tgChannels.find(x => String(x.id) === String(id)) : null;
             openModal(c ? 'تعديل المذكرة / القناة' : 'إضافة مذكرة / قناة جديدة', `
                 <form id="tg-ch-form" novalidate>
-                    <div class="field"><label for="tg-ch-title">اسم المذكرة / المادة</label><input id="tg-ch-title" name="title_ar" class="input" value="${esc(c?.title_ar || '')}" placeholder="مثال: SIMO — الفرقة الرابعة (أفراد) 2027"></div>
+                    <div class="field"><label for="tg-ch-title">اسم القناة / الجروب / المذكرة</label><input id="tg-ch-title" name="title_ar" class="input" value="${esc(c?.title_ar || '')}" placeholder="مثال: الفرقة الرابعة (أفراد) 2027"></div>
+                    <div class="grid-2" style="gap:0.75rem;">
+                        <div class="field"><label for="tg-ch-lib">اسم المكتبة / الجهة (اختياري)</label><input id="tg-ch-lib" name="library_name" class="input" value="${esc(c?.library_name || '')}" placeholder="مثال: المنقذ، سيمو، جروب خاص"></div>
+                        <div class="field">
+                            <label for="tg-ch-type">النوع</label>
+                            <select id="tg-ch-type" name="chat_type" class="input">
+                                <option value="channel" ${(!c || c.chat_type === 'channel') ? 'selected' : ''}>قناة (Channel)</option>
+                                <option value="supergroup" ${c?.chat_type === 'supergroup' ? 'selected' : ''}>سوبر جروب (Supergroup)</option>
+                                <option value="group" ${c?.chat_type === 'group' ? 'selected' : ''}>جروب (Group)</option>
+                            </select>
+                        </div>
+                    </div>
                     <div class="field"><label for="tg-ch-slug">المعرّف الإنجليزي (Slug)</label><input id="tg-ch-slug" name="slug" class="input" dir="ltr" value="${esc(c?.slug || '')}" placeholder="simo-y4-groups-2027"></div>
                     <div class="field"><label for="tg-ch-id">معرّف قناة تليجرام (Chat ID — اختياري الآن)</label><input id="tg-ch-id" name="chat_id" class="input" dir="ltr" value="${esc(c?.chat_id || '')}" placeholder="-1001234567890"></div>
                     <div class="field"><label for="tg-ch-desc">وصف مختصر</label><input id="tg-ch-desc" name="description" class="input" value="${esc(c?.description || '')}"></div>
@@ -2323,6 +2345,8 @@
                         body: {
                             id: c ? c.id : null,
                             title_ar: fd.get('title_ar'),
+                            library_name: fd.get('library_name'),
+                            chat_type: fd.get('chat_type'),
                             slug: fd.get('slug'),
                             chat_id: fd.get('chat_id'),
                             description: fd.get('description'),

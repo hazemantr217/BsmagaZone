@@ -963,6 +963,8 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'معرّف قناة تليجرام (Chat ID) يجب أن يكون رقماً مثل -1001234567890.' });
       }
       const description = String(body?.description || '').trim().slice(0, 300);
+      const libraryName = String(body?.library_name || '').trim().slice(0, 80);
+      const chatType = ['channel', 'supergroup', 'group'].includes(body?.chat_type) ? body.chat_type : 'channel';
       const useJoinRequest = body?.use_join_request !== false;
       const isDemo = Boolean(body?.is_demo) || !chatId;
       const isActive = body?.is_active !== false;
@@ -972,6 +974,7 @@ export default async function handler(req, res) {
         const rows = await sql`
           UPDATE tg_channels
           SET slug = ${slug}, title_ar = ${title}, chat_id = ${chatId},
+              chat_type = ${chatType}, library_name = ${libraryName},
               description = ${description}, use_join_request = ${useJoinRequest},
               is_demo = ${isDemo}, is_active = ${isActive}
           WHERE id = ${id}
@@ -981,8 +984,8 @@ export default async function handler(req, res) {
         return res.status(200).json({ channel: rows[0] });
       }
       const rows = await sql`
-        INSERT INTO tg_channels (slug, title_ar, chat_id, description, use_join_request, is_demo, is_active)
-        VALUES (${slug}, ${title}, ${chatId}, ${description}, ${useJoinRequest}, ${isDemo}, ${isActive})
+        INSERT INTO tg_channels (slug, title_ar, chat_id, chat_type, library_name, description, use_join_request, is_demo, is_active)
+        VALUES (${slug}, ${title}, ${chatId}, ${chatType}, ${libraryName}, ${description}, ${useJoinRequest}, ${isDemo}, ${isActive})
         RETURNING *
       `;
       return res.status(200).json({ channel: rows[0] });
@@ -1219,7 +1222,7 @@ async function syncCodeRemovalToTelegram(row, { kickMember = false } = {}) {
       const webhookUrl = `${proto}://${host}/api/telegram`;
       const payload = {
         url: webhookUrl,
-        allowed_updates: ['message', 'chat_join_request'],
+        allowed_updates: ['message', 'chat_join_request', 'my_chat_member'],
         ...(process.env.TELEGRAM_WEBHOOK_SECRET ? { secret_token: process.env.TELEGRAM_WEBHOOK_SECRET } : {})
       };
       const tgRes = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
