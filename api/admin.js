@@ -403,7 +403,9 @@ export default async function handler(req, res) {
     }
 
     if (action === 'save_term' && req.method === 'POST') {
-      const id = body?.id ? requirePositiveInt(body.id) : null;
+      const hasId = body?.id !== undefined && body?.id !== null && String(body.id).trim() !== '';
+      const id = hasId ? requirePositiveInt(body.id) : null;
+      if (hasId && !id) return res.status(400).json({ error: 'معرف الترم غير صالح.' });
       const slug = slugify(body?.slug || `y${body?.year_number || 4}-t${body?.term_number || 1}`, 'term');
       const yearNum = Math.max(1, Math.min(8, Number(body?.year_number) || 4));
       const termNum = Math.max(1, Math.min(3, Number(body?.term_number) || 1));
@@ -460,7 +462,9 @@ export default async function handler(req, res) {
 
     // 3. SUBJECTS (FIXED: t.sort_order included in GROUP BY!)
     if (action === 'subjects' && req.method === 'GET') {
-      const termId = req.query?.termId ? requirePositiveInt(req.query.termId) : null;
+      const hasTermId = req.query?.termId !== undefined && req.query?.termId !== null && String(req.query.termId).trim() !== '';
+      const termId = hasTermId ? requirePositiveInt(req.query.termId) : null;
+      if (hasTermId && !termId) return res.status(400).json({ error: 'معرف الترم غير صالح.' });
       const subjects = termId
         ? await sql`
             SELECT s.*, t.title_ar AS term_title_ar, t.slug AS term_slug, t.sort_order AS term_sort_order,
@@ -489,7 +493,9 @@ export default async function handler(req, res) {
     }
 
     if (action === 'save_subject' && req.method === 'POST') {
-      const id = body?.id ? requirePositiveInt(body.id) : null;
+      const hasId = body?.id !== undefined && body?.id !== null && String(body.id).trim() !== '';
+      const id = hasId ? requirePositiveInt(body.id) : null;
+      if (hasId && !id) return res.status(400).json({ error: 'معرف المادة غير صالح.' });
       const termId = requirePositiveInt(body?.term_id);
       const title = String(body?.title_ar || '').trim().slice(0, 140);
       const slug = slugify(body?.slug || title, 'subject');
@@ -554,7 +560,9 @@ export default async function handler(req, res) {
     }
 
     if (action === 'save_exam' && req.method === 'POST') {
-      const id = body?.id ? requirePositiveInt(body.id) : null;
+      const hasId = body?.id !== undefined && body?.id !== null && String(body.id).trim() !== '';
+      const id = hasId ? requirePositiveInt(body.id) : null;
+      if (hasId && !id) return res.status(400).json({ error: 'معرف الامتحان غير صالح.' });
       const subjectId = requirePositiveInt(body?.subject_id);
       const examNumber = Math.max(1, Number(body?.exam_number) || 1);
       const title = String(body?.title_ar || `الامتحان ${examNumber}`).trim().slice(0, 120);
@@ -622,7 +630,9 @@ export default async function handler(req, res) {
     }
 
     if (action === 'save_question' && req.method === 'POST') {
-      const id = body?.id ? requirePositiveInt(body.id) : null;
+      const hasId = body?.id !== undefined && body?.id !== null && String(body.id).trim() !== '';
+      const id = hasId ? requirePositiveInt(body.id) : null;
+      if (hasId && !id) return res.status(400).json({ error: 'معرف السؤال غير صالح.' });
       const examId = requirePositiveInt(body?.exam_id);
       const qType = String(body?.question_type || 'tf');
       if (!['tf', 'mcq', 'essay'].includes(qType)) return res.status(400).json({ error: 'نوع السؤال غير صالح.' });
@@ -743,7 +753,9 @@ export default async function handler(req, res) {
     }
 
     if (action === 'save_flashcard' && req.method === 'POST') {
-      const id = body?.id ? requirePositiveInt(body.id) : null;
+      const hasId = body?.id !== undefined && body?.id !== null && String(body.id).trim() !== '';
+      const id = hasId ? requirePositiveInt(body.id) : null;
+      if (hasId && !id) return res.status(400).json({ error: 'معرف البطاقة غير صالح.' });
       const subjectId = requirePositiveInt(body?.subject_id);
       const front = String(body?.front_text || '').trim().slice(0, 800);
       const back = String(body?.back_text || '').trim().slice(0, 1500);

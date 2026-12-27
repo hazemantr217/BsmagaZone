@@ -83,6 +83,9 @@
             top: 14px;
             left: 14px;
             z-index: 20;
+            min-width: 44px;
+            min-height: 44px;
+            justify-content: center;
         }
 
         .login-card {
@@ -315,7 +318,7 @@
             box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22);
         }
         .input[dir="ltr"] { text-align: left; }
-        .input[dir="ltr"]::placeholder { text-align: right; }
+        .input[dir="ltr"]::placeholder { direction: ltr; unicode-bidi: plaintext; text-align: right; }
 
         .pass-wrap { position: relative; display: flex; align-items: center; }
         .pass-wrap .input { padding-right: 2.75rem; }
@@ -562,12 +565,12 @@
             <form id="login-form" novalidate>
                 <div class="field">
                     <label for="admin-user">اسم المستخدم</label>
-                    <input type="text" id="admin-user" name="username" class="input" placeholder="اكتب اسم المستخدم..." autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr">
+                    <input type="text" id="admin-user" name="username" class="input" placeholder="اكتب اسم المستخدم" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr">
                 </div>
                 <div class="field">
                     <label for="admin-pass">كلمة المرور</label>
                     <div class="pass-wrap">
-                        <input type="password" id="admin-pass" name="password" class="input" placeholder="أدخل كلمة المرور..." autocomplete="current-password" dir="ltr">
+                        <input type="password" id="admin-pass" name="password" class="input" placeholder="أدخل كلمة المرور" autocomplete="current-password" dir="ltr">
                         <button type="button" class="pass-eye" onclick="togglePass('admin-pass', this)" title="إظهار أو إخفاء كلمة المرور" aria-label="إظهار أو إخفاء كلمة المرور">
                             <i class="fas fa-eye"></i>
                         </button>
