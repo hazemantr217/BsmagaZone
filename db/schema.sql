@@ -124,5 +124,5 @@ INSERT INTO site_settings (setting_key, setting_value)
 VALUES
   ('announcement', '{"enabled":false,"text":"","type":"info"}'::jsonb),
   ('ai_config', '{"enabled":true,"user_daily_limit":15,"global_daily_limit":500}'::jsonb),
-  ('welcome_popup', '{"enabled":false,"title":"عزيزي البصمجي ❤️","body":"أهلاً بك في بصمجة زون!\nبالتوفيق في امتحاناتك.","button_text":"حسناً","show_once":true,"confetti":false,"version":"1"}'::jsonb)
+  ('welcome_popup', jsonb_build_object('enabled', false, 'title', 'عزيزي البصمجي ❤️', 'body', E'أهلاً بك في بصمجة زون!\nبالتوفيق في امتحاناتك.', 'button_text', 'حسناً', 'show_once', true, 'confetti', false, 'version', '1'))
 ON CONFLICT (setting_key) DO NOTHING;
