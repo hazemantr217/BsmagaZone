@@ -7,7 +7,7 @@ const DEFAULT_TG_CONFIG = {
   invite_ttl_minutes: 15,
   web_daily_limit: 30,
   require_name_web: false,
-  welcome_text: 'أهلاً بك في بوت تفعيل المذكرات 🛡️\n\nأرسل كود التفعيل المطبوع على المذكرة (حروف فقط كابيتال أو سمول، بدون شرطات — مثال: KRMFHTNP) ليتم توليد رابط دخول خاص بك لمرة واحدة فقط.'
+  welcome_text: 'أهلاً بك في بوت تفعيل المذكرات\n\nأرسل كود التفعيل المطبوع على المذكرة لتحصل على رابط الدخول الخاص بك.'
 };
 let _tgCfgCache = { value: DEFAULT_TG_CONFIG, expiresAt: 0 };
 
@@ -246,7 +246,7 @@ async function handleBotUpdate(sql, update) {
   const startMatch = text.match(/^\/start(?:@\w+)?\s+(.+)$/i);
   const candidate = normalizeCode(startMatch ? startMatch[1] : text);
   if (!candidate || candidate.length < 6) {
-    await sendReply(chatId, 'الكود غير مكتمل أو صيغته غير صحيحة. اكتب حروف الكود فقط (كابيتال أو سمول بدون شرطات، مثال: KRMFHTNP).');
+    await sendReply(chatId, 'يرجى إرسال كود تفعيل صحيح.');
     return;
   }
 
@@ -302,9 +302,10 @@ async function handleBotUpdate(sql, update) {
       tgUsername: fromUser,
       details: { source: 'telegram_bot', owner_tg_id: row.used_by_tg_id }
     });
+    const usedTime = row.used_at ? new Date(row.used_at).toLocaleString('ar-EG', { timeZone: CAIRO_TZ }) : '';
     await sendReply(
       chatId,
-      '⚠️ تنبيه: هذا الكود مُستخدم مسبقاً!\nتم تسجيل محاولة الاستخدام المكررة في سجل الرقابة.\nإذا كنت تملك المذكرة الأصلية ولم تستخدم الكود، راجع المكتبة.'
+      `هذا الكود مستخدم مسبقاً${usedTime ? `\nوقت التفعيل: ${usedTime}` : ''}`
     );
     return;
   }
@@ -484,7 +485,7 @@ export default async function handler(req, res) {
     const studentPhone = String(body?.student_phone || '').replace(/[^\d+]/g, '').slice(0, 20);
 
     if (!code || code.length < 6) {
-      return res.status(400).json({ error: 'يرجى إدخال كود تفعيل صحيح (حروف فقط كابيتال أو سمول، مثال: KRMFHTNP).' });
+      return res.status(400).json({ error: 'يرجى إدخال كود تفعيل صحيح.' });
     }
 
     const rows = await sql`
@@ -531,10 +532,9 @@ export default async function handler(req, res) {
       });
       return res.status(409).json({
         status: 'duplicate',
-        error: '⚠️ هذا الكود مُستخدم مسبقاً! تم تسجيل محاولة الدخول المكررة في سجل الرقابة.',
+        error: 'هذا الكود مستخدم مسبقاً',
         channelTitle: row.channel_title_ar,
-        usedAt: row.used_at,
-        attempts: Number(row.failed_attempts || 0) + 1
+        usedAt: row.used_at
       });
     }
 

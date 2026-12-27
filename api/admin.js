@@ -960,7 +960,7 @@ export default async function handler(req, res) {
         invite_ttl_minutes: 15,
         web_daily_limit: 30,
         require_name_web: false,
-        welcome_text: 'أهلاً بك في بوت تفعيل المذكرات 🛡️\n\nأرسل كود التفعيل المطبوع على المذكرة (حروف فقط كابيتال أو سمول، بدون شرطات — مثال: KRMFHTNP) ليتم توليد رابط دخول خاص بك لمرة واحدة فقط.'
+        welcome_text: 'أهلاً بك في بوت تفعيل المذكرات\n\nأرسل كود التفعيل المطبوع على المذكرة لتحصل على رابط الدخول الخاص بك.'
       };
       const tgConfig = { ...defaultCfg, ...(cfgRows?.[0]?.setting_value || {}) };
       const botUsername = String(process.env.TELEGRAM_BOT_USERNAME || '').replace(/^@/, '').trim();

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تفعيل المذكرة | بصمجة زون × SIMO</title>
+    <title>تفعيل مذكرة المراجعة</title>
     <link rel="icon" type="image/svg+xml" href="shared/favicon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
@@ -61,18 +61,20 @@
         .wrap {
             min-height: 100vh;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 1.5rem 1rem 3rem;
+            padding: 1rem 1rem 2.5rem;
+            gap: 0.75rem;
         }
 
         .top-controls {
-            position: fixed;
-            top: 14px;
-            left: 14px;
+            width: 100%;
+            max-width: 460px;
             display: flex;
+            align-items: center;
+            justify-content: flex-end;
             gap: 8px;
-            z-index: 10;
         }
 
         .icon-btn {
@@ -269,53 +271,47 @@
 </head>
 
 <body>
-    <div class="top-controls">
-        <a href="index.html" class="icon-btn" title="العودة للمنصة" aria-label="العودة للمنصة"><i class="fas fa-home"></i></a>
-        <button type="button" class="icon-btn" onclick="toggleTheme()" title="تبديل المظهر" aria-label="تبديل المظهر"><i class="fas fa-adjust"></i></button>
-    </div>
-
     <main class="wrap">
+        <div class="top-controls">
+            <a href="index.html" class="icon-btn" title="الصفحة الرئيسية" aria-label="الصفحة الرئيسية"><i class="fas fa-home"></i></a>
+            <button type="button" class="icon-btn" onclick="toggleTheme()" title="تبديل المظهر" aria-label="تبديل المظهر"><i class="fas fa-adjust"></i></button>
+        </div>
         <div class="card">
             <div class="brand">
-                <div class="shield"><i class="fas fa-shield-alt"></i></div>
+                <div class="shield"><i class="fas fa-book-open"></i></div>
                 <div>
                     <h1>تفعيل مذكرة المراجعة</h1>
-                    <p>بوابة التحقق الفردي ضد تزوير الأكواد — بصمجة زون</p>
                 </div>
             </div>
 
             <div class="security-strip">
                 <span class="chip"><i class="fas fa-lock"></i> كود لمرة واحدة</span>
-                <span class="chip"><i class="fas fa-user-check"></i> رابط لحساب واحد</span>
-                <span class="chip"><i class="fas fa-ban"></i> منع التزوير بالـ AI</span>
             </div>
 
             <form id="verify-form" novalidate>
                 <div class="field">
-                    <label for="v-code">كود التفعيل السري (حروف فقط بدون شرطات)</label>
-                    <input id="v-code" name="code" class="input code-input" placeholder="مثال: krmfhtnp" autocomplete="off" autocapitalize="none" spellcheck="false">
-                    <small style="display:block;margin-top:0.3rem;font-size:0.78rem;color:var(--muted);">يقبل الحروف الكابيتال أو السمول بدون أي فواصل أو شرطات.</small>
+                    <label for="v-code">كود التفعيل</label>
+                    <input id="v-code" name="code" class="input code-input" placeholder="أدخل الكود" autocomplete="off" autocapitalize="none" spellcheck="false">
                 </div>
                 <div class="field">
                     <label for="v-name" id="v-name-label">اسم الطالب (اختياري)</label>
-                    <input id="v-name" name="student_name" class="input" placeholder="مثال: أحمد محمد علي" autocomplete="name">
+                    <input id="v-name" name="student_name" class="input" placeholder="اكتب اسمك" autocomplete="name">
                 </div>
                 <div class="field">
-                    <label for="v-phone">رقم الهاتف (اختياري للتوثيق)</label>
+                    <label for="v-phone">رقم الهاتف (اختياري)</label>
                     <input id="v-phone" name="student_phone" class="input" dir="ltr" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel">
                 </div>
 
                 <button type="submit" id="v-submit" class="btn btn-primary">
-                    <i class="fas fa-check-circle"></i> تحقق وافتح رابط القناة الخاص
+                    <i class="fas fa-check-circle"></i> تفعيل المذكرة
                 </button>
             </form>
 
-            <div id="v-err" class="alert alert-err" role="alert"></div>
+            <div id="v-err" class="alert alert-err" role="alert" style="white-space:pre-line;"></div>
             <div id="v-result" class="result-box" aria-live="polite"></div>
 
             <div class="foot-note">
-                كل كود مطبوع مخصّص لطالب واحد فقط ويُغلق نهائياً بمجرد التفعيل.
-                <br>أي محاولة لإعادة استخدام كود مُستهلك تُسجَّل تلقائياً في سجل الرقابة.
+                الكود مخصص لطالب واحد فقط
             </div>
         </div>
     </main>
@@ -350,8 +346,8 @@
             const btn = document.getElementById('v-submit');
             btn.disabled = busy;
             btn.innerHTML = busy
-                ? '<i class="fas fa-spinner fa-spin"></i> جاري التحقق من الكود...'
-                : '<i class="fas fa-check-circle"></i> تحقق وافتح رابط القناة الخاص';
+                ? '<i class="fas fa-spinner fa-spin"></i> جاري التحقق...'
+                : '<i class="fas fa-check-circle"></i> تفعيل المذكرة';
         }
 
         function startCountdown(expiresIso) {
@@ -386,7 +382,7 @@
             const student_phone = document.getElementById('v-phone').value.trim();
 
             if (!code || code.length < 6) {
-                showErr('يرجى إدخال كود تفعيل صحيح (حروف فقط كابيتال أو سمول، مثال: krmfhtnp).');
+                showErr('يرجى إدخال كود تفعيل صحيح.');
                 document.getElementById('v-code').focus();
                 return;
             }
@@ -407,8 +403,8 @@
 
                 if (!res.ok) {
                     if (res.status === 409) {
-                        const when = data.usedAt ? new Date(data.usedAt).toLocaleString('ar-EG') : '';
-                        showErr(`${data.error || 'هذا الكود مُستخدم مسبقاً!'}${when ? `\nوقت التفعيل الأول: ${when}` : ''}${data.attempts ? ` (عدد المحاولات المرفوضة: ${data.attempts})` : ''}`);
+                        const when = data.usedAt ? new Date(data.usedAt).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' }) : '';
+                        showErr(`هذا الكود مستخدم مسبقاً${when ? `\nوقت التفعيل: ${when}` : ''}`);
                         return;
                     }
                     showErr(data.error || 'تعذر التحقق من الكود، حاول مرة أخرى.');

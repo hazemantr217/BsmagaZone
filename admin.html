@@ -936,6 +936,66 @@
         .toggle-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.8rem; cursor: pointer; font-weight: 700; font-size: 0.89rem; }
         .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent-strong); flex-shrink: 0; }
 
+        /* Smart Subject Picker (Search + Cascading Term/Subject) */
+        .picker-box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr); gap: 0.55rem; align-items: end; }
+        .picker-search-wrap { position: relative; min-width: 0; }
+        .picker-results {
+            position: absolute; top: calc(100% + 4px); right: 0; left: 0;
+            background: var(--surface); border: 1px solid var(--input-border);
+            border-radius: 10px; max-height: 250px; overflow-y: auto;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45); z-index: 120; display: none; padding: 0.3rem;
+        }
+        .picker-results.open { display: block; }
+        .picker-opt {
+            width: 100%; border: none; background: transparent; color: var(--text);
+            font-family: inherit; font-size: 0.84rem; text-align: right;
+            padding: 0.52rem 0.65rem; border-radius: 8px; cursor: pointer;
+            display: flex; flex-direction: column; gap: 0.1rem;
+        }
+        .picker-opt:hover, .picker-opt.active { background: var(--surface-2); }
+        .picker-opt small { color: var(--muted); font-size: 0.72rem; }
+        .picker-selected-tag {
+            font-size: 0.76rem; color: var(--muted); margin-top: 0.4rem;
+            display: flex; align-items: center; gap: 0.35rem; min-width: 0;
+        }
+        .picker-selected-tag strong { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* Prominent Card Frame / Theme Swatches */
+        .frame-pill-btn {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            padding: 0.28rem 0.65rem; border-radius: 8px;
+            background: var(--surface-2); color: var(--text);
+            border: 2px solid var(--input-border);
+            font-family: inherit; font-size: 0.76rem; font-weight: 700;
+            cursor: pointer; white-space: nowrap; transition: transform 0.12s;
+        }
+        .frame-pill-btn:hover { transform: translateY(-1px); }
+        .frame-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.25rem; }
+        .theme-swatch {
+            background: var(--surface-2); border: 2px solid var(--border);
+            border-radius: 10px; padding: 0.6rem 0.55rem; cursor: pointer;
+            text-align: center; font-family: inherit; color: var(--text);
+            font-size: 0.78rem; font-weight: 700; display: flex; flex-direction: column;
+            align-items: center; gap: 0.3rem; transition: 0.14s ease;
+        }
+        .theme-swatch.active { box-shadow: 0 0 0 2px rgba(255,255,255,0.16); transform: translateY(-1px); }
+        .theme-swatch small { font-size: 0.67rem; font-weight: 600; color: var(--muted); }
+
+        /* Expandable Question Preview */
+        .q-preview-btn {
+            background: transparent; border: none; color: var(--text); font-family: inherit;
+            font-size: 0.85rem; text-align: right; cursor: pointer; padding: 0; width: 100%; line-height: 1.5;
+        }
+        .q-preview-btn:hover { color: var(--accent); }
+        .q-full-meta {
+            margin-top: 0.4rem; padding: 0.55rem 0.7rem; border-radius: 8px;
+            background: var(--surface-2); border: 1px solid var(--border);
+            font-size: 0.78rem; color: var(--muted); line-height: 1.6;
+        }
+        .helper-note { font-size: 0.8rem; color: var(--muted); margin: -0.45rem 0 0.85rem; line-height: 1.55; }
+        .mob-term-meta, .mob-q-head { display: none; }
+
         @media (max-width: 900px) {
             .admin-shell { grid-template-columns: 1fr; }
 
@@ -1070,18 +1130,41 @@
             .tg-codes-tbl th, .tg-codes-tbl td { padding: 0.6rem 0.45rem; }
             .data-scroll { max-height: none; }
 
-            /* Zero horizontal scroll on Subjects table */
-            table.data-table.subjects-tbl { min-width: 0 !important; }
+            /* Zero horizontal scroll on Terms & Subjects tables */
+            table.data-table.terms-tbl,
+            table.data-table.subjects-tbl,
+            table.data-table.q-tbl { min-width: 0 !important; }
+            .terms-tbl .col-term-slug,
+            .terms-tbl .col-term-count { display: none !important; }
+            .mob-term-meta {
+                display: block; font-size: 0.73rem; color: var(--muted); margin-top: 0.2rem;
+            }
+            .terms-tbl th, .terms-tbl td { padding: 0.6rem 0.42rem; }
+            .terms-tbl .btn-sm { min-height: 36px; padding: 0.28rem 0.5rem; font-size: 0.74rem; }
+
             .subjects-tbl .col-sub-term,
             .subjects-tbl .col-sub-theme,
             .subjects-tbl .col-sub-count,
             .subjects-tbl .col-sub-cap { display: none !important; }
             .mob-sub-meta {
-                display: block; font-size: 0.73rem; color: var(--muted);
-                margin-top: 0.2rem; line-height: 1.4;
+                display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
+                font-size: 0.73rem; color: var(--muted); margin-top: 0.3rem; line-height: 1.4;
             }
             .subjects-tbl th, .subjects-tbl td { padding: 0.62rem 0.45rem; }
             .subjects-tbl .btn-sm { min-height: 36px; padding: 0.3rem 0.55rem; font-size: 0.76rem; }
+
+            /* Smart Pickers & Questions mobile layout */
+            .picker-box { grid-template-columns: 1fr; gap: 0.55rem; }
+            .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .q-tbl thead, .q-tbl .col-q-num, .q-tbl .col-q-type, .q-tbl .col-q-act { display: none !important; }
+            .q-tbl td.col-q-main { display: block; width: 100%; padding: 0.72rem 0.55rem; }
+            .mob-q-head {
+                display: flex; align-items: center; justify-content: space-between;
+                gap: 0.45rem; margin-bottom: 0.35rem; flex-wrap: wrap;
+            }
+            .mob-q-acts { display: flex; gap: 0.35rem; }
+            #q-search { width: 100% !important; min-height: 40px; }
+            #fc-subject-select, #eq-subject-select, #eq-exam-select { width: 100% !important; max-width: 100% !important; }
 
             /* Channels cards cleanly stacked on phones */
             .ch-row { flex-direction: column; align-items: stretch; gap: 0.6rem; }
@@ -1243,19 +1326,21 @@
                 <section class="tab-pane" id="tab-catalog">
                     <div class="panel">
                         <div class="panel-head">
-                            <h3><i class="fas fa-calendar-alt"></i> الترمات والأرشيف</h3>
+                            <h3><i class="fas fa-calendar-alt"></i> الترمات والفرق الدراسية</h3>
                             <button type="button" class="btn btn-primary btn-sm" onclick="openTermModal()"><i class="fas fa-plus"></i> إضافة ترم</button>
                         </div>
+                        <p class="helper-note">لتنظيم الفرق والترمات (نشط أو أرشيف). «المعرّف» مثل <code>y4-t1</code> هو رمز قصير للترم داخل المنصة فقط (السنة الرابعة — الترم الأول).</p>
                         <div class="table-wrap" id="terms-table"></div>
                     </div>
                     <div class="panel">
                         <div class="panel-head">
-                            <h3><i class="fas fa-book"></i> المواد الدراسية</h3>
-                            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                                <select id="catalog-term-filter" class="input" style="width:auto;" aria-label="تصفية حسب الترم" onchange="loadSubjects()"></select>
+                            <h3><i class="fas fa-book"></i> المواد الدراسية والكبسولات</h3>
+                            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;max-width:100%;">
+                                <select id="catalog-term-filter" class="input" style="width:auto;max-width:100%;" aria-label="تصفية حسب الترم" onchange="loadSubjects()"></select>
                                 <button type="button" class="btn btn-primary btn-sm" onclick="openSubjectModal()"><i class="fas fa-plus"></i> إضافة مادة</button>
                             </div>
                         </div>
+                        <p class="helper-note">كل صف يمثّل كارت مادة في الصفحة الرئيسية (الكبسولة + الامتحانات). اضغط على <strong>لون الإطار</strong> بجانب أي مادة لتغييره فوراً بين الذهبي (المادة الحالية) أو البرتقالي (الأرشيف) أو الأزرق.</p>
                         <div class="table-wrap" id="subjects-table"></div>
                     </div>
                 </section>
@@ -1263,16 +1348,27 @@
                 <!-- TAB 3: EXAMS & QUESTIONS -->
                 <section class="tab-pane" id="tab-exams">
                     <div class="panel">
-                        <div class="grid-3">
-                            <div class="field" style="margin-bottom:0;">
-                                <label for="eq-subject-select">1. اختر المادة</label>
-                                <select id="eq-subject-select" class="input" onchange="loadExamsForSubject()"></select>
+                        <div class="picker-box">
+                            <div class="field picker-search-wrap" style="margin-bottom:0;">
+                                <label for="eq-search-sub">ابحث باسم المادة</label>
+                                <input type="search" id="eq-search-sub" class="input" placeholder="مثال: نم ← نماذج..." autocomplete="off" oninput="onPickerSearch('eq', this.value)" onfocus="onPickerSearch('eq', this.value)">
+                                <div class="picker-results" id="eq-picker-results"></div>
                             </div>
+                            <div class="field" style="margin-bottom:0;">
+                                <label for="eq-term-filter">أو اختر الفرقة / الترم</label>
+                                <select id="eq-term-filter" class="input" onchange="filterPickerTerm('eq')"></select>
+                            </div>
+                            <div class="field" style="margin-bottom:0;">
+                                <label for="eq-subject-select">1. المادة (ترتيب أبجدي)</label>
+                                <select id="eq-subject-select" class="input" onchange="loadExamsForSubject();syncPickerLabel('eq')"></select>
+                            </div>
+                        </div>
+                        <div class="grid-2" style="margin-top:0.7rem;align-items:end;">
                             <div class="field" style="margin-bottom:0;">
                                 <label for="eq-exam-select">2. اختر الامتحان</label>
-                                <select id="eq-exam-select" class="input" onchange="loadQuestionsForExam()"></select>
+                                <select id="eq-exam-select" class="input" onchange="qPage=1;loadQuestionsForExam()"></select>
                             </div>
-                            <div style="display:flex;align-items:flex-end;gap:0.45rem;flex-wrap:wrap;">
+                            <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
                                 <button type="button" class="btn btn-primary btn-sm" id="btn-new-exam" onclick="openExamModal()"><i class="fas fa-plus"></i> امتحان جديد</button>
                                 <button type="button" class="btn btn-sm" id="btn-bulk-import" onclick="openBulkModal()"><i class="fas fa-file-import"></i> استيراد جماعي</button>
                             </div>
@@ -1282,18 +1378,30 @@
                     <div class="panel">
                         <div class="panel-head">
                             <h3>الأسئلة (<span id="q-count">0</span>)</h3>
-                            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-                                <input id="q-search" class="input" placeholder="بحث في الأسئلة..." aria-label="بحث في الأسئلة" style="width:190px;" oninput="renderQuestionsTable()">
-                                <select id="q-type-filter" class="input" aria-label="تصفية حسب نوع السؤال" style="width:auto;" onchange="renderQuestionsTable()">
-                                    <option value="">كل الأنواع</option>
-                                    <option value="tf">صح / خطأ</option>
-                                    <option value="mcq">اختيار من متعدد</option>
-                                    <option value="essay">مقالي</option>
-                                </select>
-                                <button type="button" class="btn btn-success btn-sm" id="btn-add-question" onclick="openQuestionModal()"><i class="fas fa-plus"></i> إضافة سؤال</button>
+                            <button type="button" class="btn btn-success btn-sm" id="btn-add-question" onclick="openQuestionModal()"><i class="fas fa-plus"></i> إضافة سؤال</button>
+                        </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+                            <div class="chip-row" id="q-type-chips" role="group" aria-label="تصفية نوع السؤال">
+                                <button type="button" class="filter-chip active" data-qt="" onclick="setQTypeFilter('')">الكل</button>
+                                <button type="button" class="filter-chip" data-qt="tf" onclick="setQTypeFilter('tf')">صح / خطأ</button>
+                                <button type="button" class="filter-chip" data-qt="mcq" onclick="setQTypeFilter('mcq')">اختيار</button>
+                                <button type="button" class="filter-chip" data-qt="essay" onclick="setQTypeFilter('essay')">مقالي</button>
                             </div>
+                            <input type="hidden" id="q-type-filter" value="">
+                            <input id="q-search" type="search" class="input" placeholder="بحث داخل الأسئلة..." aria-label="بحث في الأسئلة" style="max-width:240px;" oninput="qPage=1;renderQuestionsTable()">
                         </div>
                         <div class="table-wrap" id="questions-table"></div>
+                        <div id="q-pager-wrap" style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;font-size:0.8rem;color:var(--muted);">
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span id="q-summary">0 سؤال</span>
+                                <select id="q-page-size" class="input" style="width:auto;padding:0.22rem 0.45rem;font-size:0.76rem;" onchange="qPage=1;renderQuestionsTable()" aria-label="عدد الأسئلة بالصفحة">
+                                    <option value="20">20 سؤال</option>
+                                    <option value="50">50 سؤال</option>
+                                    <option value="9999">الكل</option>
+                                </select>
+                            </div>
+                            <div id="q-pager" style="display:flex;align-items:center;gap:0.4rem;"></div>
+                        </div>
                     </div>
                 </section>
 
@@ -1301,13 +1409,25 @@
                 <section class="tab-pane" id="tab-flashcards">
                     <div class="panel">
                         <div class="panel-head">
-                            <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
-                                <h3><i class="fas fa-bolt"></i> البطاقات السريعة</h3>
-                                <select id="fc-subject-select" class="input" aria-label="اختر المادة" style="width:auto;" onchange="loadFlashcards()"></select>
-                            </div>
+                            <h3><i class="fas fa-bolt"></i> البطاقات السريعة</h3>
                             <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-                                <button type="button" class="btn btn-sm" id="btn-gen-fc" onclick="generateFlashcards()"><i class="fas fa-magic"></i> توليد تلقائي من الأسئلة</button>
+                                <button type="button" class="btn btn-sm" id="btn-gen-fc" onclick="generateFlashcards()"><i class="fas fa-magic"></i> توليد تلقائي</button>
                                 <button type="button" class="btn btn-primary btn-sm" id="btn-add-fc" onclick="openFlashcardModal()"><i class="fas fa-plus"></i> بطاقة جديدة</button>
+                            </div>
+                        </div>
+                        <div class="picker-box" style="margin-bottom:0.9rem;">
+                            <div class="field picker-search-wrap" style="margin-bottom:0;">
+                                <label for="fc-search-sub">ابحث باسم المادة</label>
+                                <input type="search" id="fc-search-sub" class="input" placeholder="مثال: نم ← نماذج..." autocomplete="off" oninput="onPickerSearch('fc', this.value)" onfocus="onPickerSearch('fc', this.value)">
+                                <div class="picker-results" id="fc-picker-results"></div>
+                            </div>
+                            <div class="field" style="margin-bottom:0;">
+                                <label for="fc-term-filter">أو اختر الفرقة / الترم</label>
+                                <select id="fc-term-filter" class="input" onchange="filterPickerTerm('fc')"></select>
+                            </div>
+                            <div class="field" style="margin-bottom:0;">
+                                <label for="fc-subject-select">المادة (ترتيب أبجدي)</label>
+                                <select id="fc-subject-select" class="input" onchange="loadFlashcards();syncPickerLabel('fc')"></select>
                             </div>
                         </div>
                         <div class="table-wrap" id="flashcards-table"></div>
@@ -1354,26 +1474,27 @@
                     </div>
 
                     <div class="panel">
-                        <div class="panel-head"><h3><i class="fas fa-comment-dots"></i> الرسالة الترحيبية المنبثقة (Popup عند فتح الموقع)</h3></div>
-                        <label class="toggle-row"><input type="checkbox" id="set-wp-enabled" onchange="updatePopupPreview()"> تفعيل الرسالة المنبثقة (إظهار للطلاب عند فتح الصفحة الرئيسية)</label>
+                        <div class="panel-head"><h3><i class="fas fa-comment-dots"></i> الرسالة المنبثقة (Popup عند فتح الموقع)</h3></div>
+                        <p class="helper-note">تُستخدم لأي رسالة مهمة للطلاب عند فتح الصفحة الرئيسية — مثل طلب دعم، تنبيه عاجل، أو تهنئة — ويمكن ضبطها لتظهر مرة واحدة فقط أو في كل زيارة.</p>
+                        <label class="toggle-row"><input type="checkbox" id="set-wp-enabled" onchange="updatePopupPreview()"> تفعيل الرسالة المنبثقة للطلاب</label>
                         <div class="grid-2">
                             <div class="field">
-                                <label for="set-wp-title">العنوان</label>
-                                <input type="text" id="set-wp-title" class="input" maxlength="120" placeholder="مثال: عزيزي البصمجي ❤️" oninput="updatePopupPreview()">
+                                <label for="set-wp-title">عنوان الرسالة</label>
+                                <input type="text" id="set-wp-title" class="input" maxlength="120" placeholder="مثال: رسالة هامة / طلب دعم" oninput="updatePopupPreview()">
                             </div>
                             <div class="field">
-                                <label for="set-wp-btn">نص الزر</label>
-                                <input type="text" id="set-wp-btn" class="input" maxlength="60" placeholder="حسناً" oninput="updatePopupPreview()">
+                                <label for="set-wp-btn">نص زر الإغلاق</label>
+                                <input type="text" id="set-wp-btn" class="input" maxlength="60" placeholder="مثال: حسناً، فهمت" oninput="updatePopupPreview()">
                             </div>
                         </div>
                         <div class="field">
-                            <label for="set-wp-body">نص الرسالة (كل سطر يظهر في فقرة مستقلة)</label>
+                            <label for="set-wp-body">محتوى الرسالة (كل سطر يظهر في فقرة مستقلة)</label>
                             <textarea id="set-wp-body" class="input" rows="4" maxlength="1500" placeholder="اكتب رسالتك للطلاب هنا..." oninput="updatePopupPreview()"></textarea>
                         </div>
                         <div style="display:flex;gap:1.25rem;flex-wrap:wrap;margin-bottom:0.8rem;">
                             <label class="toggle-row" style="margin-bottom:0;"><input type="checkbox" id="set-wp-once"> إظهار مرة واحدة فقط لكل زائر</label>
-                            <label class="toggle-row" style="margin-bottom:0;"><input type="checkbox" id="set-wp-confetti"> تشغيل تأثير الاحتفال</label>
-                            <label class="toggle-row" style="margin-bottom:0;"><input type="checkbox" id="set-wp-bump" checked> إظهار النسخة الجديدة حتى لمن أغلق القديمة</label>
+                            <label class="toggle-row" style="margin-bottom:0;"><input type="checkbox" id="set-wp-confetti"> تأثير احتفال (Confetti)</label>
+                            <label class="toggle-row" style="margin-bottom:0;"><input type="checkbox" id="set-wp-bump" checked> إظهارها مجدداً لمن أغلق النسخة القديمة</label>
                         </div>
                         <div id="popup-preview" style="display:none;padding:1rem;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);text-align:center;margin-bottom:0.85rem;"></div>
                         <button type="button" class="btn btn-primary" onclick="saveWelcomePopup(this)"><i class="fas fa-save"></i> حفظ إعدادات الرسالة</button>
@@ -1663,10 +1784,14 @@
         let tgCodes = [];
         let tgBotInfo = {};
         let tgPage = 1;
+        let qPage = 1;
+        let qExpandedId = null;
         let _tgSearchTimer = null;
         let confirmResolver = null;
         let lastTab = 'overview';
+        window._catalogSubjects = [];
 
+        const ALERT_EVENT_TYPES = new Set(['duplicate_attempt', 'wrong_user_join', 'revoked_attempt']);
         const THEME_LABELS = {
             'theme-gold': ['ذهبي (حالية)', 'pill-gold'],
             'theme-orange': ['برتقالي (أرشيف)', 'pill-orange'],
@@ -1675,6 +1800,48 @@
             'theme-purple': ['بنفسجي', 'pill-blue'],
             'theme-teal': ['زمردي', 'pill-green']
         };
+        const THEME_META = [
+            { key: 'theme-gold', label: 'ذهبي', sub: 'المادة الحالية', color: '#eab308' },
+            { key: 'theme-orange', label: 'برتقالي', sub: 'أرشيف / أساسي', color: '#f97316' },
+            { key: 'theme-blue', label: 'أزرق', sub: 'مميز', color: '#3b82f6' },
+            { key: 'theme-green', label: 'أخضر', sub: 'نشط', color: '#22c55e' },
+            { key: 'theme-purple', label: 'بنفسجي', sub: 'مخصص', color: '#a855f7' },
+            { key: 'theme-teal', label: 'زمردي', sub: 'مخصص', color: '#14b8a6' }
+        ];
+        function normalizeAr(s) {
+            return String(s || '')
+                .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .toLowerCase()
+                .trim();
+        }
+        function getSeenAlertId() {
+            try { return Number(localStorage.getItem('bz_tg_seen_alert_id') || 0) || 0; } catch { return 0; }
+        }
+        function getUnseenTgAlerts() {
+            const seenId = getSeenAlertId();
+            return tgEventsRaw.filter(e => ALERT_EVENT_TYPES.has(e.event_type) && Number(e.id || 0) > seenId).length;
+        }
+        function updateTgAlertBadges() {
+            const unseen = getUnseenTgAlerts();
+            const navBadge = document.getElementById('nav-tg-badge');
+            if (navBadge) {
+                navBadge.style.display = unseen > 0 ? 'inline-block' : 'none';
+                navBadge.textContent = unseen;
+            }
+            const logCntEl = document.getElementById('st-cnt-logs');
+            if (logCntEl) {
+                logCntEl.innerHTML = unseen > 0 ? `${unseen}<span class="cnt-word"> جديد</span>` : String(tgEventsRaw.length);
+                logCntEl.classList.toggle('alert', unseen > 0);
+            }
+        }
+        function markTgAlertsSeen() {
+            const maxId = tgEventsRaw.reduce((mx, e) => ALERT_EVENT_TYPES.has(e.event_type) ? Math.max(mx, Number(e.id || 0)) : mx, getSeenAlertId());
+            try { localStorage.setItem('bz_tg_seen_alert_id', String(maxId)); } catch {}
+            updateTgAlertBadges();
+        }
 
         function esc(v) {
             return String(v ?? '')
@@ -1785,7 +1952,12 @@
                 else if (document.getElementById('modal-bg').classList.contains('open')) closeModal();
             }
         });
-        document.addEventListener('click', () => closeAllPops());
+        document.addEventListener('click', (e) => {
+            closeAllPops();
+            if (!e.target.closest('.picker-search-wrap')) {
+                document.querySelectorAll('.picker-results.open').forEach(el => el.classList.remove('open'));
+            }
+        });
 
         function closeAllPops() {
             document.querySelectorAll('.pop-menu.open').forEach(el => el.classList.remove('open'));
@@ -2024,19 +2196,22 @@
                 sel.innerHTML = `<option value="">كل الترمات</option>` + allTerms.map(t => `<option value="${t.id}">${esc(t.title_ar)}</option>`).join('');
                 if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
 
-                box.innerHTML = allTerms.length ? `<table class="data-table">
-                    <thead><tr><th>الترم</th><th>المعرّف</th><th>الحالة</th><th>المواد</th><th>إجراءات</th></tr></thead>
-                    <tbody>${allTerms.map(t => `<tr>
-                        <td><strong>${esc(t.title_ar)}</strong> ${t.is_default ? '<span class="pill pill-gold">افتراضي</span>' : ''}</td>
-                        <td><code dir="ltr">${esc(t.slug)}</code></td>
-                        <td>${t.is_archived ? '<span class="pill pill-orange">أرشيف</span>' : '<span class="pill pill-green">نشط</span>'}</td>
-                        <td>${esc(t.subject_count)}</td>
+                box.innerHTML = allTerms.length ? `<table class="data-table terms-tbl">
+                    <thead><tr><th>الفرقة / الترم</th><th class="col-term-slug">المعرّف (رمز داخلي)</th><th>الحالة</th><th class="col-term-count">عدد المواد</th><th>إجراءات</th></tr></thead>
+                    <tbody>${allTerms.map(t => {
+                        const stPill = t.is_default ? '<span class="pill pill-gold">الحالي</span>' : (t.is_archived ? '<span class="pill pill-orange">أرشيف</span>' : '<span class="pill pill-green">نشط</span>');
+                        return `<tr>
+                        <td><strong>${esc(t.title_ar)}</strong><span class="mob-term-meta"><code dir="ltr">${esc(t.slug)}</code> · ${esc(t.subject_count)} مواد</span></td>
+                        <td class="col-term-slug"><code dir="ltr">${esc(t.slug)}</code></td>
+                        <td>${stPill}</td>
+                        <td class="col-term-count">${esc(t.subject_count)}</td>
                         <td style="white-space:nowrap;">
                             <button type="button" class="btn btn-sm" onclick="openTermById(${t.id})">تعديل</button>
                             <button type="button" class="btn btn-sm" onclick="toggleArchiveTerm(${t.id})">${t.is_archived ? 'تفعيل' : 'أرشفة'}</button>
                             ${Number(t.subject_count) === 0 ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteTerm(${t.id})">حذف</button>` : ''}
                         </td>
-                    </tr>`).join('')}</tbody></table>` : emptyBoxHtml('fa-calendar-plus', 'لا توجد ترمات بعد.', 'إضافة أول ترم', 'openTermModal()');
+                    </tr>`;
+                    }).join('')}</tbody></table>` : emptyBoxHtml('fa-calendar-plus', 'لا توجد ترمات بعد.', 'إضافة أول ترم', 'openTermModal()');
             } catch (err) {
                 box.innerHTML = errorBoxHtml(err.message, 'loadTerms()');
             }
@@ -2118,6 +2293,60 @@
             } catch (err) { toast('⚠️ ' + err.message, true); }
         }
 
+        function populatePickerSelect(prefix, termIdFilter = '') {
+            const sel = document.getElementById(`${prefix}-subject-select`);
+            if (!sel) return;
+            const prev = sel.value;
+            const sorted = [...allSubjects]
+                .filter(s => !termIdFilter || String(s.term_id) === String(termIdFilter))
+                .sort((a, b) => a.title_ar.localeCompare(b.title_ar, 'ar'));
+            sel.innerHTML = sorted.length
+                ? sorted.map(s => `<option value="${s.id}">${esc(s.title_ar)}</option>`).join('')
+                : '<option value="">لا توجد مواد مطابقة</option>';
+            if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+        }
+        function filterPickerTerm(prefix) {
+            const termId = document.getElementById(`${prefix}-term-filter`)?.value || '';
+            populatePickerSelect(prefix, termId);
+            if (prefix === 'eq') loadExamsForSubject();
+            else loadFlashcards();
+        }
+        function syncPickerLabel(prefix) {
+            const inp = document.getElementById(`${prefix}-search-sub`);
+            if (inp) inp.value = '';
+            document.getElementById(`${prefix}-picker-results`)?.classList.remove('open');
+        }
+        function onPickerSearch(prefix, raw) {
+            const box = document.getElementById(`${prefix}-picker-results`);
+            if (!box) return;
+            const q = normalizeAr(raw);
+            const termId = document.getElementById(`${prefix}-term-filter`)?.value || '';
+            const matches = [...allSubjects]
+                .filter(s => (!termId || String(s.term_id) === String(termId)))
+                .filter(s => !q || normalizeAr(s.title_ar).includes(q) || normalizeAr(s.term_title_ar).includes(q))
+                .sort((a, b) => a.title_ar.localeCompare(b.title_ar, 'ar'));
+            box.innerHTML = matches.length
+                ? matches.slice(0, 20).map(s => `<button type="button" class="picker-opt" onclick="pickSubject('${prefix}', ${s.id})"><strong>${esc(s.title_ar)}</strong><small>${esc(s.term_title_ar)}</small></button>`).join('')
+                : '<div style="padding:0.75rem;text-align:center;color:var(--muted);font-size:0.8rem;">لا توجد مادة مطابقة</div>';
+            box.classList.add('open');
+        }
+        function pickSubject(prefix, id) {
+            const sub = allSubjects.find(x => Number(x.id) === Number(id));
+            if (!sub) return;
+            const termEl = document.getElementById(`${prefix}-term-filter`);
+            if (termEl && termEl.value && String(sub.term_id) !== String(termEl.value)) {
+                termEl.value = '';
+                populatePickerSelect(prefix, '');
+            }
+            const sel = document.getElementById(`${prefix}-subject-select`);
+            if (sel) sel.value = String(sub.id);
+            document.getElementById(`${prefix}-picker-results`)?.classList.remove('open');
+            const inp = document.getElementById(`${prefix}-search-sub`);
+            if (inp) inp.value = '';
+            if (prefix === 'eq') { qPage = 1; loadExamsForSubject(); }
+            else loadFlashcards();
+        }
+
         async function ensureSubjectsLoaded() {
             if (!allTerms.length) {
                 const td = await api('terms');
@@ -2125,14 +2354,16 @@
             }
             const d = await api('subjects');
             allSubjects = d.subjects || [];
-            const opts = allSubjects.length
-                ? allSubjects.map(s => `<option value="${s.id}">${esc(s.title_ar)} — ${esc(s.term_title_ar)}</option>`).join('')
-                : '<option value="">لا توجد مواد بعد</option>';
-            ['eq-subject-select', 'fc-subject-select'].forEach(id => {
-                const el = document.getElementById(id);
-                const prev = el.value;
-                el.innerHTML = opts;
-                if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
+            const termOpts = `<option value="">كل الفرق والترمات (${allSubjects.length})</option>` +
+                allTerms.map(t => `<option value="${t.id}">${esc(t.title_ar)}</option>`).join('');
+            ['eq', 'fc'].forEach(prefix => {
+                const tEl = document.getElementById(`${prefix}-term-filter`);
+                if (tEl) {
+                    const prevT = tEl.value;
+                    tEl.innerHTML = termOpts;
+                    if (prevT && [...tEl.options].some(o => o.value === prevT)) tEl.value = prevT;
+                }
+                populatePickerSelect(prefix, tEl?.value || '');
             });
         }
 
@@ -2143,17 +2374,30 @@
                 const termId = document.getElementById('catalog-term-filter').value;
                 const d = await api('subjects', { query: termId ? `&termId=${encodeURIComponent(termId)}` : '' });
                 const list = d.subjects || [];
+                window._catalogSubjects = list;
                 if (!termId) allSubjects = list;
                 box.innerHTML = list.length ? `<table class="data-table subjects-tbl">
-                    <thead><tr><th>المادة</th><th class="col-sub-term">الترم</th><th class="col-sub-theme">الإطار</th><th class="col-sub-count">الامتحانات</th><th class="col-sub-cap">الكبسولة</th><th>إجراءات</th></tr></thead>
+                    <thead><tr><th>المادة</th><th class="col-sub-term">الترم</th><th class="col-sub-theme">إطار الكارت (اضغط للتغيير)</th><th class="col-sub-count">الامتحانات</th><th class="col-sub-cap">الكبسولة</th><th>إجراءات</th></tr></thead>
                     <tbody>${list.map(s => {
-                        const [thLabel, thCls] = THEME_LABELS[s.theme_class] || ['برتقالي', 'pill-orange'];
+                        const meta = THEME_META.find(m => m.key === s.theme_class) || THEME_META[1];
+                        const frameMenu = (suffix) => `<div class="pop-wrap">
+                            <button type="button" class="frame-pill-btn" style="border-color:${meta.color};" onclick="togglePop('theme-pop-${s.id}-${suffix}', event)" aria-label="تغيير إطار ${esc(s.title_ar)}">
+                                <span class="frame-dot" style="background:${meta.color};"></span>${esc(meta.label)}<i class="fas fa-caret-down" style="opacity:0.65;"></i>
+                            </button>
+                            <div class="pop-menu" id="theme-pop-${s.id}-${suffix}" onclick="event.stopPropagation()">
+                                <div class="pop-title">اختر لون إطار الكارت</div>
+                                ${THEME_META.map(m => `<button type="button" class="pop-item" onclick="closeAllPops();quickSetSubjectTheme(${s.id}, '${m.key}')"><span class="frame-dot" style="background:${m.color};"></span><span>${esc(m.label)} <small style="color:var(--muted);">(${esc(m.sub)})</small></span></button>`).join('')}
+                            </div>
+                        </div>`;
                         return `<tr>
-                            <td><i class="${esc(s.icon_class)}" style="margin-left:.4rem;color:var(--accent);"></i><strong>${esc(s.title_ar)}</strong> ${s.is_coming_soon ? '<span class="pill pill-blue">قريباً</span>' : ''}<span class="mob-sub-meta">${esc(s.term_title_ar)} · ${esc(s.exam_count)} امتحان</span></td>
+                            <td>
+                                <i class="${esc(s.icon_class)}" style="margin-left:.4rem;color:${meta.color};"></i><strong>${esc(s.title_ar)}</strong> ${s.is_coming_soon ? '<span class="pill pill-blue">قريباً</span>' : ''}
+                                <span class="mob-sub-meta"><span>${esc(s.term_title_ar)} · ${esc(s.exam_count)} امتحان</span>${frameMenu('m')}</span>
+                            </td>
                             <td class="col-sub-term">${esc(s.term_title_ar)}</td>
-                            <td class="col-sub-theme"><span class="pill ${thCls}">${thLabel}</span></td>
+                            <td class="col-sub-theme">${frameMenu('d')}</td>
                             <td class="col-sub-count">${esc(s.exam_count)}</td>
-                            <td class="col-sub-cap">${s.capsule_url ? `<a href="${esc(s.capsule_url)}" target="_blank" rel="noopener" class="btn btn-sm">فتح</a>` : '—'}</td>
+                            <td class="col-sub-cap">${s.capsule_url ? `<a href="${esc(s.capsule_url)}" target="_blank" rel="noopener" class="btn btn-sm"><i class="fas fa-sitemap"></i> فتح الكبسولة</a>` : '<span style="color:var(--muted);font-size:0.78rem;">بدون كبسولة</span>'}</td>
                             <td style="white-space:nowrap;">
                                 <button type="button" class="btn btn-sm" onclick="openSubjectById(${s.id})">تعديل</button>
                                 <button type="button" class="btn btn-sm btn-danger" onclick="deleteSubject(${s.id})">حذف</button>
@@ -2166,15 +2410,50 @@
             }
         }
 
+        async function quickSetSubjectTheme(id, themeClass) {
+            const s = (window._catalogSubjects || []).find(x => Number(x.id) === Number(id)) || allSubjects.find(x => Number(x.id) === Number(id));
+            if (!s) return;
+            try {
+                await api('save_subject', {
+                    method: 'POST',
+                    body: {
+                        id: s.id,
+                        term_id: s.term_id,
+                        title_ar: s.title_ar,
+                        slug: s.slug,
+                        icon_class: s.icon_class,
+                        theme_class: themeClass,
+                        capsule_url: s.capsule_url || '',
+                        hub_url: s.hub_url || '',
+                        exam_summary_ar: s.exam_summary_ar || '',
+                        sort_order: s.sort_order ?? 1,
+                        is_coming_soon: Boolean(s.is_coming_soon)
+                    }
+                });
+                const lbl = THEME_META.find(m => m.key === themeClass)?.label || themeClass;
+                toast(`✅ تم تغيير إطار «${s.title_ar}» إلى ${lbl}`);
+                await loadSubjects();
+            } catch (err) { toast('⚠️ ' + err.message, true); }
+        }
+
         function openSubjectById(id) {
-            const s = allSubjects.find(x => Number(x.id) === Number(id));
+            const s = (window._catalogSubjects || []).find(x => Number(x.id) === Number(id)) || allSubjects.find(x => Number(x.id) === Number(id));
             if (s) openSubjectModal(s);
+        }
+
+        function pickModalTheme(key) {
+            const inp = document.getElementById('sb-theme');
+            if (inp) inp.value = key;
+            document.querySelectorAll('#sb-theme-grid .theme-swatch').forEach(b => {
+                b.classList.toggle('active', b.dataset.theme === key);
+            });
         }
 
         function openSubjectModal(s = null) {
             if (!allTerms.length) return toast('⚠️ أضف ترماً أولاً', true);
             const activeTermId = s?.term_id || Number(document.getElementById('catalog-term-filter').value) || allTerms[0]?.id;
             const termOpts = allTerms.map(t => `<option value="${t.id}" ${Number(activeTermId) === Number(t.id) ? 'selected' : ''}>${esc(t.title_ar)}</option>`).join('');
+            const curTheme = s?.theme_class || 'theme-orange';
             openModal(s ? 'تعديل مادة' : 'إضافة مادة جديدة', `
                 <form onsubmit="submitSubject(event, ${s ? s.id : 'null'})" novalidate>
                     <div class="field"><label for="sb-term">الترم</label><select id="sb-term" name="term_id" class="input">${termOpts}</select></div>
@@ -2182,26 +2461,22 @@
                         <div class="field"><label for="sb-title">اسم المادة</label><input id="sb-title" name="title_ar" class="input" value="${esc(s?.title_ar || '')}" placeholder="مثال: السياسة الاجتماعية"></div>
                         <div class="field"><label for="sb-slug">المعرّف الإنجليزي (Slug)</label><input id="sb-slug" name="slug" class="input" dir="ltr" value="${esc(s?.slug || '')}" placeholder="social-policy"></div>
                     </div>
+                    <div class="field">
+                        <label>لون إطار الكارت في الصفحة الرئيسية</label>
+                        <input type="hidden" id="sb-theme" name="theme_class" value="${esc(curTheme)}">
+                        <div class="theme-grid" id="sb-theme-grid">
+                            ${THEME_META.map(m => `<button type="button" class="theme-swatch ${curTheme === m.key ? 'active' : ''}" data-theme="${m.key}" style="border-color:${m.color};" onclick="pickModalTheme('${m.key}')"><span>${esc(m.label)}</span><small>${esc(m.sub)}</small></button>`).join('')}
+                        </div>
+                    </div>
                     <div class="grid-2">
                         <div class="field"><label for="sb-icon">أيقونة FontAwesome</label><input id="sb-icon" name="icon_class" class="input" dir="ltr" value="${esc(s?.icon_class || 'fas fa-book')}"></div>
-                        <div class="field"><label for="sb-theme">لون الإطار</label>
-                            <select id="sb-theme" name="theme_class" class="input">
-                                <option value="theme-gold" ${s?.theme_class === 'theme-gold' ? 'selected' : ''}>ذهبي (مادة حالية)</option>
-                                <option value="theme-orange" ${!s || s?.theme_class === 'theme-orange' ? 'selected' : ''}>برتقالي (أرشيف)</option>
-                                <option value="theme-blue" ${s?.theme_class === 'theme-blue' ? 'selected' : ''}>أزرق</option>
-                                <option value="theme-green" ${s?.theme_class === 'theme-green' ? 'selected' : ''}>أخضر</option>
-                                <option value="theme-purple" ${s?.theme_class === 'theme-purple' ? 'selected' : ''}>بنفسجي</option>
-                            </select>
-                        </div>
+                        <div class="field"><label for="sb-ord">الترتيب</label><input id="sb-ord" type="number" name="sort_order" class="input" dir="ltr" value="${esc(s?.sort_order ?? 1)}"></div>
                     </div>
                     <div class="grid-2">
                         <div class="field"><label for="sb-cap">رابط الكبسولة المستقلة</label><input id="sb-cap" name="capsule_url" class="input" dir="ltr" value="${esc(s?.capsule_url || '')}" placeholder="term1/elderly_care/الخريطة_الذهنية.html"></div>
                         <div class="field"><label for="sb-hub">رابط صفحة المادة (اختياري)</label><input id="sb-hub" name="hub_url" class="input" dir="ltr" value="${esc(s?.hub_url || '')}" placeholder="exam.html?examId=..."></div>
                     </div>
-                    <div class="grid-2">
-                        <div class="field"><label for="sb-sum">ملخص قصير</label><input id="sb-sum" name="exam_summary_ar" class="input" value="${esc(s?.exam_summary_ar || '')}" placeholder="مثال: 3 امتحانات"></div>
-                        <div class="field"><label for="sb-ord">الترتيب</label><input id="sb-ord" type="number" name="sort_order" class="input" dir="ltr" value="${esc(s?.sort_order ?? 1)}"></div>
-                    </div>
+                    <div class="field"><label for="sb-sum">ملخص قصير</label><input id="sb-sum" name="exam_summary_ar" class="input" value="${esc(s?.exam_summary_ar || '')}" placeholder="مثال: 3 امتحانات"></div>
                     <label class="toggle-row"><input type="checkbox" name="is_coming_soon" ${s?.is_coming_soon ? 'checked' : ''}> إظهار شارة «قريباً»</label>
                     <button type="submit" class="btn btn-primary" style="width:100%;" id="sb-submit"><i class="fas fa-save"></i> حفظ المادة</button>
                 </form>
@@ -2331,27 +2606,72 @@
             }
         }
 
+        function setQTypeFilter(t) {
+            document.getElementById('q-type-filter').value = t;
+            document.querySelectorAll('#q-type-chips .filter-chip').forEach(b => b.classList.toggle('active', b.dataset.qt === t));
+            qPage = 1;
+            renderQuestionsTable();
+        }
+        function toggleExpandQ(id) {
+            qExpandedId = String(qExpandedId) === String(id) ? null : id;
+            renderQuestionsTable();
+        }
         function renderQuestionsTable() {
-            const q = (document.getElementById('q-search').value || '').trim().toLowerCase();
+            const q = normalizeAr(document.getElementById('q-search').value || '');
             const t = document.getElementById('q-type-filter').value;
-            const rows = currentQuestions.filter(x => (!t || x.question_type === t) && (!q || x.question_text.toLowerCase().includes(q)));
+            const rows = currentQuestions.filter(x => (!t || x.question_type === t) && (!q || normalizeAr(x.question_text).includes(q)));
             document.getElementById('q-count').textContent = rows.length;
             const labelMap = { tf: ['صح/خطأ', 'pill-green'], mcq: ['اختيار', 'pill-blue'], essay: ['مقالي', 'pill-orange'] };
-            document.getElementById('questions-table').innerHTML = rows.length ? `<table class="data-table">
-                <thead><tr><th>#</th><th>النوع</th><th>نص السؤال</th><th>إجراءات</th></tr></thead>
-                <tbody>${rows.map(item => {
+            const summaryEl = document.getElementById('q-summary');
+            const pagerEl = document.getElementById('q-pager');
+            if (!rows.length) {
+                if (summaryEl) summaryEl.textContent = '0 سؤال';
+                if (pagerEl) pagerEl.innerHTML = '';
+                document.getElementById('questions-table').innerHTML = emptyBoxHtml('fa-search', currentQuestions.length ? 'لا توجد أسئلة مطابقة لبحثك.' : 'هذا الامتحان لا يحتوي على أسئلة بعد.', currentQuestions.length ? '' : 'إضافة أول سؤال', 'openQuestionModal()');
+                return;
+            }
+            const pageSize = Math.max(1, Number(document.getElementById('q-page-size')?.value) || 20);
+            const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+            if (qPage > totalPages) qPage = totalPages;
+            if (qPage < 1) qPage = 1;
+            const start = (qPage - 1) * pageSize;
+            const slice = rows.slice(start, start + pageSize);
+            if (summaryEl) summaryEl.textContent = `يعرض ${start + 1}–${start + slice.length} من ${rows.length} سؤال`;
+            if (pagerEl) {
+                pagerEl.innerHTML = totalPages > 1 ? `
+                    <span>صفحة ${qPage} / ${totalPages}</span>
+                    <button type="button" class="btn btn-sm" ${qPage <= 1 ? 'disabled' : ''} onclick="qPage--;renderQuestionsTable()">السابق</button>
+                    <button type="button" class="btn btn-sm" ${qPage >= totalPages ? 'disabled' : ''} onclick="qPage++;renderQuestionsTable()">التالي</button>
+                ` : `<span>${rows.length} سؤال</span>`;
+            }
+
+            document.getElementById('questions-table').innerHTML = `<table class="data-table q-tbl">
+                <thead><tr><th class="col-q-num">#</th><th class="col-q-type">النوع</th><th>نص السؤال (اضغط للعرض الكامل)</th><th class="col-q-act">إجراءات</th></tr></thead>
+                <tbody>${slice.map(item => {
                     const [lbl, cls] = labelMap[item.question_type] || ['؟', 'pill-blue'];
+                    const isExp = String(qExpandedId) === String(item.id);
+                    const preview = item.question_text.length > 120 && !isExp ? item.question_text.slice(0, 120) + '...' : item.question_text;
+                    const ansText = item.correct_answer || '';
                     return `<tr>
-                        <td>${esc(item.external_id || item.sort_order)}</td>
-                        <td><span class="pill ${cls}">${lbl}</span></td>
-                        <td>${esc(item.question_text.slice(0, 140))}${item.question_text.length > 140 ? '...' : ''}</td>
-                        <td style="white-space:nowrap;">
+                        <td class="col-q-num">${esc(item.external_id || item.sort_order)}</td>
+                        <td class="col-q-type"><span class="pill ${cls}">${lbl}</span></td>
+                        <td class="col-q-main">
+                            <div class="mob-q-head">
+                                <span style="display:flex;align-items:center;gap:0.4rem;"><strong>#${esc(item.external_id || item.sort_order)}</strong><span class="pill ${cls}">${lbl}</span></span>
+                                <span class="mob-q-acts">
+                                    <button type="button" class="btn btn-sm" onclick="openQuestionById(${item.id})">تعديل</button>
+                                    <button type="button" class="btn btn-sm btn-danger" onclick="deleteQuestion(${item.id})">حذف</button>
+                                </span>
+                            </div>
+                            <button type="button" class="q-preview-btn" onclick="toggleExpandQ(${item.id})">${esc(preview)}</button>
+                            ${isExp ? `<div class="q-full-meta">${ansText ? `<div><strong>الإجابة:</strong> ${esc(ansText)}</div>` : ''}${item.explanation ? `<div><strong>الشرح:</strong> ${esc(item.explanation)}</div>` : ''}</div>` : ''}
+                        </td>
+                        <td class="col-q-act" style="white-space:nowrap;">
                             <button type="button" class="btn btn-sm" onclick="openQuestionById(${item.id})">تعديل</button>
                             <button type="button" class="btn btn-sm btn-danger" onclick="deleteQuestion(${item.id})">حذف</button>
                         </td>
                     </tr>`;
-                }).join('')}</tbody></table>`
-                : emptyBoxHtml('fa-search', currentQuestions.length ? 'لا توجد أسئلة مطابقة لبحثك.' : 'هذا الامتحان لا يحتوي على أسئلة بعد.', currentQuestions.length ? '' : 'إضافة أول سؤال', 'openQuestionModal()');
+                }).join('')}</tbody></table>`;
         }
 
         function openExamById(id) {
@@ -2771,7 +3091,7 @@
                     }
                 });
                 if (d?.value?.version) window._wpVersion = d.value.version;
-                toast('✅ تم حفظ إعدادات الرسالة الترحيبية');
+                toast('✅ تم حفظ إعدادات الرسالة المنبثقة');
             } catch (err) { toast('⚠️ ' + err.message, true); }
             finally { setBusy(btn, false); }
         }
@@ -2931,6 +3251,7 @@
         function switchTgSubtab(sub) {
             document.querySelectorAll('#tab-library .subtab').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
             document.querySelectorAll('#tab-library .subpane').forEach(p => p.classList.toggle('active', p.id === `subpane-${sub}`));
+            if (sub === 'logs') markTgAlertsSeen();
             try { localStorage.setItem('bz_tg_subtab', sub); } catch {}
         }
 
@@ -2996,17 +3317,13 @@
                 tgEventsRaw = d.events || [];
                 fillTgSettingsForm(d.config);
 
-                const alerts = Number(st.fraud_alerts || 0);
-                const navBadge = document.getElementById('nav-tg-badge');
-                if (navBadge) {
-                    navBadge.style.display = alerts > 0 ? 'inline-block' : 'none';
-                    navBadge.textContent = alerts;
-                }
                 document.getElementById('st-cnt-codes').textContent = st.total || 0;
                 document.getElementById('st-cnt-channels').textContent = tgChannels.length;
-                const logCntEl = document.getElementById('st-cnt-logs');
-                logCntEl.innerHTML = alerts > 0 ? `${alerts}<span class="cnt-word"> تنبيه</span>` : String(tgEventsRaw.length);
-                logCntEl.classList.toggle('alert', alerts > 0);
+                if (document.getElementById('subpane-logs')?.classList.contains('active')) {
+                    markTgAlertsSeen();
+                } else {
+                    updateTgAlertBadges();
+                }
 
                 // Quiet status dot in subtab header
                 const tOk = tgBotInfo.tokenConfigured;
@@ -3183,6 +3500,7 @@
             if (!ok) return;
             try {
                 const res = await api('tg_clear_events', { method: 'POST', body: {} });
+                try { localStorage.setItem('bz_tg_seen_alert_id', '0'); } catch {}
                 toast(`✅ تم حذف سجل الرقابة (${res.deleted || 0} سجل)`);
                 await loadLibraryTab();
             } catch (err) {
