@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>لوحة التحكم — بصمجة زون</title>
+    <link rel="icon" type="image/svg+xml" href="shared/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0b0e14;
+            --surface: #131823;
+            --surface-2: #1a2130;
+            --border: rgba(255, 255, 255, 0.09);
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #f97316;
+            --accent-2: #eab308;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --purple: #8b5cf6;
+            --radius: 14px;
+        }
+
+        body.light-mode {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --border: rgba(15, 23, 42, 0.1);
+            --text: #0f172a;
+            --muted: #64748b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Cairo', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.55;
+        }
+
+        /* Login View */
+        #login-view {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.15), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.12), transparent 45%),
+                        var(--bg);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem 1.75rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .login-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .login-brand .badge-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .login-card h1 { font-size: 1.3rem; font-weight: 800; }
+        .login-card p { font-size: 0.86rem; color: var(--muted); }
+
+        .setup-warn {
+            background: rgba(234, 179, 8, 0.14);
+            border: 1px solid rgba(234, 179, 8, 0.4);
+            color: #fde047;
+            padding: 0.75rem 0.9rem;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        body.light-mode .setup-warn { color: #854d0e; }
+
+        /* Shell Layout */
+        #app-view { display: none; min-height: 100vh; }
+
+        .admin-shell {
+            display: grid;
+            grid-template-columns: 250px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: var(--surface);
+            border-left: 1px solid var(--border);
+            padding: 1.15rem 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.4rem 0.5rem 1rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 0.5rem;
+        }
+
+        .brand-row i {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-row strong { display: block; font-size: 0.98rem; }
+        .brand-row small { color: var(--muted); font-size: 0.72rem; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 0.7rem 0.85rem;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: right;
+            transition: 0.18s ease;
+            min-height: 44px;
+        }
+
+        .nav-item .nav-lbl { display: flex; align-items: center; gap: 0.6rem; }
+        .nav-item:hover { background: var(--surface-2); color: var(--text); }
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(234, 179, 8, 0.14));
+            color: var(--accent);
+            border: 1px solid rgba(249, 115, 22, 0.35);
+        }
+
+        .badge-count {
+            background: var(--danger);
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 0.1rem 0.45rem;
+            border-radius: 50px;
+            font-weight: 800;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 0.8rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .main-col { padding: 1.25rem 1.5rem 2.5rem; min-width: 0; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.25rem;
+        }
+
+        .topbar h2 { font-size: 1.35rem; font-weight: 800; }
+        .topbar-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+
+        /* Buttons & Inputs */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.55rem 1rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            min-height: 40px;
+            transition: 0.15s ease;
+        }
+        .btn:hover:not(:disabled) { filter: brightness(1.08); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-primary { background: linear-gradient(135deg, var(--accent), #ea580c); border-color: transparent; color: #fff; }
+        .btn-success { background: #16a34a; border-color: transparent; color: #fff; }
+        .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.35); color: #f87171; }
+        body.light-mode .btn-danger { color: #dc2626; }
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.78rem; min-height: 34px; }
+
+        .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.85rem; }
+        .field label { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+        .input, select.input, textarea.input {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18); }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; }
+
+        /* Cards & KPIs */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.15rem;
+            margin-bottom: 1rem;
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.9rem;
+        }
+
+        .panel-head h3 { font-size: 1rem; font-weight: 800; }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .kpi-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .kpi-val { font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
+        .kpi-lbl { font-size: 0.78rem; color: var(--muted); }
+
+        /* Tables */
+        .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table.data-table { width: 100%; border-collapse: collapse; min-width: 580px; }
+        table.data-table th, table.data-table td {
+            padding: 0.65rem 0.7rem;
+            border-bottom: 1px solid var(--border);
+            text-align: right;
+            font-size: 0.84rem;
+            vertical-align: middle;
+        }
+        table.data-table th { color: var(--muted); font-weight: 700; background: var(--surface-2); }
+        table.data-table tr:hover td { background: rgba(255, 255, 255, 0.025); }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.18rem 0.55rem;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .pill-gold { background: rgba(234, 179, 8, 0.18); color: #facc15; }
+        .pill-orange { background: rgba(249, 115, 22, 0.18); color: #fb923c; }
+        .pill-green { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+        .pill-blue { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
+        .pill-red { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+        body.light-mode .pill-gold { color: #854d0e; }
+        body.light-mode .pill-orange { color: #c2410c; }
+        body.light-mode .pill-green { color: #15803d; }
+        body.light-mode .pill-blue { color: #1d4ed8; }
+        body.light-mode .pill-red { color: #b91c1c; }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .banner-preview {
+            padding: 0.65rem 1rem;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+        .banner-info { background: rgba(59, 130, 246, 0.18); border: 1px solid rgba(59, 130, 246, 0.4); color: #93c5fd; }
+        .banner-success { background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
+        .banner-warning { background: rgba(234, 179, 8, 0.18); border: 1px solid rgba(234, 179, 8, 0.4); color: #fde047; }
+        body.light-mode .banner-info { color: #1e40af; }
+        body.light-mode .banner-success { color: #166534; }
+        body.light-mode .banner-warning { color: #854d0e; }
+
+        /* Modal */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 2000;
+        }
+        .modal-bg.open { display: flex; }
+        .modal-box {
+            width: 100%;
+            max-width: 620px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 1.35rem;
+        }
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(90px);
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--accent);
+            padding: 0.65rem 1.25rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+            z-index: 3000;
+            transition: transform 0.25s ease;
+        }
+        #toast.show { transform: translateX(-50%) translateY(0); }
+
+        .toggle-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.8rem; cursor: pointer; font-weight: 700; font-size: 0.9rem; }
+        .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+        @media (max-width: 900px) {
+            .admin-shell { grid-template-columns: 1fr; }
+            .sidebar {
+                position: static;
+                height: auto;
+                border-left: none;
+                border-bottom: 1px solid var(--border);
+                flex-direction: row;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                gap: 0.4rem;
+                padding: 0.65rem;
+            }
+            .brand-row, .sidebar-footer { display: none; }
+            .nav-item { width: auto; white-space: nowrap; flex-shrink: 0; padding: 0.5rem 0.75rem; font-size: 0.82rem; }
+            .main-col { padding: 1rem; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- LOGIN VIEW -->
+    <div id="login-view">
+        <div class="login-card">
+            <div class="login-brand">
+                <div class="badge-icon"><i class="fas fa-shield-alt"></i></div>
+                <div>
+                    <h1>لوحة تحكم بصمجة زون</h1>
+                    <p>إدارة المواد والأرشيف والامتحانات والذكاء الاصطناعي</p>
+                </div>
+            </div>
+            <div class="setup-warn" id="setup-warn">
+                ⚠️ متغير <strong>ADMIN_PASSWORD</strong> غير مُضاف بعد على Vercel.<br>
+                أضفه من: <em>Settings → Environment Variables</em> كمتغير <strong>Sensitive</strong> ثم أعد النشر.
+            </div>
+            <form id="login-form">
+                <div class="field">
+                    <label for="admin-pass">كلمة مرور الإدارة</label>
+                    <input type="password" id="admin-pass" class="input" placeholder="أدخل كلمة المرور..." autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;" id="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                </button>
+                <div id="login-err" style="color: #f87171; font-size: 0.82rem; margin-top: 0.75rem; text-align: center;"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- APP VIEW -->
+    <div id="app-view">
+        <div class="admin-shell">
+            <aside class="sidebar">
+                <div class="brand-row">
+                    <i class="fas fa-graduation-cap"></i>
+                    <div>
+                        <strong>بصمجة زون</strong>
+                        <small>لوحة الإدارة</small>
+                    </div>
+                </div>
+                <button class="nav-item active" data-tab="overview" onclick="switchTab('overview')">
+                    <span class="nav-lbl"><i class="fas fa-chart-pie"></i> نظرة عامة</span>
+                </button>
+                <button class="nav-item" data-tab="catalog" onclick="switchTab('catalog')">
+                    <span class="nav-lbl"><i class="fas fa-layer-group"></i> المواد والأرشيف</span>
+                </button>
+                <button class="nav-item" data-tab="exams" onclick="switchTab('exams')">
+                    <span class="nav-lbl"><i class="fas fa-file-alt"></i> الامتحانات والأسئلة</span>
+                </button>
+                <button class="nav-item" data-tab="flashcards" onclick="switchTab('flashcards')">
+                    <span class="nav-lbl"><i class="fas fa-bolt"></i> البطاقات السريعة</span>
+                </button>
+                <button class="nav-item" data-tab="ai" onclick="switchTab('ai')">
+                    <span class="nav-lbl"><i class="fas fa-robot"></i> الذكاء والإعدادات</span>
+                </button>
+                <button class="nav-item" data-tab="reports" onclick="switchTab('reports')">
+                    <span class="nav-lbl"><i class="fas fa-flag"></i> بلاغات الطلاب</span>
+                    <span class="badge-count" id="nav-reports-badge" style="display:none;">0</span>
+                </button>
+                <div class="sidebar-footer">
+                    <a href="index.html" target="_blank" class="btn btn-sm"><i class="fas fa-external-link-alt"></i> فتح المنصة</a>
+                    <button class="btn btn-sm" onclick="toggleTheme()"><i class="fas fa-adjust"></i> تبديل المظهر</button>
+                    <button class="btn btn-sm btn-danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> خروج</button>
+                </div>
+            </aside>
+
+            <main class="main-col">
+                <div class="topbar">
+                    <h2 id="page-title">نظرة عامة</h2>
+                    <div class="topbar-actions">
+                        <a href="index.html" target="_blank" class="btn btn-sm"><i class="fas fa-globe"></i> عرض الموقع</a>
+                        <button class="btn btn-sm" onclick="toggleTheme()"><i class="fas fa-adjust"></i></button>
+                        <button class="btn btn-sm btn-danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+                    </div>
+                </div>
+
+                <!-- TAB 1: OVERVIEW -->
+                <section class="tab-pane active" id="tab-overview">
+                    <div class="kpi-grid" id="overview-kpis"></div>
+                    <div class="grid-2">
+                        <div class="panel">
+                            <div class="panel-head"><h3><i class="fas fa-chart-bar"></i> نشاط الذكاء الاصطناعي (آخر 7 أيام)</h3></div>
+                            <div id="ai-chart" style="min-height: 170px;"></div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-head"><h3><i class="fas fa-fire"></i> أكثر الامتحانات استخداماً للتصحيح</h3></div>
+                            <div id="top-exams-list"></div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head"><h3><i class="fas fa-exclamation-triangle"></i> أكثر الأسئلة التي يخطئ فيها الطلاب</h3></div>
+                        <div id="missed-list"></div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: TERMS & SUBJECTS -->
+                <section class="tab-pane" id="tab-catalog">
+                    <div class="panel">
+                        <div class="panel-head">
+                            <h3>الترمات والأرشيف</h3>
+                            <button class="btn btn-primary btn-sm" onclick="openTermModal()"><i class="fas fa-plus"></i> إضافة ترم</button>
+                        </div>
+                        <div class="table-wrap" id="terms-table"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head">
+                            <h3>المواد الدراسية</h3>
+                            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                                <select id="catalog-term-filter" class="input" style="width:auto;" onchange="loadSubjects()"></select>
+                                <button class="btn btn-primary btn-sm" onclick="openSubjectModal()"><i class="fas fa-plus"></i> إضافة مادة</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap" id="subjects-table"></div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: EXAMS & QUESTIONS -->
+                <section class="tab-pane" id="tab-exams">
+                    <div class="panel">
+                        <div class="grid-3">
+                            <div class="field" style="margin-bottom:0;">
+                                <label>1. اختر المادة</label>
+                                <select id="eq-subject-select" class="input" onchange="loadExamsForSubject()"></select>
+                            </div>
+                            <div class="field" style="margin-bottom:0;">
+                                <label>2. اختر الامتحان</label>
+                                <select id="eq-exam-select" class="input" onchange="loadQuestionsForExam()"></select>
+                            </div>
+                            <div style="display:flex;align-items:flex-end;gap:0.45rem;flex-wrap:wrap;">
+                                <button class="btn btn-primary btn-sm" onclick="openExamModal()"><i class="fas fa-plus"></i> امتحان جديد</button>
+                                <button class="btn btn-sm" onclick="openBulkModal()"><i class="fas fa-file-import"></i> استيراد جماعي</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel" id="exam-meta-bar" style="display:none;"></div>
+                    <div class="panel">
+                        <div class="panel-head">
+                            <h3>الأسئلة (<span id="q-count">0</span>)</h3>
+                            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                                <input id="q-search" class="input" placeholder="بحث في الأسئلة..." style="width:190px;" oninput="renderQuestionsTable()">
+                                <select id="q-type-filter" class="input" style="width:auto;" onchange="renderQuestionsTable()">
+                                    <option value="">كل الأنواع</option>
+                                    <option value="tf">صح / خطأ</option>
+                                    <option value="mcq">اختيار من متعدد</option>
+                                    <option value="essay">مقالي</option>
+                                </select>
+                                <button class="btn btn-success btn-sm" onclick="openQuestionModal()"><i class="fas fa-plus"></i> إضافة سؤال</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap" id="questions-table"></div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: FLASHCARDS -->
+                <section class="tab-pane" id="tab-flashcards">
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+                                <h3>البطاقات السريعة</h3>
+                                <select id="fc-subject-select" class="input" style="width:auto;" onchange="loadFlashcards()"></select>
+                            </div>
+                            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                                <button class="btn btn-sm" onclick="generateFlashcards()"><i class="fas fa-magic"></i> توليد تلقائي من الأسئلة</button>
+                                <button class="btn btn-primary btn-sm" onclick="openFlashcardModal()"><i class="fas fa-plus"></i> بطاقة جديدة</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap" id="flashcards-table"></div>
+                    </div>
+                </section>
+
+                <!-- TAB 5: AI & SETTINGS -->
+                <section class="tab-pane" id="tab-ai">
+                    <div class="grid-2">
+                        <div class="panel">
+                            <div class="panel-head"><h3><i class="fas fa-robot"></i> حدود الذكاء الاصطناعي (Gemini)</h3></div>
+                            <label class="toggle-row"><input type="checkbox" id="set-ai-enabled"> تفعيل التصحيح بالذكاء الاصطناعي</label>
+                            <div class="field">
+                                <label>الحد اليومي لكل طالب (طلب / يوم بتوقيت مصر)</label>
+                                <input type="number" min="1" max="200" id="set-user-limit" class="input">
+                            </div>
+                            <div class="field">
+                                <label>السقف العام اليومي للمنصة كلها</label>
+                                <input type="number" min="10" max="10000" id="set-global-limit" class="input">
+                            </div>
+                            <button class="btn btn-primary" onclick="saveAiSettings()"><i class="fas fa-save"></i> حفظ إعدادات الذكاء</button>
+                            <p style="font-size:0.78rem;color:var(--muted);margin-top:0.65rem;">يتفعّل التعديل تلقائياً خلال دقيقة واحدة بدون الحاجة لإعادة نشر الموقع.</p>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-head"><h3><i class="fas fa-bullhorn"></i> شريط الإعلانات بالصفحة الرئيسية</h3></div>
+                            <label class="toggle-row"><input type="checkbox" id="set-ann-enabled" onchange="updateBannerPreview()"> إظهار الشريط للطلاب</label>
+                            <div class="field">
+                                <label>نص الإعلان</label>
+                                <input type="text" id="set-ann-text" class="input" maxlength="260" placeholder="مثال: تم رفع امتحان المادة الجديدة للفرقة الرابعة!" oninput="updateBannerPreview()">
+                            </div>
+                            <div class="field">
+                                <label>لون التنبيه</label>
+                                <select id="set-ann-type" class="input" onchange="updateBannerPreview()">
+                                    <option value="info">أزرق (معلومة)</option>
+                                    <option value="success">أخضر (إضافة جديدة)</option>
+                                    <option value="warning">أصفر (تنبيه هام)</option>
+                                </select>
+                            </div>
+                            <div id="banner-preview" class="banner-preview banner-info" style="display:none;"></div>
+                            <button class="btn btn-primary" style="margin-top:0.8rem;" onclick="saveAnnouncement()"><i class="fas fa-save"></i> حفظ الإعلان</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 6: REPORTS -->
+                <section class="tab-pane" id="tab-reports">
+                    <div class="panel">
+                        <div class="panel-head">
+                            <h3>بلاغات الطلاب عن أخطاء الأسئلة</h3>
+                            <button class="btn btn-sm" onclick="loadReports()"><i class="fas fa-sync"></i> تحديث</button>
+                        </div>
+                        <div class="table-wrap" id="reports-table"></div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- REUSABLE MODAL -->
+    <div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="modal-title">تعديل</h3>
+                <button class="btn btn-sm" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        let allTerms = [];
+        let allSubjects = [];
+        let currentExams = [];
+        let currentQuestions = [];
+        let currentFlashcards = [];
+
+        function esc(v) {
+            return String(v ?? '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 2800);
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            localStorage.setItem('exam_theme', document.body.classList.contains('light-mode') ? 'light-mode' : '');
+        }
+
+        function openModal(title, html) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = html;
+            document.getElementById('modal-bg').classList.add('open');
+        }
+        function closeModal() {
+            document.getElementById('modal-bg').classList.remove('open');
+        }
+
+        async function api(action, opts = {}) {
+            const url = `/api/admin?action=${encodeURIComponent(action)}${opts.query || ''}`;
+            const res = await fetch(url, {
+                method: opts.method || 'GET',
+                credentials: 'same-origin',
+                headers: opts.body ? { 'Content-Type': 'application/json' } : undefined,
+                body: opts.body ? JSON.stringify(opts.body) : undefined
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 401 && action !== 'login' && action !== 'me') {
+                showLogin();
+                throw new Error(data.error || 'يرجى تسجيل الدخول');
+            }
+            if (!res.ok) throw new Error(data.error || 'حدث خطأ');
+            return data;
+        }
+
+        function showLogin(notConfigured = false) {
+            document.getElementById('login-view').style.display = 'flex';
+            document.getElementById('app-view').style.display = 'none';
+            document.getElementById('setup-warn').style.display = notConfigured ? 'block' : 'none';
+        }
+
+        function showApp() {
+            document.getElementById('login-view').style.display = 'none';
+            document.getElementById('app-view').style.display = 'block';
+        }
+
+        async function logout() {
+            await api('logout', { method: 'POST', body: {} }).catch(() => {});
+            showLogin();
+        }
+
+        const TITLES = {
+            overview: 'نظرة عامة',
+            catalog: 'المواد والأرشيف',
+            exams: 'الامتحانات والأسئلة',
+            flashcards: 'البطاقات السريعة',
+            ai: 'الذكاء الاصطناعي والإعدادات',
+            reports: 'بلاغات الطلاب'
+        };
+
+        async function switchTab(tab) {
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+            document.getElementById('page-title').textContent = TITLES[tab] || tab;
+            try {
+                if (tab === 'overview') await loadOverview();
+                if (tab === 'catalog') { await loadTerms(); await loadSubjects(); }
+                if (tab === 'exams') { await ensureSubjectsLoaded(); await loadExamsForSubject(); }
+                if (tab === 'flashcards') { await ensureSubjectsLoaded(); await loadFlashcards(); }
+                if (tab === 'ai') await loadOverview();
+                if (tab === 'reports') await loadReports();
+            } catch (err) {
+                toast('⚠️ ' + err.message);
+            }
+        }
+
+        async function loadOverview() {
+            const d = await api('overview');
+            const c = d.counts || {};
+            const ai = d.aiToday || {};
+            const rt = d.rateToday || {};
+            const openRep = c.open_reports || 0;
+            const badge = document.getElementById('nav-reports-badge');
+            badge.style.display = openRep > 0 ? 'inline-block' : 'none';
+            badge.textContent = openRep;
+
+            const kpis = [
+                ['fa-layer-group', 'rgba(59,130,246,.18)', '#60a5fa', c.subjects || 0, 'إجمالي المواد'],
+                ['fa-file-alt', 'rgba(249,115,22,.18)', '#fb923c', c.exams || 0, 'إجمالي الامتحانات'],
+                ['fa-question-circle', 'rgba(139,92,246,.18)', '#a78bfa', c.questions || 0, 'إجمالي الأسئلة'],
+                ['fa-robot', 'rgba(34,197,94,.18)', '#4ade80', `${ai.gemini || 0} / ${ai.total || 0}`, 'تقييم Gemini آخر 24س'],
+                ['fa-users', 'rgba(234,179,8,.18)', '#facc15', rt.active_users || 0, 'طلاب استخدموا الذكاء اليوم'],
+                ['fa-flag', 'rgba(239,68,68,.18)', '#f87171', openRep, 'بلاغات مفتوحة']
+            ];
+            document.getElementById('overview-kpis').innerHTML = kpis.map(([icon, bg, col, val, lbl]) => `
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background:${bg};color:${col};"><i class="fas ${icon}"></i></div>
+                    <div><div class="kpi-val">${esc(val)}</div><div class="kpi-lbl">${esc(lbl)}</div></div>
+                </div>
+            `).join('');
+
+            // 7-day SVG Bar Chart
+            const days = d.ai7Days || [];
+            const maxV = Math.max(1, ...days.map(x => Number(x.total) || 0));
+            const chartEl = document.getElementById('ai-chart');
+            if (!days.length) {
+                chartEl.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem 0;">لا يوجد نشاط تقييم خلال آخر 7 أيام.</p>';
+            } else {
+                const w = 100 / days.length;
+                chartEl.innerHTML = `<svg viewBox="0 0 100 52" style="width:100%;height:175px;overflow:visible;">` +
+                    days.map((r, i) => {
+                        const h = Math.max(3, (Number(r.total) / maxV) * 36);
+                        const x = i * w + w * 0.18;
+                        const bw = w * 0.64;
+                        return `<rect x="${x.toFixed(2)}" y="${(40 - h).toFixed(2)}" width="${bw.toFixed(2)}" height="${h.toFixed(2)}" rx="2" fill="#f97316"/>
+                                <text x="${(x + bw / 2).toFixed(2)}" y="${(38 - h).toFixed(2)}" text-anchor="middle" fill="currentColor" font-size="3.4">${Number(r.total)}</text>
+                                <text x="${(x + bw / 2).toFixed(2)}" y="47" text-anchor="middle" fill="#94a3b8" font-size="3">${esc(String(r.day).slice(5))}</text>`;
+                    }).join('') + `</svg>`;
+            }
+
+            // Top exams
+            const te = d.topExams || [];
+            document.getElementById('top-exams-list').innerHTML = te.length
+                ? te.map(x => `<div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.86rem;">
+                    <span>${esc(x.exam_slug)}</span>
+                    <span><strong>${esc(x.eval_count)}</strong> تقييم · متوسط ${esc(x.avg_score ?? '-')}/10</span>
+                </div>`).join('')
+                : '<p style="color:var(--muted);font-size:.85rem;">لا توجد بيانات بعد.</p>';
+
+            // Most missed
+            const mm = d.mostMissed || [];
+            document.getElementById('missed-list').innerHTML = mm.length
+                ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>الامتحان</th><th>السؤال</th><th>مرات الخطأ</th></tr></thead><tbody>` +
+                  mm.map(x => `<tr><td>${esc(x.exam_slug)}</td><td>${esc(x.question_text)}</td><td><span class="pill pill-red">${esc(x.wrong_count)} / ${esc(x.total_count)}</span></td></tr>`).join('') +
+                  `</tbody></table></div>`
+                : '<p style="color:var(--muted);font-size:.85rem;">تظهر هنا الأسئلة الأكثر خطأً بمجرد بدء الطلاب في الحل.</p>';
+
+            // Populate AI & announcement settings form
+            const aiCfg = d.settings?.ai_config || { enabled: true, user_daily_limit: 15, global_daily_limit: 500 };
+            document.getElementById('set-ai-enabled').checked = aiCfg.enabled !== false;
+            document.getElementById('set-user-limit').value = aiCfg.user_daily_limit ?? 15;
+            document.getElementById('set-global-limit').value = aiCfg.global_daily_limit ?? 500;
+
+            const ann = d.settings?.announcement || { enabled: false, text: '', type: 'info' };
+            document.getElementById('set-ann-enabled').checked = Boolean(ann.enabled);
+            document.getElementById('set-ann-text').value = ann.text || '';
+            document.getElementById('set-ann-type').value = ann.type || 'info';
+            updateBannerPreview();
+        }
+
+        // TERMS & SUBJECTS
+        async function loadTerms() {
+            const d = await api('terms');
+            allTerms = d.terms || [];
+            const sel = document.getElementById('catalog-term-filter');
+            const prev = sel.value;
+            sel.innerHTML = `<option value="">كل الترمات</option>` + allTerms.map(t => `<option value="${t.id}">${esc(t.title_ar)}</option>`).join('');
+            sel.value = prev;
+
+            document.getElementById('terms-table').innerHTML = `<table class="data-table">
+                <thead><tr><th>الترم</th><th>Slug</th><th>الحالة</th><th>المواد</th><th>إجراءات</th></tr></thead>
+                <tbody>${allTerms.map(t => `<tr>
+                    <td><strong>${esc(t.title_ar)}</strong> ${t.is_default ? '<span class="pill pill-gold">افتراضي</span>' : ''}</td>
+                    <td><code>${esc(t.slug)}</code></td>
+                    <td>${t.is_archived ? '<span class="pill pill-orange">أرشيف</span>' : '<span class="pill pill-green">نشط</span>'}</td>
+                    <td>${esc(t.subject_count)}</td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn btn-sm" onclick="toggleArchiveTerm(${t.id})">${t.is_archived ? 'تفعيل' : 'أرشفة'}</button>
+                    </td>
+                </tr>`).join('')}</tbody></table>`;
+        }
+
+        async function toggleArchiveTerm(id) {
+            await api('toggle_archive_term', { method: 'POST', body: { id } });
+            toast('تم تحديث حالة الترم');
+            await loadTerms();
+        }
+
+        function openTermModal() {
+            openModal('إضافة ترم جديد', `
+                <form onsubmit="submitTerm(event)">
+                    <div class="grid-2">
+                        <div class="field"><label>السنة الدراسية</label><input type="number" name="year_number" class="input" value="4" min="1" max="8" required></div>
+                        <div class="field"><label>رقم الترم</label><input type="number" name="term_number" class="input" value="2" min="1" max="3" required></div>
+                    </div>
+                    <div class="field"><label>اسم الترم الكامل</label><input name="title_ar" class="input" placeholder="مثال: الفرقة الرابعة — الترم الثاني" required></div>
+                    <div class="field"><label>المعرّف (Slug)</label><input name="slug" class="input" placeholder="y4-t2" required></div>
+                    <label class="toggle-row"><input type="checkbox" name="is_archived"> وضع في الأرشيف</label>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">حفظ الترم</button>
+                </form>
+            `);
+        }
+
+        async function submitTerm(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            await api('save_term', {
+                method: 'POST',
+                body: {
+                    year_number: Number(fd.get('year_number')),
+                    term_number: Number(fd.get('term_number')),
+                    title_ar: fd.get('title_ar'),
+                    slug: fd.get('slug'),
+                    is_archived: fd.get('is_archived') === 'on'
+                }
+            });
+            closeModal();
+            toast('✅ تم حفظ الترم');
+            await loadTerms();
+        }
+
+        async function ensureSubjectsLoaded() {
+            if (!allTerms.length) {
+                const td = await api('terms');
+                allTerms = td.terms || [];
+            }
+            const d = await api('subjects');
+            allSubjects = d.subjects || [];
+            const opts = allSubjects.map(s => `<option value="${s.id}">${esc(s.title_ar)} (${esc(s.term_slug)})</option>`).join('');
+            ['eq-subject-select', 'fc-subject-select'].forEach(id => {
+                const el = document.getElementById(id);
+                const prev = el.value;
+                el.innerHTML = opts;
+                if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
+            });
+        }
+
+        async function loadSubjects() {
+            const termId = document.getElementById('catalog-term-filter').value;
+            const d = await api('subjects', { query: termId ? `&termId=${termId}` : '' });
+            const list = d.subjects || [];
+            if (!termId) allSubjects = list;
+            document.getElementById('subjects-table').innerHTML = list.length ? `<table class="data-table">
+                <thead><tr><th>المادة</th><th>الترم</th><th>الإطار</th><th>الامتحانات</th><th>الكبسولة</th><th>إجراءات</th></tr></thead>
+                <tbody>${list.map(s => `<tr>
+                    <td><i class="${esc(s.icon_class)}" style="margin-left:.35rem;color:var(--accent);"></i><strong>${esc(s.title_ar)}</strong> ${s.is_coming_soon ? '<span class="pill pill-blue">قريباً</span>' : ''}</td>
+                    <td>${esc(s.term_title_ar)}</td>
+                    <td><span class="pill ${s.theme_class === 'theme-gold' ? 'pill-gold' : 'pill-orange'}">${esc(s.theme_class)}</span></td>
+                    <td>${esc(s.exam_count)}</td>
+                    <td>${s.capsule_url ? `<a href="${esc(s.capsule_url)}" target="_blank" class="btn btn-sm">فتح</a>` : '—'}</td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn btn-sm" onclick="openSubjectById(${s.id})">تعديل</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteSubject(${s.id})">حذف</button>
+                    </td>
+                </tr>`).join('')}</tbody></table>` : '<p style="color:var(--muted);">لا توجد مواد في هذا الترم بعد.</p>';
+        }
+
+        function openSubjectById(id) {
+            const s = allSubjects.find(x => Number(x.id) === Number(id));
+            if (s) openSubjectModal(s);
+        }
+
+        function openSubjectModal(s = null) {
+            const termOpts = allTerms.map(t => `<option value="${t.id}" ${s && s.term_id === t.id ? 'selected' : ''}>${esc(t.title_ar)}</option>`).join('');
+            openModal(s ? 'تعديل مادة' : 'إضافة مادة جديدة', `
+                <form onsubmit="submitSubject(event, ${s ? s.id : 'null'})">
+                    <div class="field"><label>الترم</label><select name="term_id" class="input" required>${termOpts}</select></div>
+                    <div class="grid-2">
+                        <div class="field"><label>اسم المادة</label><input name="title_ar" class="input" value="${esc(s?.title_ar || '')}" required></div>
+                        <div class="field"><label>Slug (إنجليزي)</label><input name="slug" class="input" value="${esc(s?.slug || '')}" placeholder="social-policy"></div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="field"><label>أيقونة FontAwesome</label><input name="icon_class" class="input" value="${esc(s?.icon_class || 'fas fa-book')}"></div>
+                        <div class="field"><label>لون الإطار</label>
+                            <select name="theme_class" class="input">
+                                <option value="theme-gold" ${s?.theme_class === 'theme-gold' ? 'selected' : ''}>ذهبي (مادة حالية)</option>
+                                <option value="theme-orange" ${!s || s?.theme_class === 'theme-orange' ? 'selected' : ''}>برتقالي (أرشيف)</option>
+                                <option value="theme-blue" ${s?.theme_class === 'theme-blue' ? 'selected' : ''}>أزرق</option>
+                                <option value="theme-green" ${s?.theme_class === 'theme-green' ? 'selected' : ''}>أخضر</option>
+                                <option value="theme-purple" ${s?.theme_class === 'theme-purple' ? 'selected' : ''}>بنفسجي</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="field"><label>رابط الكبسولة المستقلة</label><input name="capsule_url" class="input" value="${esc(s?.capsule_url || '')}" placeholder="year4/subject/الخريطة_الذهنية.html"></div>
+                        <div class="field"><label>رابط صفحة المادة (اختياري)</label><input name="hub_url" class="input" value="${esc(s?.hub_url || '')}" placeholder="exam.html?examId=..."></div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="field"><label>ملخص قصير (مثال: 3 امتحانات)</label><input name="exam_summary_ar" class="input" value="${esc(s?.exam_summary_ar || '')}"></div>
+                        <div class="field"><label>الترتيب</label><input type="number" name="sort_order" class="input" value="${esc(s?.sort_order ?? 1)}"></div>
+                    </div>
+                    <label class="toggle-row"><input type="checkbox" name="is_coming_soon" ${s?.is_coming_soon ? 'checked' : ''}> إظهار شارة «قريباً»</label>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">حفظ المادة</button>
+                </form>
+            `);
+        }
+
+        async function submitSubject(e, id) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            await api('save_subject', {
+                method: 'POST',
+                body: {
+                    id,
+                    term_id: Number(fd.get('term_id')),
+                    title_ar: fd.get('title_ar'),
+                    slug: fd.get('slug'),
+                    icon_class: fd.get('icon_class'),
+                    theme_class: fd.get('theme_class'),
+                    capsule_url: fd.get('capsule_url'),
+                    hub_url: fd.get('hub_url'),
+                    exam_summary_ar: fd.get('exam_summary_ar'),
+                    sort_order: Number(fd.get('sort_order')),
+                    is_coming_soon: fd.get('is_coming_soon') === 'on'
+                }
+            });
+            closeModal();
+            toast('✅ تم حفظ المادة');
+            await loadSubjects();
+        }
+
+        async function deleteSubject(id) {
+            if (!confirm('متأكد من حذف هذه المادة وجميع امتحاناتها من قاعدة البيانات؟')) return;
+            await api('delete_subject', { method: 'POST', body: { id } });
+            toast('تم حذف المادة');
+            await loadSubjects();
+        }
+
+        // EXAMS & QUESTIONS
+        async function loadExamsForSubject() {
+            const subId = document.getElementById('eq-subject-select').value;
+            if (!subId) return;
+            const d = await api('exams', { query: `&subjectId=${subId}` });
+            currentExams = d.exams || [];
+            const sel = document.getElementById('eq-exam-select');
+            sel.innerHTML = currentExams.length
+                ? currentExams.map(e => `<option value="${e.id}">${esc(e.title_ar)} (${e.question_count} سؤال)</option>`).join('')
+                : '<option value="">لا توجد امتحانات بعد</option>';
+            await loadQuestionsForExam();
+        }
+
+        async function loadQuestionsForExam() {
+            const examId = document.getElementById('eq-exam-select').value;
+            const metaBar = document.getElementById('exam-meta-bar');
+            if (!examId) {
+                currentQuestions = [];
+                metaBar.style.display = 'none';
+                renderQuestionsTable();
+                return;
+            }
+            const ex = currentExams.find(x => String(x.id) === String(examId));
+            if (ex) {
+                metaBar.style.display = 'flex';
+                metaBar.style.justifyContent = 'space-between';
+                metaBar.style.alignItems = 'center';
+                metaBar.style.flexWrap = 'wrap';
+                metaBar.style.gap = '0.6rem';
+                metaBar.innerHTML = `
+                    <div>
+                        <strong>${esc(ex.title_ar)}</strong>
+                        <span class="pill pill-green" style="margin-right:.4rem;">صح/خطأ: ${ex.tf_count}</span>
+                        <span class="pill pill-blue">اختيار: ${ex.mcq_count}</span>
+                        <span class="pill pill-orange">مقالي: ${ex.essay_count}</span>
+                    </div>
+                    <div style="display:flex;gap:.45rem;flex-wrap:wrap;">
+                        <a href="exam.html?examId=${ex.id}" target="_blank" class="btn btn-sm"><i class="fas fa-play"></i> تجربة بالمحرك الديناميكي</a>
+                        <button class="btn btn-sm btn-danger" onclick="deleteExam(${ex.id})">حذف الامتحان</button>
+                    </div>`;
+            }
+            const d = await api('questions', { query: `&examId=${examId}` });
+            currentQuestions = d.questions || [];
+            renderQuestionsTable();
+        }
+
+        function renderQuestionsTable() {
+            const q = (document.getElementById('q-search').value || '').trim().toLowerCase();
+            const t = document.getElementById('q-type-filter').value;
+            const rows = currentQuestions.filter(x => (!t || x.question_type === t) && (!q || x.question_text.toLowerCase().includes(q)));
+            document.getElementById('q-count').textContent = rows.length;
+            const labelMap = { tf: ['صح/خطأ', 'pill-green'], mcq: ['اختيار', 'pill-blue'], essay: ['مقالي', 'pill-orange'] };
+            document.getElementById('questions-table').innerHTML = rows.length ? `<table class="data-table">
+                <thead><tr><th>#</th><th>النوع</th><th>نص السؤال</th><th>إجراءات</th></tr></thead>
+                <tbody>${rows.map(item => {
+                    const [lbl, cls] = labelMap[item.question_type] || ['؟', 'pill-blue'];
+                    return `<tr>
+                        <td>${esc(item.external_id || item.sort_order)}</td>
+                        <td><span class="pill ${cls}">${lbl}</span></td>
+                        <td>${esc(item.question_text.slice(0, 140))}${item.question_text.length > 140 ? '...' : ''}</td>
+                        <td style="white-space:nowrap;">
+                            <button class="btn btn-sm" onclick="openQuestionById(${item.id})">تعديل</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteQuestion(${item.id})">حذف</button>
+                        </td>
+                    </tr>`;
+                }).join('')}</tbody></table>` : '<p style="color:var(--muted);">لا توجد أسئلة مطابقة.</p>';
+        }
+
+        function openExamModal() {
+            const subId = document.getElementById('eq-subject-select').value;
+            if (!subId) return toast('اختر مادة أولاً');
+            openModal('إضافة امتحان جديد', `
+                <form onsubmit="submitExam(event)">
+                    <div class="grid-2">
+                        <div class="field"><label>رقم الامتحان</label><input type="number" name="exam_number" class="input" value="${currentExams.length + 1}" min="1" required></div>
+                        <div class="field"><label>المدة (بالدقائق)</label><input type="number" name="duration_min" class="input" value="120" min="5" max="360"></div>
+                    </div>
+                    <div class="field"><label>عنوان الامتحان</label><input name="title_ar" class="input" value="الامتحان ${currentExams.length + 1}" required></div>
+                    <p style="font-size:.78rem;color:var(--muted);margin-bottom:.75rem;">يُربط الامتحان تلقائياً بالمحرك الديناميكي <code>exam.html?examId=...</code> دون الحاجة لإنشاء ملف HTML جديد.</p>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">إنشاء الامتحان</button>
+                </form>
+            `);
+        }
+
+        async function submitExam(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            await api('save_exam', {
+                method: 'POST',
+                body: {
+                    subject_id: Number(document.getElementById('eq-subject-select').value),
+                    exam_number: Number(fd.get('exam_number')),
+                    title_ar: fd.get('title_ar'),
+                    duration_seconds: Number(fd.get('duration_min')) * 60,
+                    is_published: true
+                }
+            });
+            closeModal();
+            toast('✅ تم إنشاء الامتحان');
+            await loadExamsForSubject();
+        }
+
+        async function deleteExam(id) {
+            if (!confirm('حذف الامتحان بجميع أسئلته؟')) return;
+            await api('delete_exam', { method: 'POST', body: { id } });
+            toast('تم حذف الامتحان');
+            await loadExamsForSubject();
+        }
+
+        function openQuestionById(id) {
+            const q = currentQuestions.find(x => Number(x.id) === Number(id));
+            if (q) openQuestionModal(q);
+        }
+
+        function openQuestionModal(item = null) {
+            const examId = document.getElementById('eq-exam-select').value;
+            if (!examId && !item) return toast('اختر امتحاناً أولاً');
+            const qt = item?.question_type || 'tf';
+            const opts = Array.isArray(item?.options) ? item.options : ['', '', '', ''];
+            openModal(item ? 'تعديل سؤال' : 'إضافة سؤال جديد', `
+                <form onsubmit="submitQuestion(event, ${item ? item.id : 'null'})">
+                    <div class="field"><label>نوع السؤال</label>
+                        <select name="question_type" id="qm-type" class="input" onchange="toggleQFields()">
+                            <option value="tf" ${qt === 'tf' ? 'selected' : ''}>صح / خطأ</option>
+                            <option value="mcq" ${qt === 'mcq' ? 'selected' : ''}>اختيار من متعدد</option>
+                            <option value="essay" ${qt === 'essay' ? 'selected' : ''}>مقالي (AI)</option>
+                        </select>
+                    </div>
+                    <div class="field"><label>نص السؤال</label><textarea name="question_text" class="input" rows="3" required>${esc(item?.question_text || '')}</textarea></div>
+                    <div id="qm-tf" class="field" style="display:${qt === 'tf' ? 'flex' : 'none'};">
+                        <label>الإجابة الصحيحة</label>
+                        <select name="tf_ans" class="input">
+                            <option value="true" ${item?.correct_answer !== 'false' ? 'selected' : ''}>صح</option>
+                            <option value="false" ${item?.correct_answer === 'false' ? 'selected' : ''}>خطأ</option>
+                        </select>
+                    </div>
+                    <div id="qm-mcq" style="display:${qt === 'mcq' ? 'block' : 'none'};">
+                        <div class="grid-2">
+                            ${[0, 1, 2, 3].map(i => `<div class="field"><label>اختيار ${i + 1}</label><input name="opt_${i}" class="input" value="${esc(opts[i] || '')}"></div>`).join('')}
+                        </div>
+                        <div class="field"><label>رقم الاختيار الصحيح (1–4)</label>
+                            <select name="mcq_ans" class="input">${[0, 1, 2, 3].map(i => `<option value="${i}" ${String(item?.correct_answer) === String(i) ? 'selected' : ''}>اختيار ${i + 1}</option>`).join('')}</select>
+                        </div>
+                    </div>
+                    <div class="field"><label>${qt === 'essay' ? 'الإجابة النموذجية' : 'التعليل / الشرح'}</label>
+                        <textarea name="explanation" class="input" rows="3">${esc(item?.explanation || '')}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">حفظ السؤال</button>
+                </form>
+            `);
+        }
+
+        function toggleQFields() {
+            const t = document.getElementById('qm-type').value;
+            document.getElementById('qm-tf').style.display = t === 'tf' ? 'flex' : 'none';
+            document.getElementById('qm-mcq').style.display = t === 'mcq' ? 'block' : 'none';
+        }
+
+        async function submitQuestion(e, id) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const qt = fd.get('question_type');
+            const options = qt === 'mcq' ? [0, 1, 2, 3].map(i => String(fd.get(`opt_${i}`) || '').trim()).filter(Boolean) : null;
+            await api('save_question', {
+                method: 'POST',
+                body: {
+                    id,
+                    exam_id: Number(document.getElementById('eq-exam-select').value),
+                    question_type: qt,
+                    question_text: fd.get('question_text'),
+                    options,
+                    correct_answer: qt === 'tf' ? fd.get('tf_ans') : (qt === 'mcq' ? Number(fd.get('mcq_ans')) : null),
+                    explanation: fd.get('explanation')
+                }
+            });
+            closeModal();
+            toast('✅ تم حفظ السؤال');
+            await loadExamsForSubject();
+        }
+
+        async function deleteQuestion(id) {
+            if (!confirm('حذف هذا السؤال؟')) return;
+            await api('delete_question', { method: 'POST', body: { id } });
+            toast('تم حذف السؤال');
+            await loadExamsForSubject();
+        }
+
+        function openBulkModal() {
+            const examId = document.getElementById('eq-exam-select').value;
+            if (!examId) return toast('اختر امتحاناً أولاً');
+            openModal('استيراد جماعي للأسئلة (JSON)', `
+                <p style="font-size:.82rem;color:var(--muted);margin-bottom:.65rem;">الصق مصفوفة JSON للأسئلة وسيتم فحص التكرار وتجاهل المكرر تلقائياً:</p>
+                <textarea id="bulk-json" class="input" rows="8" dir="ltr" placeholder='[{"type":"tf","text":"السؤال...","correctAnswer":"true","explanation":"الشرح..."},{"type":"mcq","text":"...","options":["أ","ب","ج","د"],"correctAnswer":0,"explanation":"..."}]'></textarea>
+                <div id="bulk-preview" style="font-size:.82rem;margin:.65rem 0;color:var(--muted);"></div>
+                <div style="display:flex;gap:.5rem;">
+                    <button class="btn" onclick="previewBulk()">معاينة وفحص</button>
+                    <button class="btn btn-primary" onclick="runBulkImport()">استيراد وحفظ</button>
+                </div>
+            `);
+        }
+
+        function parseBulk() {
+            const raw = (document.getElementById('bulk-json').value || '').trim();
+            const arr = JSON.parse(raw);
+            if (!Array.isArray(arr)) throw new Error('يجب أن تكون البيانات مصفوفة JSON [...]');
+            return arr;
+        }
+
+        function previewBulk() {
+            try {
+                const arr = parseBulk();
+                const tf = arr.filter(x => x.type === 'tf').length;
+                const mcq = arr.filter(x => x.type === 'mcq').length;
+                const essay = arr.filter(x => x.type === 'essay').length;
+                const tTrue = arr.filter(x => x.type === 'tf' && String(x.correctAnswer) === 'true').length;
+                document.getElementById('bulk-preview').innerHTML =
+                    `✅ صالح: <strong>${arr.length}</strong> سؤال — صح/خطأ: ${tf} (صح: ${tTrue}) | اختيار: ${mcq} | مقالي: ${essay}`;
+            } catch (err) {
+                document.getElementById('bulk-preview').textContent = '❌ ' + err.message;
+            }
+        }
+
+        async function runBulkImport() {
+            try {
+                const questions = parseBulk();
+                const d = await api('bulk_import_questions', {
+                    method: 'POST',
+                    body: { exam_id: Number(document.getElementById('eq-exam-select').value), questions }
+                });
+                closeModal();
+                toast(`✅ تم استيراد ${d.imported} سؤال (تخطّي ${d.skipped})`);
+                await loadExamsForSubject();
+            } catch (err) {
+                toast('⚠️ ' + err.message);
+            }
+        }
+
+        // FLASHCARDS
+        async function loadFlashcards() {
+            const subId = document.getElementById('fc-subject-select').value;
+            if (!subId) return;
+            const d = await api('flashcards', { query: `&subjectId=${subId}` });
+            currentFlashcards = d.flashcards || [];
+            document.getElementById('flashcards-table').innerHTML = currentFlashcards.length
+                ? `<table class="data-table"><thead><tr><th>الفئة</th><th>السؤال (الوجه الأمامي)</th><th>الإجابة</th><th>إجراءات</th></tr></thead><tbody>` +
+                  currentFlashcards.map(c => `<tr>
+                    <td><span class="pill pill-blue">${esc(c.category)}</span></td>
+                    <td>${esc(c.front_text.slice(0, 90))}</td>
+                    <td>${esc(c.back_text.slice(0, 90))}</td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn btn-sm" onclick="openFlashcardById(${c.id})">تعديل</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteFlashcard(${c.id})">حذف</button>
+                    </td>
+                  </tr>`).join('') + `</tbody></table>`
+                : '<p style="color:var(--muted);">لا توجد بطاقات لهذه المادة بعد — اضغط «توليد تلقائي» أو «بطاقة جديدة».</p>';
+        }
+
+        function openFlashcardById(id) {
+            const c = currentFlashcards.find(x => Number(x.id) === Number(id));
+            if (c) openFlashcardModal(c);
+        }
+
+        function openFlashcardModal(c = null) {
+            openModal(c ? 'تعديل بطاقة' : 'بطاقة سريعة جديدة', `
+                <form onsubmit="submitFlashcard(event, ${c ? c.id : 'null'})">
+                    <div class="field"><label>الفئة</label><input name="category" class="input" value="${esc(c?.category || 'عام')}"></div>
+                    <div class="field"><label>السؤال / المصطلح</label><textarea name="front_text" class="input" rows="2" required>${esc(c?.front_text || '')}</textarea></div>
+                    <div class="field"><label>الإجابة المختصرة</label><textarea name="back_text" class="input" rows="3" required>${esc(c?.back_text || '')}</textarea></div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">حفظ البطاقة</button>
+                </form>
+            `);
+        }
+
+        async function submitFlashcard(e, id) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            await api('save_flashcard', {
+                method: 'POST',
+                body: {
+                    id,
+                    subject_id: Number(document.getElementById('fc-subject-select').value),
+                    category: fd.get('category'),
+                    front_text: fd.get('front_text'),
+                    back_text: fd.get('back_text')
+                }
+            });
+            closeModal();
+            toast('✅ تم حفظ البطاقة');
+            await loadFlashcards();
+        }
+
+        async function deleteFlashcard(id) {
+            if (!confirm('حذف البطاقة؟')) return;
+            await api('delete_flashcard', { method: 'POST', body: { id } });
+            await loadFlashcards();
+        }
+
+        async function generateFlashcards() {
+            const subId = Number(document.getElementById('fc-subject-select').value);
+            if (!subId) return;
+            const d = await api('generate_flashcards', { method: 'POST', body: { subject_id: subId } });
+            toast(`✨ تم توليد ${d.created} بطاقة جديدة`);
+            await loadFlashcards();
+        }
+
+        // AI & ANNOUNCEMENT SETTINGS
+        function updateBannerPreview() {
+            const en = document.getElementById('set-ann-enabled').checked;
+            const txt = document.getElementById('set-ann-text').value.trim();
+            const type = document.getElementById('set-ann-type').value;
+            const el = document.getElementById('banner-preview');
+            if (!en || !txt) { el.style.display = 'none'; return; }
+            el.style.display = 'block';
+            el.className = `banner-preview banner-${type}`;
+            el.textContent = txt;
+        }
+
+        async function saveAiSettings() {
+            await api('save_settings', {
+                method: 'POST',
+                body: {
+                    key: 'ai_config',
+                    value: {
+                        enabled: document.getElementById('set-ai-enabled').checked,
+                        user_daily_limit: Number(document.getElementById('set-user-limit').value) || 15,
+                        global_daily_limit: Number(document.getElementById('set-global-limit').value) || 500
+                    }
+                }
+            });
+            toast('✅ تم حفظ حدود الذكاء الاصطناعي');
+        }
+
+        async function saveAnnouncement() {
+            await api('save_settings', {
+                method: 'POST',
+                body: {
+                    key: 'announcement',
+                    value: {
+                        enabled: document.getElementById('set-ann-enabled').checked,
+                        text: document.getElementById('set-ann-text').value.trim(),
+                        type: document.getElementById('set-ann-type').value
+                    }
+                }
+            });
+            toast('✅ تم حفظ شريط الإعلان');
+        }
+
+        // REPORTS
+        async function loadReports() {
+            const d = await api('reports');
+            const list = d.reports || [];
+            document.getElementById('reports-table').innerHTML = list.length ? `<table class="data-table">
+                <thead><tr><th>الحالة</th><th>الامتحان</th><th>السؤال</th><th>ملاحظة الطالب</th><th>إجراءات</th></tr></thead>
+                <tbody>${list.map(r => `<tr>
+                    <td><span class="pill ${r.status === 'open' ? 'pill-red' : 'pill-green'}">${r.status === 'open' ? 'مفتوح' : 'تمت المراجعة'}</span></td>
+                    <td>${esc(r.exam_slug || '—')}</td>
+                    <td>${esc((r.question_text || '').slice(0, 80)) || `#${esc(r.question_external_id || '')}`}</td>
+                    <td>${esc(r.note)}</td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn btn-sm" onclick="setReportStatus(${r.id}, '${r.status === 'open' ? 'resolved' : 'open'}')">${r.status === 'open' ? 'إغلاق' : 'إعادة فتح'}</button>
+                        <button class="btn btn-sm btn-danger" onclick="setReportStatus(${r.id}, 'delete')">حذف</button>
+                    </td>
+                </tr>`).join('')}</tbody></table>` : '<p style="color:var(--muted);">لا توجد بلاغات حالياً 🎉</p>';
+        }
+
+        async function setReportStatus(id, status) {
+            await api('resolve_report', { method: 'POST', body: { id, status } });
+            toast('تم تحديث البلاغ');
+            await loadReports();
+            await loadOverview();
+        }
+
+        // BOOTSTRAP
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            const errEl = document.getElementById('login-err');
+            errEl.textContent = '';
+            btn.disabled = true;
+            try {
+                await api('login', { method: 'POST', body: { password: document.getElementById('admin-pass').value } });
+                document.getElementById('admin-pass').value = '';
+                showApp();
+                await loadOverview();
+            } catch (err) {
+                errEl.textContent = err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (localStorage.getItem('exam_theme') === 'light-mode') document.body.classList.add('light-mode');
+            try {
+                const me = await api('me');
+                if (me.authenticated) {
+                    showApp();
+                    await loadOverview();
+                } else {
+                    showLogin(!me.configured);
+                }
+            } catch {
+                showLogin(false);
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -2302,6 +2302,23 @@ body.light-mode .bz-study-btn.bz-btn-mistakes {
     text-align: center;
 }
 
+.bz-report-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted, #94a3b8);
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    opacity: 0.6;
+    transition: opacity 0.2s, color 0.2s;
+}
+
+.bz-report-btn:hover {
+    opacity: 1;
+    color: var(--error-color, #ef4444);
+}
+
 body.light-mode .bz-quota-hint {
     color: #475569;
 }

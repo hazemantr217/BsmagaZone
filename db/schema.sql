@@ -84,9 +84,44 @@ CREATE TABLE IF NOT EXISTS ai_rate_limits (
   PRIMARY KEY (bucket_key, day_key)
 );
 
+CREATE TABLE IF NOT EXISTS site_settings (
+  setting_key TEXT PRIMARY KEY,
+  setting_value JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS question_reports (
+  id BIGSERIAL PRIMARY KEY,
+  exam_slug TEXT,
+  question_external_id INT,
+  question_text TEXT,
+  note TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS study_events (
+  id BIGSERIAL PRIMARY KEY,
+  event_type TEXT NOT NULL CHECK (event_type IN ('answer', 'exam_finish')),
+  subject_slug TEXT,
+  exam_slug TEXT,
+  question_external_id INT,
+  question_text TEXT,
+  is_correct BOOLEAN,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE INDEX IF NOT EXISTS idx_subjects_term_id ON subjects(term_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_exams_subject_id ON exams(subject_id, exam_number);
 CREATE INDEX IF NOT EXISTS idx_questions_exam_id ON questions(exam_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_flashcards_subject_id ON flashcards(subject_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_essay_evals_created_at ON essay_evaluations(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ai_rate_limits_day ON ai_rate_limits(day_key);
+CREATE INDEX IF NOT EXISTS idx_question_reports_status ON question_reports(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_study_events_created_at ON study_events(created_at DESC);
+
+INSERT INTO site_settings (setting_key, setting_value)
+VALUES
+  ('announcement', '{"enabled":false,"text":"","type":"info"}'::jsonb),
+  ('ai_config', '{"enabled":true,"user_daily_limit":15,"global_daily_limit":500}'::jsonb)
+ON CONFLICT (setting_key) DO NOTHING;

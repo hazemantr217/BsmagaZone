@@ -545,7 +545,10 @@ function renderQuestions() {
         card.innerHTML = `
             <div class="question-header">
                 <span>📝 سؤال ${idx + 1}</span>
-                <span class="question-status"></span>
+                <span style="display:inline-flex;align-items:center;gap:8px;">
+                    <button type="button" class="bz-report-btn" title="بلّغ عن خطأ في السؤال" aria-label="بلّغ عن خطأ في السؤال" onclick="window.reportQuestion(${q.id})"><i class="fas fa-flag"></i></button>
+                    <span class="question-status"></span>
+                </span>
             </div>
             <div class="question-text">${q.text}</div>
             ${opts}
@@ -580,6 +583,23 @@ function renderQuestions() {
             updateProgress();
             updateLiveScore();
             updateNavigator();
+
+            // Anonymous stat ping for most-missed questions in dashboard (non-blocking)
+            if (Math.random() < 0.35 || !correct) {
+                const qObj = questions.find((x) => x.id === qId);
+                fetch('/api/report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        kind: 'event',
+                        eventType: 'answer',
+                        examSlug: decodeURIComponent(location.pathname.split('/').pop() || '') + (location.search || ''),
+                        questionId: qId,
+                        questionText: qObj?.text || '',
+                        isCorrect: correct
+                    })
+                }).catch(() => {});
+            }
         });
     });
 }
@@ -864,6 +884,29 @@ window.showEssayAnswer = function (qId) {
     updateProgress();
     updateLiveScore();
     updateNavigator();
+};
+
+window.reportQuestion = async function (qId) {
+    const qObj = questions.find((x) => x.id === qId);
+    const note = prompt('اكتب باختصار الخطأ أو الملاحظة على هذا السؤال:');
+    if (!note || note.trim().length < 3) return;
+    try {
+        const res = await fetch('/api/report', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                kind: 'report',
+                examSlug: decodeURIComponent(location.pathname.split('/').pop() || '') + (location.search || ''),
+                questionId: qId,
+                questionText: qObj?.text || '',
+                note: note.trim()
+            })
+        });
+        const data = await res.json().catch(() => ({}));
+        alert(res.ok ? (data.message || 'شكراً لك! تم استلام بلاغك.') : (data.error || 'تعذر إرسال البلاغ الآن.'));
+    } catch {
+        alert('تعذر الاتصال بالخادم حالياً.');
+    }
 };
 
 window.setTheme = setTheme;

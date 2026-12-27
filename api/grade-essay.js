@@ -2,11 +2,31 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { GoogleGenAI } from '@google/genai';
 import { neon } from '@neondatabase/serverless';
 
-const USER_DAILY_LIMIT = 15;
-const IP_DAILY_LIMIT = 75;
-const GLOBAL_DAILY_LIMIT = Math.max(50, Number(process.env.AI_GLOBAL_DAILY_LIMIT) || 500);
+const DEFAULT_USER_DAILY_LIMIT = 15;
+const DEFAULT_GLOBAL_DAILY_LIMIT = Math.max(50, Number(process.env.AI_GLOBAL_DAILY_LIMIT) || 500);
 const COOKIE_NAME = 'bz_uid';
 const CAIRO_TZ = 'Africa/Cairo';
+let aiConfigCache = { ts: 0, value: { enabled: true, user_daily_limit: DEFAULT_USER_DAILY_LIMIT, global_daily_limit: DEFAULT_GLOBAL_DAILY_LIMIT } };
+
+async function getAiConfig(sql) {
+  if (!sql) return aiConfigCache.value;
+  if (Date.now() - aiConfigCache.ts < 60000) return aiConfigCache.value;
+  try {
+    const rows = await sql`SELECT setting_value FROM site_settings WHERE setting_key = 'ai_config' LIMIT 1`;
+    const v = rows?.[0]?.setting_value || {};
+    aiConfigCache = {
+      ts: Date.now(),
+      value: {
+        enabled: v.enabled !== false,
+        user_daily_limit: Math.max(1, Math.min(200, Number(v.user_daily_limit) || DEFAULT_USER_DAILY_LIMIT)),
+        global_daily_limit: Math.max(10, Math.min(10000, Number(v.global_daily_limit) || DEFAULT_GLOBAL_DAILY_LIMIT))
+      }
+    };
+  } catch {
+    aiConfigCache.ts = Date.now();
+  }
+  return aiConfigCache.value;
+}
 
 const STOP_WORDS = new Set([
   'في', 'من', 'علي', 'على', 'إلي', 'إلى', 'عن', 'مع', 'هذا', 'هذه', 'ذلك', 'تلك',
@@ -201,7 +221,7 @@ function setRateHeaders(res, quota) {
   res.setHeader('X-RateLimit-Reset', quota.resetAt);
 }
 
-async function readUserQuota(sql, userBucket, dayKey, resetAt) {
+async function readUserQuota(sql, userBucket, dayKey, resetAt, userLimit) {
   const rows = await sql`
     SELECT request_count
     FROM ai_rate_limits
@@ -209,7 +229,7 @@ async function readUserQuota(sql, userBucket, dayKey, resetAt) {
     LIMIT 1
   `;
   const used = rows.length ? Number(rows[0].request_count) || 0 : 0;
-  return { limit: USER_DAILY_LIMIT, used, remaining: Math.max(0, USER_DAILY_LIMIT - used), resetAt };
+  return { limit: userLimit, used, remaining: Math.max(0, userLimit - used), resetAt };
 }
 
 async function atomicConsume(sql, bucketKey, dayKey, limit) {
@@ -233,33 +253,33 @@ async function atomicRefund(sql, bucketKey, dayKey) {
   `;
 }
 
-async function reserveQuota(sql, { userBucket, ipBucket, dayKey, resetAt }) {
+async function reserveQuota(sql, { userBucket, ipBucket, dayKey, resetAt, userLimit, ipLimit, globalLimit }) {
   // Opportunistic cleanup of old buckets (>7 days) ~2% of requests
   if (Math.random() < 0.02) {
     const cutoff = new Date(Date.now() - 7 * 86400 * 1000).toISOString().slice(0, 10);
     sql`DELETE FROM ai_rate_limits WHERE day_key < ${cutoff}`.catch(() => {});
   }
 
-  const userUsed = await atomicConsume(sql, userBucket, dayKey, USER_DAILY_LIMIT);
+  const userUsed = await atomicConsume(sql, userBucket, dayKey, userLimit);
   if (userUsed === null) {
     return {
       allowed: false,
       reason: 'user',
-      quota: { limit: USER_DAILY_LIMIT, used: USER_DAILY_LIMIT, remaining: 0, resetAt }
+      quota: { limit: userLimit, used: userLimit, remaining: 0, resetAt }
     };
   }
 
-  const ipUsed = await atomicConsume(sql, ipBucket, dayKey, IP_DAILY_LIMIT);
+  const ipUsed = await atomicConsume(sql, ipBucket, dayKey, ipLimit);
   if (ipUsed === null) {
     await atomicRefund(sql, userBucket, dayKey).catch(() => {});
     return {
       allowed: false,
       reason: 'ip',
-      quota: { limit: USER_DAILY_LIMIT, used: userUsed - 1, remaining: Math.max(0, USER_DAILY_LIMIT - (userUsed - 1)), resetAt }
+      quota: { limit: userLimit, used: userUsed - 1, remaining: Math.max(0, userLimit - (userUsed - 1)), resetAt }
     };
   }
 
-  const globalUsed = await atomicConsume(sql, 'global:all', dayKey, GLOBAL_DAILY_LIMIT);
+  const globalUsed = await atomicConsume(sql, 'global:all', dayKey, globalLimit);
   if (globalUsed === null) {
     await Promise.all([
       atomicRefund(sql, userBucket, dayKey).catch(() => {}),
@@ -268,13 +288,13 @@ async function reserveQuota(sql, { userBucket, ipBucket, dayKey, resetAt }) {
     return {
       allowed: false,
       reason: 'global',
-      quota: { limit: USER_DAILY_LIMIT, used: userUsed - 1, remaining: Math.max(0, USER_DAILY_LIMIT - (userUsed - 1)), resetAt }
+      quota: { limit: userLimit, used: userUsed - 1, remaining: Math.max(0, userLimit - (userUsed - 1)), resetAt }
     };
   }
 
   return {
     allowed: true,
-    quota: { limit: USER_DAILY_LIMIT, used: userUsed, remaining: Math.max(0, USER_DAILY_LIMIT - userUsed), resetAt }
+    quota: { limit: userLimit, used: userUsed, remaining: Math.max(0, userLimit - userUsed), resetAt }
   };
 }
 
@@ -390,6 +410,11 @@ export default async function handler(req, res) {
 
   const dbUrl = process.env.DATABASE_URL;
   const sql = dbUrl ? neon(dbUrl) : null;
+  const aiCfg = await getAiConfig(sql);
+  const userDailyLimit = aiCfg.user_daily_limit;
+  const ipDailyLimit = Math.max(userDailyLimit * 5, 40);
+  const globalDailyLimit = aiCfg.global_daily_limit;
+
   const pepper = getSecretPepper();
   const { visitorId } = getOrIssueVisitor(req, res, pepper);
   const { dayKey, resetAt } = getCairoDayInfo();
@@ -398,16 +423,16 @@ export default async function handler(req, res) {
 
   // Lightweight quota check without consuming a request
   if (req.method === 'GET') {
-    let quota = { limit: USER_DAILY_LIMIT, used: 0, remaining: USER_DAILY_LIMIT, resetAt };
+    let quota = { limit: userDailyLimit, used: 0, remaining: userDailyLimit, resetAt };
     if (sql) {
       try {
-        quota = await readUserQuota(sql, userBucket, dayKey, resetAt);
+        quota = await readUserQuota(sql, userBucket, dayKey, resetAt, userDailyLimit);
       } catch (err) {
         console.error('readUserQuota error:', err?.message || err);
       }
     }
     setRateHeaders(res, quota);
-    return res.status(200).json({ ok: true, quota });
+    return res.status(200).json({ ok: true, enabled: aiCfg.enabled, quota });
   }
 
   if (req.method !== 'POST') {
@@ -438,23 +463,31 @@ export default async function handler(req, res) {
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!apiKey || !aiCfg.enabled) {
     const fallback = gradeWithRubric({ studentAnswer, modelAnswer, keywords });
     await logEvaluation(sql, examSlug, 'rubric', fallback.score);
     return res.status(200).json(fallback);
   }
 
-  // Enforce atomic per-user (15/day), per-IP anti-abuse (75/day), and global daily cap
+  // Enforce atomic per-user, per-IP anti-abuse, and global daily cap
   let reserved = false;
-  let quota = { limit: USER_DAILY_LIMIT, used: 0, remaining: USER_DAILY_LIMIT, resetAt };
+  let quota = { limit: userDailyLimit, used: 0, remaining: userDailyLimit, resetAt };
   if (sql) {
     try {
-      const check = await reserveQuota(sql, { userBucket, ipBucket, dayKey, resetAt });
+      const check = await reserveQuota(sql, {
+        userBucket,
+        ipBucket,
+        dayKey,
+        resetAt,
+        userLimit: userDailyLimit,
+        ipLimit: ipDailyLimit,
+        globalLimit: globalDailyLimit
+      });
       quota = check.quota;
       setRateHeaders(res, quota);
       if (!check.allowed) {
         const message = check.reason === 'user'
-          ? `وصلت للحد اليومي (${USER_DAILY_LIMIT} تقييم بالذكاء الاصطناعي في اليوم). يتجدد الرصيد الساعة 12 منتصف الليل بتوقيت مصر — وتقدر تضغط «إظهار الإجابة النموذجية» في أي وقت.`
+          ? `وصلت للحد اليومي (${userDailyLimit} تقييم بالذكاء الاصطناعي في اليوم). يتجدد الرصيد الساعة 12 منتصف الليل بتوقيت مصر — وتقدر تضغط «إظهار الإجابة النموذجية» في أي وقت.`
           : check.reason === 'ip'
             ? 'تم الوصول للحد اليومي لطلبات الذكاء الاصطناعي من هذه الشبكة. يتجدد الرصيد الساعة 12 منتصف الليل بتوقيت مصر — يمكنك مراجعة الإجابة النموذجية مباشرة.'
             : 'تم الوصول للحد الأقصى اليومي للذكاء الاصطناعي على المنصة حالياً. يتجدد الرصيد منتصف الليل بتوقيت مصر — يمكنك مراجعة الإجابة النموذجية مباشرة.';
@@ -497,9 +530,9 @@ ${studentAnswer}
     if (sql && reserved) {
       await refundAll(sql, { userBucket, ipBucket, dayKey });
       quota = {
-        limit: USER_DAILY_LIMIT,
+        limit: userDailyLimit,
         used: Math.max(0, quota.used - 1),
-        remaining: Math.min(USER_DAILY_LIMIT, quota.remaining + 1),
+        remaining: Math.min(userDailyLimit, quota.remaining + 1),
         resetAt
       };
       setRateHeaders(res, quota);

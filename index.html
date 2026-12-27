@@ -1299,26 +1299,62 @@
             }
         }
 
-        // Dynamic loader for Year 4 Term 1 (stays quiet with clean fallback when empty/offline)
+        function escHub(v) {
+            return String(v ?? '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function safeHubUrl(u) {
+            const raw = String(u || '').trim();
+            if (!raw || /^(javascript|data|vbscript):/i.test(raw)) return '';
+            return raw;
+        }
+
+        function renderAnnouncement(ann) {
+            let bar = document.getElementById('bz-announcement-bar');
+            if (!ann || !ann.enabled || !ann.text) {
+                if (bar) bar.remove();
+                return;
+            }
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = 'bz-announcement-bar';
+                bar.style.cssText = 'max-width:760px;margin:0 auto 14px;padding:10px 16px;border-radius:12px;font-size:0.88rem;font-weight:700;text-align:center;';
+                const header = document.querySelector('.landing-header');
+                if (header && header.parentNode) header.parentNode.insertBefore(bar, header);
+            }
+            const palettes = {
+                info: 'background:linear-gradient(135deg,#1d4ed8,#1e40af);border:1px solid rgba(147,197,253,.45);color:#ffffff;',
+                success: 'background:linear-gradient(135deg,#15803d,#166534);border:1px solid rgba(134,239,172,.45);color:#ffffff;',
+                warning: 'background:linear-gradient(135deg,#b45309,#92400e);border:1px solid rgba(253,224,71,.5);color:#ffffff;'
+            };
+            bar.style.cssText = 'max-width:760px;margin:0 auto 14px;padding:10px 16px;border-radius:12px;font-size:0.88rem;font-weight:700;text-align:center;' + (palettes[ann.type] || palettes.info);
+            bar.textContent = ann.text;
+        }
+
+        // Dynamic loader for Year 4 Term 1 + site announcement (stays quiet with clean fallback when empty/offline)
         async function hydrateYear4FromApi() {
             try {
                 const res = await fetch('/api/catalog');
                 if (!res.ok) return;
                 const data = await res.json();
+                renderAnnouncement(data.announcement);
                 const termObj = (data.terms || []).find((t) => t.slug === 'y4-t1');
                 if (!termObj || !Array.isArray(termObj.subjects) || !termObj.subjects.length) return;
                 const container = document.getElementById('y4-t1-cards');
                 if (!container) return;
                 container.innerHTML = termObj.subjects.map((s) => {
-                    const tag = s.is_coming_soon || !s.hub_url ? 'div' : 'a';
-                    const href = tag === 'a' ? `href="${s.hub_url}"` : 'aria-disabled="true" style="opacity:0.72;cursor:default;"';
+                    const url = safeHubUrl(s.hub_url || s.capsule_url);
+                    const tag = s.is_coming_soon || !url ? 'div' : 'a';
+                    const href = tag === 'a' ? `href="${escHub(url)}"` : 'aria-disabled="true" style="opacity:0.72;cursor:default;"';
                     const countText = s.is_coming_soon ? 'قريباً' : (s.exam_summary_ar || `${s.exam_count || 0} امتحانات`);
                     return `
-                        <${tag} ${href} class="subject-card ${s.theme_class || 'theme-orange'}">
-                            <div class="subject-icon"><i class="${s.icon_class || 'fas fa-book'}"></i></div>
-                            <div class="subject-name">${s.title_ar}</div>
+                        <${tag} ${href} class="subject-card ${escHub(s.theme_class || 'theme-orange')}">
+                            <div class="subject-icon"><i class="${escHub(s.icon_class || 'fas fa-book')}"></i></div>
+                            <div class="subject-name">${escHub(s.title_ar)}</div>
                             <div class="subject-stats">
-                                <div class="subject-stat"><i class="fas fa-file-alt stat-icon"></i><span>${countText}</span></div>
+                                <div class="subject-stat"><i class="fas fa-file-alt stat-icon"></i><span>${escHub(countText)}</span></div>
                                 ${s.capsule_url ? '<div class="subject-stat"><i class="fas fa-sitemap stat-icon"></i><span>كبسولة المراجعة</span></div>' : ''}
                             </div>
                         </${tag}>

@@ -1,0 +1,709 @@
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { neon } from '@neondatabase/serverless';
+
+const SESSION_COOKIE = 'bz_admin';
+const SESSION_TTL_SEC = 7 * 24 * 60 * 60;
+const CAIRO_TZ = 'Africa/Cairo';
+const LOGIN_MAX_PER_DAY = 12;
+
+function getCairoDay(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: CAIRO_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(now);
+}
+
+function safeEqualStr(a, b) {
+  const ha = createHash('sha256').update(String(a || '')).digest();
+  const hb = createHash('sha256').update(String(b || '')).digest();
+  return timingSafeEqual(ha, hb);
+}
+
+function getSessionSecret() {
+  const seed = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || '';
+  return createHash('sha256').update(`bz-admin-v1:${seed}`).digest();
+}
+
+function parseCookies(header) {
+  const out = {};
+  if (!header) return out;
+  for (const part of String(header).split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    out[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim());
+  }
+  return out;
+}
+
+function createSessionToken() {
+  const exp = Math.floor(Date.now() / 1000) + SESSION_TTL_SEC;
+  const payload = `admin.${exp}`;
+  const sig = createHmac('sha256', getSessionSecret()).update(payload).digest('hex');
+  return `${payload}.${sig}`;
+}
+
+function verifySession(req) {
+  if (!process.env.ADMIN_PASSWORD) return false;
+  const token = parseCookies(req.headers?.cookie)[SESSION_COOKIE] || '';
+  const parts = token.split('.');
+  if (parts.length !== 3 || parts[0] !== 'admin' || !/^\d+$/.test(parts[1])) return false;
+  const exp = Number(parts[1]);
+  if (exp < Math.floor(Date.now() / 1000)) return false;
+  const payload = `${parts[0]}.${parts[1]}`;
+  const expected = createHmac('sha256', getSessionSecret()).update(payload).digest('hex');
+  return safeEqualStr(parts[2], expected);
+}
+
+function setSessionCookie(req, res, token, maxAge = SESSION_TTL_SEC) {
+  const isHttps = req.headers?.['x-forwarded-proto'] === 'https' || process.env.VERCEL === '1';
+  const attrs = [
+    `${SESSION_COOKIE}=${token}`,
+    'Path=/api',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${maxAge}`,
+    ...(isHttps ? ['Secure'] : [])
+  ].join('; ');
+  res.setHeader('Set-Cookie', attrs);
+}
+
+function checkSameOrigin(req) {
+  const origin = req.headers?.origin;
+  if (!origin) return true;
+  const host = String(req.headers?.['x-forwarded-host'] || req.headers?.host || '').toLowerCase();
+  if (!host) return true;
+  try {
+    return new URL(origin).host.toLowerCase() === host;
+  } catch {
+    return false;
+  }
+}
+
+function getClientIp(req) {
+  const xff = req.headers?.['x-forwarded-for'];
+  if (typeof xff === 'string' && xff.trim()) return xff.split(',')[0].trim();
+  return String(req.headers?.['x-real-ip'] || req.socket?.remoteAddress || 'unknown').trim();
+}
+
+function sanitizeUrl(url) {
+  const raw = String(url || '').trim();
+  if (!raw) return null;
+  if (/^(javascript|data|vbscript):/i.test(raw)) return null;
+  return raw.slice(0, 300);
+}
+
+function slugify(input, fallback = 'item') {
+  const clean = String(input || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+  return clean || `${fallback}-${Date.now().toString(36)}`;
+}
+
+async function parseJsonBody(req) {
+  if (!req.body) return {};
+  if (typeof req.body === 'string') return JSON.parse(req.body);
+  return req.body;
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'OPTIONS') return res.status(204).end();
+
+  if (req.method === 'POST' && !checkSameOrigin(req)) {
+    return res.status(403).json({ error: 'طلب غير مصرح به (مصدر مختلف).' });
+  }
+
+  let body = {};
+  if (req.method === 'POST') {
+    try {
+      body = await parseJsonBody(req);
+    } catch {
+      return res.status(400).json({ error: 'بيانات JSON غير صالحة.' });
+    }
+  }
+
+  const action = String(req.query?.action || body?.action || '').trim();
+  const configured = Boolean(process.env.ADMIN_PASSWORD);
+
+  if (action === 'me') {
+    return res.status(200).json({
+      configured,
+      authenticated: configured && verifySession(req)
+    });
+  }
+
+  if (action === 'logout' && req.method === 'POST') {
+    setSessionCookie(req, res, '', 0);
+    return res.status(200).json({ ok: true });
+  }
+
+  const dbUrl = process.env.DATABASE_URL;
+  if (!dbUrl) {
+    return res.status(503).json({ error: 'قاعدة البيانات غير متصلة.' });
+  }
+  const sql = neon(dbUrl);
+
+  if (action === 'login' && req.method === 'POST') {
+    if (!configured) {
+      return res.status(503).json({
+        error: 'لم يتم إعداد كلمة مرور المدير (ADMIN_PASSWORD) في متغيرات البيئة على Vercel بعد.'
+      });
+    }
+
+    // Throttle failed/repeated login attempts per IP per Cairo day
+    const ipHash = createHash('sha256').update(`adm:${getClientIp(req)}`).digest('hex').slice(0, 24);
+    const dayKey = getCairoDay();
+    try {
+      const rl = await sql`
+        INSERT INTO ai_rate_limits (bucket_key, day_key, request_count, updated_at)
+        VALUES (${`adm:${ipHash}`}, ${dayKey}, 1, now())
+        ON CONFLICT (bucket_key, day_key) DO UPDATE SET
+          request_count = ai_rate_limits.request_count + 1,
+          updated_at = now()
+        WHERE ai_rate_limits.request_count < ${LOGIN_MAX_PER_DAY}
+        RETURNING request_count
+      `;
+      if (!rl.length) {
+        return res.status(429).json({ error: 'محاولات تسجيل دخول كثيرة اليوم، حاول غداً.' });
+      }
+    } catch {}
+
+    const password = String(body?.password || '');
+    if (!safeEqualStr(password, process.env.ADMIN_PASSWORD)) {
+      return res.status(401).json({ error: 'كلمة المرور غير صحيحة.' });
+    }
+
+    // Clear throttle on successful login
+    await sql`DELETE FROM ai_rate_limits WHERE bucket_key = ${`adm:${ipHash}`} AND day_key = ${dayKey}`.catch(() => {});
+    setSessionCookie(req, res, createSessionToken());
+    return res.status(200).json({ ok: true, authenticated: true });
+  }
+
+  // All remaining actions require valid admin session
+  if (!configured) {
+    return res.status(503).json({ error: 'ADMIN_PASSWORD غير مُعد في Vercel.' });
+  }
+  if (!verifySession(req)) {
+    return res.status(401).json({ error: 'انتهت الجلسة، يرجى تسجيل الدخول.' });
+  }
+
+  try {
+    // 1. OVERVIEW
+    if (action === 'overview' && req.method === 'GET') {
+      const dayKey = getCairoDay();
+      const [countsRows, aiTodayRows, ai7Rows, usersTodayRows, topExamsRows, missedRows, settingsRows] = await Promise.all([
+        sql`
+          SELECT
+            (SELECT COUNT(*)::int FROM academic_terms) AS terms,
+            (SELECT COUNT(*)::int FROM subjects) AS subjects,
+            (SELECT COUNT(*)::int FROM exams) AS exams,
+            (SELECT COUNT(*)::int FROM questions) AS questions,
+            (SELECT COUNT(*)::int FROM flashcards) AS flashcards,
+            (SELECT COUNT(*)::int FROM question_reports WHERE status = 'open') AS open_reports
+        `,
+        sql`
+          SELECT
+            COUNT(*)::int AS total,
+            COUNT(*) FILTER (WHERE provider = 'gemini')::int AS gemini,
+            COUNT(*) FILTER (WHERE provider = 'rubric')::int AS rubric,
+            ROUND(AVG(score)::numeric, 1) AS avg_score
+          FROM essay_evaluations
+          WHERE created_at >= (now() - interval '24 hours')
+        `,
+        sql`
+          SELECT to_char(created_at AT TIME ZONE 'Africa/Cairo', 'YYYY-MM-DD') AS day,
+                 COUNT(*)::int AS total,
+                 COUNT(*) FILTER (WHERE provider = 'gemini')::int AS gemini
+          FROM essay_evaluations
+          WHERE created_at >= (now() - interval '7 days')
+          GROUP BY 1
+          ORDER BY 1 ASC
+        `,
+        sql`
+          SELECT
+            COUNT(*) FILTER (WHERE bucket_key LIKE 'u:%')::int AS active_users,
+            COALESCE((SELECT request_count FROM ai_rate_limits WHERE bucket_key = 'global:all' AND day_key = ${dayKey}), 0)::int AS global_used
+          FROM ai_rate_limits
+          WHERE day_key = ${dayKey}
+        `,
+        sql`
+          SELECT COALESCE(exam_slug, 'غير محدد') AS exam_slug, COUNT(*)::int AS eval_count, ROUND(AVG(score)::numeric, 1) AS avg_score
+          FROM essay_evaluations
+          GROUP BY 1
+          ORDER BY eval_count DESC
+          LIMIT 6
+        `,
+        sql`
+          SELECT exam_slug, question_external_id, MAX(question_text) AS question_text,
+                 COUNT(*) FILTER (WHERE is_correct = false)::int AS wrong_count,
+                 COUNT(*)::int AS total_count
+          FROM study_events
+          WHERE event_type = 'answer' AND question_text IS NOT NULL
+          GROUP BY exam_slug, question_external_id
+          HAVING COUNT(*) FILTER (WHERE is_correct = false) > 0
+          ORDER BY wrong_count DESC
+          LIMIT 8
+        `.catch(() => []),
+        sql`SELECT setting_key, setting_value FROM site_settings`.catch(() => [])
+      ]);
+
+      const settings = {};
+      for (const r of settingsRows) settings[r.setting_key] = r.setting_value;
+
+      return res.status(200).json({
+        counts: countsRows[0],
+        aiToday: aiTodayRows[0],
+        ai7Days: ai7Rows,
+        rateToday: usersTodayRows[0] || { active_users: 0, global_used: 0 },
+        topExams: topExamsRows,
+        mostMissed: missedRows,
+        settings
+      });
+    }
+
+    // 2. TERMS
+    if (action === 'terms' && req.method === 'GET') {
+      const terms = await sql`
+        SELECT t.*, COUNT(s.id)::int AS subject_count
+        FROM academic_terms t
+        LEFT JOIN subjects s ON s.term_id = t.id
+        GROUP BY t.id
+        ORDER BY t.sort_order ASC, t.year_number DESC, t.term_number DESC
+      `;
+      return res.status(200).json({ terms });
+    }
+
+    if (action === 'save_term' && req.method === 'POST') {
+      const id = body?.id ? Number(body.id) : null;
+      const slug = slugify(body?.slug || `y${body?.year_number || 4}-t${body?.term_number || 1}`, 'term');
+      const yearNum = Math.max(1, Math.min(8, Number(body?.year_number) || 4));
+      const termNum = Math.max(1, Math.min(3, Number(body?.term_number) || 1));
+      const title = String(body?.title_ar || '').trim().slice(0, 120);
+      const shortLabel = String(body?.short_label_ar || title).trim().slice(0, 60);
+      const isArchived = Boolean(body?.is_archived);
+      const isDefault = Boolean(body?.is_default);
+      const sortOrder = Number.isFinite(Number(body?.sort_order)) ? Number(body.sort_order) : 10;
+      if (!title) return res.status(400).json({ error: 'اسم الترم مطلوب.' });
+
+      if (isDefault) {
+        await sql`UPDATE academic_terms SET is_default = false`;
+      }
+
+      if (id) {
+        const rows = await sql`
+          UPDATE academic_terms
+          SET slug = ${slug}, year_number = ${yearNum}, term_number = ${termNum},
+              title_ar = ${title}, short_label_ar = ${shortLabel},
+              is_archived = ${isArchived}, is_default = ${isDefault}, sort_order = ${sortOrder}
+          WHERE id = ${id}
+          RETURNING *
+        `;
+        return res.status(200).json({ term: rows[0] });
+      }
+      const rows = await sql`
+        INSERT INTO academic_terms (slug, year_number, term_number, title_ar, short_label_ar, is_archived, is_default, sort_order)
+        VALUES (${slug}, ${yearNum}, ${termNum}, ${title}, ${shortLabel}, ${isArchived}, ${isDefault}, ${sortOrder})
+        RETURNING *
+      `;
+      return res.status(200).json({ term: rows[0] });
+    }
+
+    if (action === 'toggle_archive_term' && req.method === 'POST') {
+      const id = Number(body?.id);
+      if (!Number.isFinite(id)) return res.status(400).json({ error: 'معرف الترم غير صالح.' });
+      const rows = await sql`
+        UPDATE academic_terms SET is_archived = NOT is_archived WHERE id = ${id} RETURNING *
+      `;
+      return res.status(200).json({ term: rows[0] });
+    }
+
+    // 3. SUBJECTS
+    if (action === 'subjects' && req.method === 'GET') {
+      const termId = req.query?.termId ? Number(req.query.termId) : null;
+      const subjects = termId
+        ? await sql`
+            SELECT s.*, t.title_ar AS term_title_ar, t.slug AS term_slug,
+                   COUNT(DISTINCT e.id)::int AS exam_count,
+                   COUNT(DISTINCT f.id)::int AS flashcard_count
+            FROM subjects s
+            JOIN academic_terms t ON t.id = s.term_id
+            LEFT JOIN exams e ON e.subject_id = s.id
+            LEFT JOIN flashcards f ON f.subject_id = s.id
+            WHERE s.term_id = ${termId}
+            GROUP BY s.id, t.title_ar, t.slug
+            ORDER BY s.sort_order ASC, s.id ASC
+          `
+        : await sql`
+            SELECT s.*, t.title_ar AS term_title_ar, t.slug AS term_slug,
+                   COUNT(DISTINCT e.id)::int AS exam_count,
+                   COUNT(DISTINCT f.id)::int AS flashcard_count
+            FROM subjects s
+            JOIN academic_terms t ON t.id = s.term_id
+            LEFT JOIN exams e ON e.subject_id = s.id
+            LEFT JOIN flashcards f ON f.subject_id = s.id
+            GROUP BY s.id, t.title_ar, t.slug
+            ORDER BY t.sort_order ASC, s.sort_order ASC, s.id ASC
+          `;
+      return res.status(200).json({ subjects });
+    }
+
+    if (action === 'save_subject' && req.method === 'POST') {
+      const id = body?.id ? Number(body.id) : null;
+      const termId = Number(body?.term_id);
+      const title = String(body?.title_ar || '').trim().slice(0, 140);
+      const slug = slugify(body?.slug || title, 'subject');
+      const iconClass = String(body?.icon_class || 'fas fa-book').replace(/[^a-zA-Z0-9\s-]/g, '').slice(0, 60) || 'fas fa-book';
+      const themeClass = ['theme-gold', 'theme-orange', 'theme-blue', 'theme-purple', 'theme-green', 'theme-teal'].includes(body?.theme_class)
+        ? body.theme_class
+        : 'theme-orange';
+      const hubUrl = sanitizeUrl(body?.hub_url);
+      const capsuleUrl = sanitizeUrl(body?.capsule_url);
+      const summary = String(body?.exam_summary_ar || '').trim().slice(0, 80) || null;
+      const isComingSoon = Boolean(body?.is_coming_soon);
+      const sortOrder = Number.isFinite(Number(body?.sort_order)) ? Number(body.sort_order) : 1;
+
+      if (!title || !Number.isFinite(termId)) {
+        return res.status(400).json({ error: 'اختر الترم واكتب اسم المادة.' });
+      }
+
+      if (id) {
+        const rows = await sql`
+          UPDATE subjects
+          SET term_id = ${termId}, slug = ${slug}, title_ar = ${title}, icon_class = ${iconClass},
+              theme_class = ${themeClass}, hub_url = ${hubUrl}, capsule_url = ${capsuleUrl},
+              exam_summary_ar = ${summary}, is_coming_soon = ${isComingSoon}, sort_order = ${sortOrder}
+          WHERE id = ${id}
+          RETURNING *
+        `;
+        return res.status(200).json({ subject: rows[0] });
+      }
+      const rows = await sql`
+        INSERT INTO subjects (term_id, slug, title_ar, icon_class, theme_class, hub_url, capsule_url, exam_summary_ar, is_coming_soon, sort_order)
+        VALUES (${termId}, ${slug}, ${title}, ${iconClass}, ${themeClass}, ${hubUrl}, ${capsuleUrl}, ${summary}, ${isComingSoon}, ${sortOrder})
+        RETURNING *
+      `;
+      return res.status(200).json({ subject: rows[0] });
+    }
+
+    if (action === 'delete_subject' && req.method === 'POST') {
+      const id = Number(body?.id);
+      if (!Number.isFinite(id)) return res.status(400).json({ error: 'معرف المادة غير صالح.' });
+      await sql`DELETE FROM subjects WHERE id = ${id}`;
+      return res.status(200).json({ ok: true });
+    }
+
+    // 4. EXAMS
+    if (action === 'exams' && req.method === 'GET') {
+      const subjectId = Number(req.query?.subjectId);
+      if (!Number.isFinite(subjectId)) return res.status(400).json({ error: 'معرف المادة مطلوب.' });
+      const exams = await sql`
+        SELECT e.*, COUNT(q.id)::int AS question_count,
+               COUNT(*) FILTER (WHERE q.question_type = 'tf')::int AS tf_count,
+               COUNT(*) FILTER (WHERE q.question_type = 'mcq')::int AS mcq_count,
+               COUNT(*) FILTER (WHERE q.question_type = 'essay')::int AS essay_count
+        FROM exams e
+        LEFT JOIN questions q ON q.exam_id = e.id
+        WHERE e.subject_id = ${subjectId}
+        GROUP BY e.id
+        ORDER BY e.exam_number ASC, e.id ASC
+      `;
+      return res.status(200).json({ exams });
+    }
+
+    if (action === 'save_exam' && req.method === 'POST') {
+      const id = body?.id ? Number(body.id) : null;
+      const subjectId = Number(body?.subject_id);
+      const examNumber = Math.max(1, Number(body?.exam_number) || 1);
+      const title = String(body?.title_ar || `الامتحان ${examNumber}`).trim().slice(0, 120);
+      const durationSec = Math.max(300, Math.min(21600, Number(body?.duration_seconds) || 7200));
+      const isPublished = body?.is_published !== false;
+      const examUrlInput = sanitizeUrl(body?.exam_url);
+
+      if (!Number.isFinite(subjectId)) return res.status(400).json({ error: 'معرف المادة مطلوب.' });
+
+      if (id) {
+        const rows = await sql`
+          UPDATE exams
+          SET exam_number = ${examNumber}, title_ar = ${title}, exam_url = ${examUrlInput || `exam.html?examId=${id}`},
+              duration_seconds = ${durationSec}, is_published = ${isPublished}
+          WHERE id = ${id}
+          RETURNING *
+        `;
+        return res.status(200).json({ exam: rows[0] });
+      }
+      const inserted = await sql`
+        INSERT INTO exams (subject_id, exam_number, title_ar, exam_url, duration_seconds, is_published)
+        VALUES (${subjectId}, ${examNumber}, ${title}, ${examUrlInput}, ${durationSec}, ${isPublished})
+        RETURNING *
+      `;
+      const newExam = inserted[0];
+      if (!examUrlInput) {
+        const updated = await sql`
+          UPDATE exams SET exam_url = ${`exam.html?examId=${newExam.id}`} WHERE id = ${newExam.id} RETURNING *
+        `;
+        return res.status(200).json({ exam: updated[0] });
+      }
+      return res.status(200).json({ exam: newExam });
+    }
+
+    if (action === 'delete_exam' && req.method === 'POST') {
+      const id = Number(body?.id);
+      if (!Number.isFinite(id)) return res.status(400).json({ error: 'معرف الامتحان غير صالح.' });
+      await sql`DELETE FROM exams WHERE id = ${id}`;
+      return res.status(200).json({ ok: true });
+    }
+
+    // 5. QUESTIONS
+    if (action === 'questions' && req.method === 'GET') {
+      const examId = Number(req.query?.examId);
+      if (!Number.isFinite(examId)) return res.status(400).json({ error: 'معرف الامتحان مطلوب.' });
+      const questions = await sql`
+        SELECT id, exam_id, external_id, question_type, question_text, options, correct_answer, explanation, rubric_keywords, sort_order
+        FROM questions
+        WHERE exam_id = ${examId}
+        ORDER BY sort_order ASC, id ASC
+      `;
+      return res.status(200).json({ questions });
+    }
+
+    if (action === 'save_question' && req.method === 'POST') {
+      const id = body?.id ? Number(body.id) : null;
+      const examId = Number(body?.exam_id);
+      const qType = String(body?.question_type || 'tf');
+      if (!['tf', 'mcq', 'essay'].includes(qType)) return res.status(400).json({ error: 'نوع السؤال غير صالح.' });
+      const text = String(body?.question_text || '').trim().slice(0, 1500);
+      if (!text) return res.status(400).json({ error: 'نص السؤال مطلوب.' });
+      const explanation = String(body?.explanation || '').trim().slice(0, 4000);
+      const options = qType === 'mcq' && Array.isArray(body?.options)
+        ? body.options.map((o) => String(o || '').trim()).filter(Boolean).slice(0, 6)
+        : null;
+      if (qType === 'mcq' && (!options || options.length < 2)) {
+        return res.status(400).json({ error: 'سؤال الاختيار من متعدد يحتاج اختيارين على الأقل.' });
+      }
+      const correctAnswer = qType === 'essay'
+        ? null
+        : (qType === 'tf'
+            ? (String(body?.correct_answer) === 'false' ? 'false' : 'true')
+            : String(Math.max(0, Math.min(options.length - 1, Number(body?.correct_answer) || 0))));
+
+      if (id) {
+        const rows = await sql`
+          UPDATE questions
+          SET question_type = ${qType}, question_text = ${text}, options = ${options ? JSON.stringify(options) : null}::jsonb,
+              correct_answer = ${correctAnswer}, explanation = ${explanation}
+          WHERE id = ${id}
+          RETURNING *
+        `;
+        return res.status(200).json({ question: rows[0] });
+      }
+      if (!Number.isFinite(examId)) return res.status(400).json({ error: 'معرف الامتحان مطلوب.' });
+      const maxRow = await sql`SELECT COALESCE(MAX(external_id), 0)::int AS max_ext, COALESCE(MAX(sort_order), 0)::int AS max_sort FROM questions WHERE exam_id = ${examId}`;
+      const extId = (maxRow[0]?.max_ext || 0) + 1;
+      const sortOrder = (maxRow[0]?.max_sort || 0) + 1;
+      const rows = await sql`
+        INSERT INTO questions (exam_id, external_id, question_type, question_text, options, correct_answer, explanation, sort_order)
+        VALUES (${examId}, ${extId}, ${qType}, ${text}, ${options ? JSON.stringify(options) : null}::jsonb, ${correctAnswer}, ${explanation}, ${sortOrder})
+        RETURNING *
+      `;
+      return res.status(200).json({ question: rows[0] });
+    }
+
+    if (action === 'delete_question' && req.method === 'POST') {
+      const id = Number(body?.id);
+      if (!Number.isFinite(id)) return res.status(400).json({ error: 'معرف السؤال غير صالح.' });
+      await sql`DELETE FROM questions WHERE id = ${id}`;
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'bulk_import_questions' && req.method === 'POST') {
+      const examId = Number(body?.exam_id);
+      const items = Array.isArray(body?.questions) ? body.questions : [];
+      if (!Number.isFinite(examId) || !items.length) {
+        return res.status(400).json({ error: 'اختر امتحاناً وأدخل قائمة أسئلة صالحة.' });
+      }
+      const existing = await sql`SELECT LOWER(TRIM(question_text)) AS t FROM questions WHERE exam_id = ${examId}`;
+      const existingSet = new Set(existing.map((r) => r.t));
+      const maxRow = await sql`SELECT COALESCE(MAX(external_id), 0)::int AS max_ext, COALESCE(MAX(sort_order), 0)::int AS max_sort FROM questions WHERE exam_id = ${examId}`;
+      let nextExt = (maxRow[0]?.max_ext || 0) + 1;
+      let nextSort = (maxRow[0]?.max_sort || 0) + 1;
+
+      const batch = [];
+      let skipped = 0;
+      for (const q of items.slice(0, 200)) {
+        const type = String(q?.type || q?.question_type || 'tf');
+        const text = String(q?.text || q?.question_text || '').trim();
+        if (!['tf', 'mcq', 'essay'].includes(type) || !text) { skipped++; continue; }
+        const normText = text.toLowerCase();
+        if (existingSet.has(normText)) { skipped++; continue; }
+        existingSet.add(normText);
+        const options = type === 'mcq' && Array.isArray(q.options) ? q.options.map((x) => String(x || '').trim()).filter(Boolean) : null;
+        if (type === 'mcq' && (!options || options.length < 2)) { skipped++; continue; }
+        const correct = type === 'essay'
+          ? null
+          : String(q.correctAnswer ?? q.correct_answer ?? (type === 'tf' ? 'true' : '0'));
+        batch.push({
+          external_id: nextExt++,
+          question_type: type,
+          question_text: text.slice(0, 1500),
+          options,
+          correct_answer: correct,
+          explanation: String(q.explanation || '').trim().slice(0, 4000),
+          sort_order: nextSort++
+        });
+      }
+
+      if (batch.length) {
+        await sql`
+          INSERT INTO questions (exam_id, external_id, question_type, question_text, options, correct_answer, explanation, sort_order)
+          SELECT ${examId}, r.external_id, r.question_type, r.question_text, r.options, r.correct_answer, r.explanation, r.sort_order
+          FROM jsonb_to_recordset(${JSON.stringify(batch)}::jsonb) AS r(
+            external_id int, question_type text, question_text text, options jsonb, correct_answer text, explanation text, sort_order int
+          )
+        `;
+      }
+      return res.status(200).json({ ok: true, imported: batch.length, skipped });
+    }
+
+    // 6. FLASHCARDS
+    if (action === 'flashcards' && req.method === 'GET') {
+      const subjectId = Number(req.query?.subjectId);
+      if (!Number.isFinite(subjectId)) return res.status(400).json({ error: 'معرف المادة مطلوب.' });
+      const flashcards = await sql`
+        SELECT * FROM flashcards WHERE subject_id = ${subjectId} ORDER BY sort_order ASC, id ASC
+      `;
+      return res.status(200).json({ flashcards });
+    }
+
+    if (action === 'save_flashcard' && req.method === 'POST') {
+      const id = body?.id ? Number(body.id) : null;
+      const subjectId = Number(body?.subject_id);
+      const front = String(body?.front_text || '').trim().slice(0, 800);
+      const back = String(body?.back_text || '').trim().slice(0, 1500);
+      const category = String(body?.category || 'عام').trim().slice(0, 60) || 'عام';
+      if (!front || !back) return res.status(400).json({ error: 'وجها البطاقة مطلوبان.' });
+      if (id) {
+        const rows = await sql`
+          UPDATE flashcards SET front_text = ${front}, back_text = ${back}, category = ${category} WHERE id = ${id} RETURNING *
+        `;
+        return res.status(200).json({ flashcard: rows[0] });
+      }
+      if (!Number.isFinite(subjectId)) return res.status(400).json({ error: 'معرف المادة مطلوب.' });
+      const rows = await sql`
+        INSERT INTO flashcards (subject_id, front_text, back_text, category)
+        VALUES (${subjectId}, ${front}, ${back}, ${category})
+        RETURNING *
+      `;
+      return res.status(200).json({ flashcard: rows[0] });
+    }
+
+    if (action === 'delete_flashcard' && req.method === 'POST') {
+      const id = Number(body?.id);
+      if (!Number.isFinite(id)) return res.status(400).json({ error: 'معرف البطاقة غير صالح.' });
+      await sql`DELETE FROM flashcards WHERE id = ${id}`;
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'generate_flashcards' && req.method === 'POST') {
+      const subjectId = Number(body?.subject_id);
+      if (!Number.isFinite(subjectId)) return res.status(400).json({ error: 'معرف المادة مطلوب.' });
+      const qs = await sql`
+        SELECT q.question_type, q.question_text, q.options, q.correct_answer, q.explanation
+        FROM questions q
+        JOIN exams e ON e.id = q.exam_id
+        WHERE e.subject_id = ${subjectId}
+        ORDER BY q.id ASC
+        LIMIT 80
+      `;
+      const existing = await sql`SELECT LOWER(TRIM(front_text)) AS f FROM flashcards WHERE subject_id = ${subjectId}`;
+      const seen = new Set(existing.map((r) => r.f));
+      const batch = [];
+      for (const q of qs) {
+        const front = q.question_text.trim();
+        if (seen.has(front.toLowerCase())) continue;
+        seen.add(front.toLowerCase());
+        let ans = '';
+        if (q.question_type === 'tf') ans = q.correct_answer === 'true' ? 'صح ✅' : 'خطأ ❌';
+        else if (q.question_type === 'mcq' && Array.isArray(q.options)) ans = q.options[Number(q.correct_answer)] || '';
+        const back = [ans, q.explanation].filter(Boolean).join('\n').slice(0, 1200);
+        if (!back) continue;
+        batch.push({
+          front_text: front.slice(0, 800),
+          back_text: back,
+          category: q.question_type === 'tf' ? 'صح/خطأ' : (q.question_type === 'mcq' ? 'اختيار' : 'مقالي')
+        });
+      }
+      if (batch.length) {
+        await sql`
+          INSERT INTO flashcards (subject_id, front_text, back_text, category)
+          SELECT ${subjectId}, r.front_text, r.back_text, r.category
+          FROM jsonb_to_recordset(${JSON.stringify(batch)}::jsonb) AS r(front_text text, back_text text, category text)
+        `;
+      }
+      return res.status(200).json({ ok: true, created: batch.length });
+    }
+
+    // 7. SETTINGS (AI LIMITS & ANNOUNCEMENT)
+    if (action === 'save_settings' && req.method === 'POST') {
+      const key = String(body?.key || '');
+      if (key === 'ai_config') {
+        const cfg = {
+          enabled: body?.value?.enabled !== false,
+          user_daily_limit: Math.max(1, Math.min(200, Number(body?.value?.user_daily_limit) || 15)),
+          global_daily_limit: Math.max(10, Math.min(10000, Number(body?.value?.global_daily_limit) || 500))
+        };
+        await sql`
+          INSERT INTO site_settings (setting_key, setting_value, updated_at)
+          VALUES ('ai_config', ${JSON.stringify(cfg)}::jsonb, now())
+          ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value, updated_at = now()
+        `;
+        return res.status(200).json({ ok: true, value: cfg });
+      }
+      if (key === 'announcement') {
+        const val = {
+          enabled: Boolean(body?.value?.enabled),
+          text: String(body?.value?.text || '').trim().slice(0, 260),
+          type: ['info', 'success', 'warning'].includes(body?.value?.type) ? body.value.type : 'info'
+        };
+        await sql`
+          INSERT INTO site_settings (setting_key, setting_value, updated_at)
+          VALUES ('announcement', ${JSON.stringify(val)}::jsonb, now())
+          ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value, updated_at = now()
+        `;
+        return res.status(200).json({ ok: true, value: val });
+      }
+      return res.status(400).json({ error: 'مفتاح الإعدادات غير معروف.' });
+    }
+
+    // 8. REPORTS
+    if (action === 'reports' && req.method === 'GET') {
+      const reports = await sql`
+        SELECT * FROM question_reports ORDER BY (status = 'open') DESC, created_at DESC LIMIT 100
+      `;
+      return res.status(200).json({ reports });
+    }
+
+    if (action === 'resolve_report' && req.method === 'POST') {
+      const id = Number(body?.id);
+      const status = body?.status === 'open' ? 'open' : (body?.status === 'delete' ? 'delete' : 'resolved');
+      if (!Number.isFinite(id)) return res.status(400).json({ error: 'معرف البلاغ غير صالح.' });
+      if (status === 'delete') {
+        await sql`DELETE FROM question_reports WHERE id = ${id}`;
+        return res.status(200).json({ ok: true, deleted: true });
+      }
+      const rows = await sql`
+        UPDATE question_reports SET status = ${status} WHERE id = ${id} RETURNING *
+      `;
+      return res.status(200).json({ report: rows[0] });
+    }
+
+    return res.status(400).json({ error: `إجراء غير مدعوم: ${action}` });
+  } catch (err) {
+    console.error('admin api error:', action, err?.message || err);
+    return res.status(500).json({ error: 'حدث خطأ أثناء تنفيذ العملية.' });
+  }
+}

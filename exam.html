@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>امتحان تفاعلي — بصمجة زون</title>
+    <link rel="icon" type="image/svg+xml" href="shared/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link rel="stylesheet" href="shared/styles.css?v=4">
+</head>
+
+<body>
+    <div id="loading-screen">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <h2>جاري تحميل الامتحان...</h2>
+            <p id="loader-sub">تجهيز الأسئلة</p>
+        </div>
+    </div>
+
+    <div id="confetti-container"></div>
+    <div class="bg-animation">
+        <div class="shape circle shape-1"></div>
+        <div class="shape square shape-2"></div>
+        <div class="shape circle shape-3"></div>
+        <div class="shape square shape-4"></div>
+    </div>
+
+    <div id="landing-page" style="display:flex;">
+        <div class="landing-container">
+            <div class="landing-header">
+                <a href="index.html" class="back-to-home"><i class="fas fa-arrow-right"></i> العودة للرئيسية</a>
+                <h1 id="exam-landing-title"><i class="fas fa-graduation-cap"></i> جاري التحميل...</h1>
+                <p id="exam-landing-sub"></p>
+            </div>
+            <div id="exam-error" style="display:none;text-align:center;padding:1.5rem;background:var(--glass-bg);border:1px solid var(--border-color);border-radius:16px;"></div>
+        </div>
+    </div>
+
+    <div id="exam-interface" style="display: none;">
+        <div id="progress-bar-container">
+            <div id="progress-bar"></div>
+            <span id="progress-text">0 / 0</span>
+        </div>
+
+        <header>
+            <div class="header-content">
+                <button class="back-btn" onclick="window.location.href='index.html'" title="العودة" aria-label="العودة"><i class="fas fa-arrow-right"></i></button>
+                <div class="theme-dropdown">
+                    <button type="button" id="theme-toggle-btn" title="المظهر" aria-label="المظهر" onclick="toggleThemeDropdown(event)"><i class="fas fa-palette"></i></button>
+                    <div class="theme-menu">
+                        <button onclick="setTheme('')"><i class="fas fa-moon"></i> داكن</button>
+                        <button onclick="setTheme('light-mode')"><i class="fas fa-sun"></i> فاتح</button>
+                        <button onclick="setTheme('pro-mode')"><i class="fas fa-gem"></i> Pro</button>
+                        <button onclick="setTheme('contrast-mode')"><i class="fas fa-adjust"></i> تباين</button>
+                    </div>
+                </div>
+                <h1 id="header-exam-title">الامتحان</h1>
+                <div class="score-box" id="header-score-box">
+                    <i class="fas fa-chart-pie"></i>
+                    <span class="score-value" id="header-score">0</span>/<span id="header-total">0</span>
+                </div>
+                <div id="timer-container">
+                    <i class="fas fa-clock"></i>
+                    <span id="timer">02:00:00</span>
+                </div>
+            </div>
+        </header>
+
+        <div id="question-navigator">
+            <div class="nav-header"><i class="fas fa-list-ol"></i><span>الأسئلة</span></div>
+            <div id="nav-buttons"></div>
+        </div>
+
+        <button class="mobile-nav-toggle" onclick="toggleMobileNavigator()" title="قائمة الأسئلة" aria-label="قائمة الأسئلة">
+            <i class="fas fa-list-ol"></i>
+        </button>
+
+        <main class="container">
+            <div class="exam-instructions" id="exam-instructions">
+                <h2><i class="fas fa-info-circle"></i> <span id="mode-title">ملاحظات</span></h2>
+                <ul id="mode-instructions">
+                    <li>الإجابة والتعليل يظهران <strong style="color:var(--success-color)">فوراً</strong> بعد الحل.</li>
+                    <li id="exam-breakdown">الأسئلة مقسّمة: صح/خطأ ثم اختيار من متعدد ثم مقالي.</li>
+                </ul>
+            </div>
+            <form id="exam-form">
+                <div id="questions-container"></div>
+            </form>
+        </main>
+
+        <footer>
+            <div class="score-live" id="score-live-container">
+                <span>النتيجة: </span>
+                <strong id="live-score">0</strong>/<strong id="live-total">0</strong>
+                <span class="score-pct-wrap">(<span id="live-percentage">0</span>%)</span>
+            </div>
+            <button id="submit-btn" onclick="confirmSubmit()">
+                <i class="fas fa-flag-checkered"></i> إنهاء
+            </button>
+        </footer>
+    </div>
+
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content confirm-modal-content">
+            <i class="fas fa-flag-checkered finish-icon"></i>
+            <h2>إنهاء الامتحان</h2>
+            <div class="final-score-preview">
+                <div class="score-big" id="final-score-preview">0%</div>
+            </div>
+            <p>إجاباتك الصحيحة: <strong><span id="answered-count">0</span></strong> من <span id="modal-total">0</span></p>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeConfirmModal()"><i class="fas fa-arrow-right"></i> العودة</button>
+                <button class="btn-confirm" onclick="finishExam()"><i class="fas fa-check"></i> إنهاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.questions = [];
+        const params = new URLSearchParams(location.search);
+
+        function showLoadError(msg) {
+            const loader = document.getElementById('loading-screen');
+            if (loader) loader.classList.add('hidden');
+            document.getElementById('exam-landing-title').textContent = 'تعذر تحميل الامتحان';
+            const err = document.getElementById('exam-error');
+            err.style.display = 'block';
+            err.textContent = msg;
+        }
+
+        (async () => {
+            const qStr = params.get('examId')
+                ? `examId=${encodeURIComponent(params.get('examId'))}`
+                : (params.get('term') && params.get('subject')
+                    ? `term=${encodeURIComponent(params.get('term'))}&subject=${encodeURIComponent(params.get('subject'))}&exam=${encodeURIComponent(params.get('exam') || '1')}`
+                    : '');
+            if (!qStr) {
+                return showLoadError('رابط الامتحان غير مكتمل — ارجع للصفحة الرئيسية واختر المادة.');
+            }
+            try {
+                const res = await fetch(`/api/exams?${qStr}`);
+                const data = await res.json();
+                if (!res.ok) return showLoadError(data?.error || 'الامتحان غير متاح حالياً.');
+
+                const meta = data.exam || {};
+                const list = (data.questions || []).map((q, i) => ({
+                    id: Number(q.external_id) || i + 1,
+                    type: q.type,
+                    text: q.text,
+                    options: Array.isArray(q.options) ? q.options : undefined,
+                    correctAnswer: q.type === 'mcq' ? Number(q.correctAnswer) : q.correctAnswer,
+                    explanation: q.explanation || ''
+                }));
+                if (!list.length) return showLoadError('لم تتم إضافة أسئلة لهذا الامتحان بعد.');
+
+                window.questions = list;
+                document.title = `${meta.subject_title_ar || 'امتحان'} — ${meta.title_ar || ''}`;
+                document.getElementById('header-exam-title').textContent = meta.title_ar || 'الامتحان';
+                document.getElementById('progress-text').textContent = `0 / ${list.length}`;
+                document.getElementById('header-total').textContent = list.length;
+                document.getElementById('live-total').textContent = list.length;
+                document.getElementById('modal-total').textContent = list.length;
+
+                const tf = list.filter(q => q.type === 'tf').length;
+                const mcq = list.filter(q => q.type === 'mcq').length;
+                const essay = list.filter(q => q.type === 'essay').length;
+                document.getElementById('exam-breakdown').textContent =
+                    `العدد: ${list.length} سؤال — صح/خطأ (${tf}) · اختيار (${mcq}) · مقالي (${essay}).`;
+
+                // Load shared/exam.js after questions are ready so initExam runs cleanly
+                const s = document.createElement('script');
+                s.src = 'shared/exam.js';
+                s.onload = () => {
+                    if (typeof loadTheme === 'function') loadTheme();
+                    document.getElementById('landing-page').style.display = 'none';
+                    document.getElementById('exam-interface').style.display = 'block';
+                    document.getElementById('score-live-container').style.display = 'block';
+                    if (typeof initExam === 'function') initExam();
+                    document.getElementById('loading-screen')?.classList.add('hidden');
+                };
+                document.body.appendChild(s);
+            } catch {
+                showLoadError('حدث خطأ في الاتصال بالخادم، حاول تحديث الصفحة.');
+            }
+        })();
+    </script>
+</body>
+
+</html>

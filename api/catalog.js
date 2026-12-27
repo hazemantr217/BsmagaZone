@@ -13,31 +13,35 @@ export default async function handler(req, res) {
 
   try {
     const sql = neon(dbUrl);
-    const terms = await sql`
-      SELECT id, slug, year_number, term_number, title_ar, short_label_ar, is_archived, is_default, sort_order
-      FROM academic_terms
-      ORDER BY sort_order ASC, year_number DESC, term_number DESC
-    `;
-
-    const subjects = await sql`
-      SELECT
-        s.id,
-        s.term_id,
-        s.slug,
-        s.title_ar,
-        s.icon_class,
-        s.theme_class,
-        s.hub_url,
-        s.capsule_url,
-        s.exam_summary_ar,
-        s.is_coming_soon,
-        s.sort_order,
-        COUNT(e.id)::int AS exam_count
-      FROM subjects s
-      LEFT JOIN exams e ON e.subject_id = s.id AND e.is_published = true
-      GROUP BY s.id
-      ORDER BY s.sort_order ASC, s.id ASC
-    `;
+    const [terms, subjects, annRows] = await Promise.all([
+      sql`
+        SELECT id, slug, year_number, term_number, title_ar, short_label_ar, is_archived, is_default, sort_order
+        FROM academic_terms
+        ORDER BY sort_order ASC, year_number DESC, term_number DESC
+      `,
+      sql`
+        SELECT
+          s.id,
+          s.term_id,
+          s.slug,
+          s.title_ar,
+          s.icon_class,
+          s.theme_class,
+          s.hub_url,
+          s.capsule_url,
+          s.exam_summary_ar,
+          s.is_coming_soon,
+          s.sort_order,
+          COUNT(e.id)::int AS exam_count
+        FROM subjects s
+        LEFT JOIN exams e ON e.subject_id = s.id AND e.is_published = true
+        GROUP BY s.id
+        ORDER BY s.sort_order ASC, s.id ASC
+      `,
+      sql`
+        SELECT setting_value FROM site_settings WHERE setting_key = 'announcement' LIMIT 1
+      `.catch(() => [])
+    ]);
 
     const byTerm = new Map();
     for (const s of subjects) {
@@ -50,8 +54,9 @@ export default async function handler(req, res) {
       subjects: byTerm.get(t.id) || []
     }));
 
-    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-    return res.status(200).json({ terms: payload });
+    const announcement = annRows?.[0]?.setting_value || { enabled: false, text: '', type: 'info' };
+    res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=120');
+    return res.status(200).json({ terms: payload, announcement });
   } catch (err) {
     console.error('catalog error:', err?.message || err);
     return res.status(500).json({ error: 'Failed to load catalog' });
