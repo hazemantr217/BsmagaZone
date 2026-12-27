@@ -878,6 +878,22 @@ export default async function handler(req, res) {
         `;
         return res.status(200).json({ ok: true, value: val });
       }
+      if (key === 'tg_config') {
+        const val = {
+          delete_service_messages: body?.value?.delete_service_messages !== false,
+          invite_ttl_minutes: Math.max(5, Math.min(1440, Math.floor(Number(body?.value?.invite_ttl_minutes) || 15))),
+          web_daily_limit: Math.max(5, Math.min(200, Math.floor(Number(body?.value?.web_daily_limit) || 30))),
+          require_name_web: Boolean(body?.value?.require_name_web),
+          welcome_text: String(body?.value?.welcome_text || '').trim().slice(0, 1000) ||
+            'أهلاً بك في بوت تفعيل المذكرات 🛡️\n\nأرسل كود التفعيل المطبوع على المذكرة (حروف فقط كابيتال أو سمول، بدون شرطات — مثال: KRMFHTNP) ليتم توليد رابط دخول خاص بك لمرة واحدة فقط.'
+        };
+        await sql`
+          INSERT INTO site_settings (setting_key, setting_value, updated_at)
+          VALUES ('tg_config', ${JSON.stringify(val)}::jsonb, now())
+          ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value, updated_at = now()
+        `;
+        return res.status(200).json({ ok: true, value: val });
+      }
       return res.status(400).json({ error: 'مفتاح الإعدادات غير معروف.' });
     }
 
@@ -905,9 +921,9 @@ export default async function handler(req, res) {
       return res.status(200).json({ report: rows[0] });
     }
 
-    // 9. LIBRARY / SIMO TELEGRAM ONE-TIME ACCESS CODES
+    // 9. TELEGRAM BOT & MULTI-LIBRARY ONE-TIME ACCESS CODES
     if (action === 'tg_overview' && req.method === 'GET') {
-      const [statsRows, channelsRows, eventsRows] = await Promise.all([
+      const [statsRows, channelsRows, eventsRows, cfgRows] = await Promise.all([
         sql`
           SELECT
             (SELECT COUNT(*)::int FROM tg_access_codes) AS total,
@@ -936,13 +952,23 @@ export default async function handler(req, res) {
           LEFT JOIN tg_channels c ON c.id = e.channel_id
           ORDER BY e.created_at DESC
           LIMIT 60
-        `
+        `,
+        sql`SELECT setting_value FROM site_settings WHERE setting_key = 'tg_config' LIMIT 1`.catch(() => [])
       ]);
+      const defaultCfg = {
+        delete_service_messages: true,
+        invite_ttl_minutes: 15,
+        web_daily_limit: 30,
+        require_name_web: false,
+        welcome_text: 'أهلاً بك في بوت تفعيل المذكرات 🛡️\n\nأرسل كود التفعيل المطبوع على المذكرة (حروف فقط كابيتال أو سمول، بدون شرطات — مثال: KRMFHTNP) ليتم توليد رابط دخول خاص بك لمرة واحدة فقط.'
+      };
+      const tgConfig = { ...defaultCfg, ...(cfgRows?.[0]?.setting_value || {}) };
       const botUsername = String(process.env.TELEGRAM_BOT_USERNAME || '').replace(/^@/, '').trim();
       return res.status(200).json({
         stats: statsRows[0],
         channels: channelsRows,
         events: eventsRows,
+        config: tgConfig,
         bot: {
           tokenConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN),
           botUsername: botUsername || null,

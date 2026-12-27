@@ -2,8 +2,33 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 
 const CAIRO_TZ = 'Africa/Cairo';
-const INVITE_TTL_SECONDS = 15 * 60; // 15 minutes to open the single-use invite
-const WEB_REDEEM_MAX_PER_DAY = 30;
+const DEFAULT_TG_CONFIG = {
+  delete_service_messages: true,
+  invite_ttl_minutes: 15,
+  web_daily_limit: 30,
+  require_name_web: false,
+  welcome_text: 'أهلاً بك في بوت تفعيل المذكرات 🛡️\n\nأرسل كود التفعيل المطبوع على المذكرة (حروف فقط كابيتال أو سمول، بدون شرطات — مثال: KRMFHTNP) ليتم توليد رابط دخول خاص بك لمرة واحدة فقط.'
+};
+let _tgCfgCache = { value: DEFAULT_TG_CONFIG, expiresAt: 0 };
+
+async function loadTgConfig(sql) {
+  if (Date.now() < _tgCfgCache.expiresAt) return _tgCfgCache.value;
+  try {
+    const rows = await sql`SELECT setting_value FROM site_settings WHERE setting_key = 'tg_config' LIMIT 1`;
+    const v = rows?.[0]?.setting_value || {};
+    const merged = {
+      delete_service_messages: v.delete_service_messages !== false,
+      invite_ttl_minutes: Math.max(5, Math.min(1440, Math.floor(Number(v.invite_ttl_minutes) || 15))),
+      web_daily_limit: Math.max(5, Math.min(200, Math.floor(Number(v.web_daily_limit) || 30))),
+      require_name_web: Boolean(v.require_name_web),
+      welcome_text: String(v.welcome_text || '').trim() || DEFAULT_TG_CONFIG.welcome_text
+    };
+    _tgCfgCache = { value: merged, expiresAt: Date.now() + 30000 };
+    return merged;
+  } catch {
+    return DEFAULT_TG_CONFIG;
+  }
+}
 
 function getCairoDay(now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {
@@ -189,8 +214,11 @@ async function handleBotUpdate(sql, update) {
   const msg = update?.message;
   if (!msg || !msg.chat) return;
 
-  // Auto-delete "joined" / "left" service messages in Groups & Supergroups
+  const tgCfg = await loadTgConfig(sql);
+
+  // Auto-delete "joined" / "left" service messages in Groups & Supergroups (configurable in Dashboard)
   if (
+    tgCfg.delete_service_messages &&
     (msg.chat.type === 'group' || msg.chat.type === 'supergroup') &&
     (msg.new_chat_members || msg.left_chat_member)
   ) {
@@ -211,10 +239,7 @@ async function handleBotUpdate(sql, update) {
   const text = String(msg.text || '').trim();
 
   if (!text || text === '/help' || text === '/start') {
-    await sendReply(
-      chatId,
-      'أهلاً بك في بوت تفعيل مذكرات بصمجة زون والمكتبة 🛡️\n\nأرسل كود التفعيل المكتوب على المذكرة أو الاستيكر (حروف فقط كابيتال أو سمول، بدون شرطات — مثال: KRMFHTNP) ليتم توليد رابط دخول خاص بك لمرة واحدة فقط.'
-    );
+    await sendReply(chatId, tgCfg.welcome_text);
     return;
   }
 
@@ -341,7 +366,8 @@ async function handleBotUpdate(sql, update) {
   }
 
   try {
-    const expireDate = Math.floor(Date.now() / 1000) + INVITE_TTL_SECONDS;
+    const ttlMinutes = tgCfg.invite_ttl_minutes || 15;
+    const expireDate = Math.floor(Date.now() / 1000) + ttlMinutes * 60;
     const inviteParams = {
       chat_id: row.tg_chat_id,
       name: `${candidate.slice(0, 20)}-${fromId || 'u'}`,
@@ -367,7 +393,7 @@ async function handleBotUpdate(sql, update) {
 
     await sendReply(
       chatId,
-      `✅ تم تفعيل كودك بنجاح!\n\nالمادة: ${row.channel_title_ar}\nهذا الرابط مخصّص لحسابك فقط ويعمل لمرة واحدة خلال 15 دقيقة:\n${invite.invite_link}\n\n${row.use_join_request ? '🔒 عند الضغط على طلب الانضمام سيقبله البوت تلقائياً لحسابك فقط.' : '⚠️ لا تشارك الرابط لأنه ينتهي فور أول دخول.'}`,
+      `✅ تم تفعيل كودك بنجاح!\n\nالمادة: ${row.channel_title_ar}\nهذا الرابط مخصّص لحسابك فقط ويعمل لمرة واحدة خلال ${ttlMinutes} دقيقة:\n${invite.invite_link}\n\n${row.use_join_request ? '🔒 عند الضغط على طلب الانضمام سيقبله البوت تلقائياً لحسابك فقط.' : '⚠️ لا تشارك الرابط لأنه ينتهي فور أول دخول.'}`,
       {
         inline_keyboard: [[{ text: 'دخول القناة الآن', url: invite.invite_link }]]
       }
@@ -401,12 +427,18 @@ export default async function handler(req, res) {
 
   // Public health endpoint (boolean flags ONLY — never secrets)
   if (req.method === 'GET' && action === 'health') {
+    let requireNameWeb = false;
+    if (process.env.DATABASE_URL) {
+      const cfg = await loadTgConfig(neon(process.env.DATABASE_URL));
+      requireNameWeb = Boolean(cfg.require_name_web);
+    }
     return res.status(200).json({
       ok: true,
       botTokenConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN),
       botUsernameConfigured: Boolean(botUsername),
       webhookSecretConfigured: Boolean(process.env.TELEGRAM_WEBHOOK_SECRET),
-      botUsername: botUsername || null
+      botUsername: botUsername || null,
+      requireNameWeb
     });
   }
 
@@ -428,6 +460,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'بيانات غير صالحة.' });
     }
 
+    const tgCfg = await loadTgConfig(sql);
     // Rate limit web attempts per IP per Cairo day to stop brute forcing codes
     const ipHash = createHash('sha256').update(`tgw:${getClientIp(req)}`).digest('hex').slice(0, 24);
     const dayKey = getCairoDay();
@@ -438,7 +471,7 @@ export default async function handler(req, res) {
         ON CONFLICT (bucket_key, day_key) DO UPDATE SET
           request_count = ai_rate_limits.request_count + 1,
           updated_at = now()
-        WHERE ai_rate_limits.request_count < ${WEB_REDEEM_MAX_PER_DAY}
+        WHERE ai_rate_limits.request_count < ${tgCfg.web_daily_limit}
         RETURNING request_count
       `;
       if (!rl.length) {
@@ -523,17 +556,18 @@ export default async function handler(req, res) {
       });
     }
 
-    // Demo channel (or bot not wired yet): require student name & perform REAL atomic lock in Neon!
-    if (!studentName || studentName.length < 2) {
+    // Demo channel (or bot not wired yet): atomic lock in Neon!
+    if (tgCfg.require_name_web && (!studentName || studentName.length < 2)) {
       return res.status(400).json({ error: 'يرجى كتابة اسم الطالب لإتمام التفعيل التجريبي.' });
     }
+    const finalName = studentName || 'طالب تجريبي';
 
-    const expireAt = new Date(Date.now() + INVITE_TTL_SECONDS * 1000).toISOString();
+    const expireAt = new Date(Date.now() + (tgCfg.invite_ttl_minutes || 15) * 60 * 1000).toISOString();
     const demoInvite = `DEMO://telegram-single-use/${code}`;
     const claimed = await sql`
       UPDATE tg_access_codes
       SET status = 'used',
-          student_name = ${studentName},
+          student_name = ${finalName},
           student_phone = ${studentPhone || null},
           invite_link = ${demoInvite},
           invite_expires_at = ${expireAt}::timestamptz,

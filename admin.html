@@ -51,15 +51,20 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        html { overflow-x: hidden; }
+        html { overflow-x: clip; }
         body {
             font-family: 'Cairo', system-ui, sans-serif;
             background: var(--bg);
             color: var(--text);
             min-height: 100vh;
             line-height: 1.55;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
+        /* Sleek custom scrollbars */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.48); }
 
         :focus-visible {
             outline: 2.5px solid #fb923c;
@@ -154,30 +159,42 @@
 
         .admin-shell {
             display: grid;
-            grid-template-columns: 256px minmax(0, 1fr);
+            grid-template-columns: 232px minmax(0, 1fr);
             min-height: 100vh;
+            align-items: start;
         }
 
         .sidebar {
             background: var(--surface);
             border-left: 1px solid var(--border);
-            padding: 1.15rem 0.9rem;
+            padding: 1rem 0.75rem;
             display: flex;
             flex-direction: column;
-            gap: 0.35rem;
+            gap: 0.28rem;
             position: sticky;
             top: 0;
             height: 100vh;
+            max-height: 100vh;
             overflow-y: auto;
+            align-self: start;
+        }
+
+        .nav-group-lbl {
+            font-size: 0.69rem;
+            font-weight: 800;
+            color: var(--muted);
+            opacity: 0.72;
+            padding: 0.65rem 0.65rem 0.25rem;
+            letter-spacing: 0.02em;
         }
 
         .brand-row {
             display: flex;
             align-items: center;
             gap: 0.65rem;
-            padding: 0.4rem 0.5rem 1rem;
+            padding: 0.35rem 0.45rem 0.85rem;
             border-bottom: 1px solid var(--border);
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.35rem;
         }
 
         .brand-row i {
@@ -242,7 +259,7 @@
             gap: 0.4rem;
         }
 
-        .main-col { padding: 1.25rem 1.5rem 2.5rem; min-width: 0; }
+        .main-col { padding: 0 1.4rem 2.5rem; min-width: 0; }
 
         .topbar {
             display: flex;
@@ -250,11 +267,20 @@
             justify-content: space-between;
             gap: 0.8rem;
             flex-wrap: wrap;
-            margin-bottom: 1.25rem;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            padding: 0.95rem 0 0.85rem;
+            margin-bottom: 1rem;
+            background: rgba(11, 14, 20, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
         }
+        body.light-mode .topbar { background: rgba(241, 245, 249, 0.9); }
 
-        .topbar h2 { font-size: 1.35rem; font-weight: 800; }
-        .topbar-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        .topbar h2 { font-size: 1.25rem; font-weight: 800; }
+        .topbar-actions { display: none; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
 
         /* Buttons (WCAG AA contrast!) */
         .btn {
@@ -416,16 +442,141 @@
 
         /* Tables */
         .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .table-scroll-box {
+            width: 100%;
+            max-height: 60vh;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
         table.data-table { width: 100%; border-collapse: collapse; min-width: 580px; }
+        table.data-table.compact-desktop { min-width: 0; table-layout: auto; }
         table.data-table th, table.data-table td {
-            padding: 0.68rem 0.7rem;
+            padding: 0.62rem 0.65rem;
             border-bottom: 1px solid var(--border);
             text-align: right;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             vertical-align: middle;
         }
-        table.data-table th { color: var(--muted); font-weight: 700; background: var(--surface-2); }
+        table.data-table th {
+            color: var(--muted);
+            font-weight: 700;
+            background: var(--surface-2);
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+        table.data-table tr:last-child td { border-bottom: none; }
         table.data-table tr:hover td { background: rgba(148, 163, 184, 0.06); }
+
+        /* Library Command Center components */
+        .bot-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.7rem;
+            flex-wrap: wrap;
+            padding: 0.78rem 1rem;
+        }
+        .bot-strip-info { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; font-size: 0.84rem; }
+        .bot-strip-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+
+        .ch-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 0.9rem;
+        }
+        .ch-card {
+            background: var(--surface-2);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 0.7rem 0.8rem;
+            cursor: pointer;
+            text-align: right;
+            transition: border-color 0.15s, background 0.15s, transform 0.12s;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            min-width: 0;
+        }
+        .ch-card:hover { border-color: rgba(249, 115, 22, 0.55); }
+        .ch-card.active {
+            border-color: var(--accent);
+            background: rgba(194, 65, 12, 0.12);
+        }
+        body.light-mode .ch-card.active { background: #fff7ed; }
+        .ch-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; }
+        .ch-card-title { font-size: 0.86rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ch-card-meta { font-size: 0.75rem; color: var(--muted); display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+        .ch-card-actions { display: flex; gap: 0.2rem; align-items: center; flex-shrink: 0; }
+        .icon-micro {
+            width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
+            background: var(--surface); color: var(--muted); cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem;
+        }
+        .icon-micro:hover { color: var(--text); border-color: var(--input-border); }
+        .icon-micro.danger:hover { color: var(--danger-text); border-color: rgba(239,68,68,0.45); }
+
+        .chip-row { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+        .filter-chip {
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.34rem 0.72rem;
+            border-radius: 999px;
+            cursor: pointer;
+            min-height: 34px;
+            transition: 0.14s ease;
+        }
+        .filter-chip:hover { color: var(--text); }
+        .filter-chip.active {
+            background: rgba(194, 65, 12, 0.2);
+            border-color: rgba(249, 115, 22, 0.55);
+            color: var(--accent);
+        }
+        body.light-mode .filter-chip.active { background: #fff7ed; color: #9a3412; border-color: #fb923c; }
+
+        .table-action-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            padding: 0.58rem 0.75rem;
+            margin-bottom: 0.5rem;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.81rem;
+        }
+        .code-copy-inline {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-weight: 800;
+            font-size: 0.86rem;
+            letter-spacing: 0.04em;
+            color: var(--text);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            text-align: left;
+        }
+        .code-copy-inline:hover { color: var(--accent); text-decoration: underline; }
+        .pager-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.7rem;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
 
         .pill {
             display: inline-flex;
@@ -533,10 +684,13 @@
                 gap: 0.4rem;
                 padding: 0.65rem;
             }
-            .brand-row, .sidebar-footer { display: none; }
+            .brand-row, .sidebar-footer, .nav-group-lbl { display: none; }
+            .topbar-actions { display: flex; }
             .nav-item { width: auto; white-space: nowrap; flex-shrink: 0; padding: 0.5rem 0.78rem; font-size: 0.83rem; }
-            .main-col { padding: 1rem; }
+            .main-col { padding: 0 0.85rem 2rem; }
+            .topbar { padding: 0.75rem 0 0.7rem; }
             .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            table.data-table.compact-desktop { min-width: 560px; }
         }
 
         @media (max-width: 768px) {
@@ -604,9 +758,11 @@
                         <small>لوحة الإدارة</small>
                     </div>
                 </div>
+                <div class="nav-group-lbl">الإدارة العامة</div>
                 <button type="button" class="nav-item active" data-tab="overview" onclick="switchTab('overview')">
                     <span class="nav-lbl"><i class="fas fa-chart-pie"></i> نظرة عامة</span>
                 </button>
+                <div class="nav-group-lbl">المحتوى التعليمي</div>
                 <button type="button" class="nav-item" data-tab="catalog" onclick="switchTab('catalog')">
                     <span class="nav-lbl"><i class="fas fa-layer-group"></i> المواد والأرشيف</span>
                 </button>
@@ -616,21 +772,25 @@
                 <button type="button" class="nav-item" data-tab="flashcards" onclick="switchTab('flashcards')">
                     <span class="nav-lbl"><i class="fas fa-bolt"></i> البطاقات السريعة</span>
                 </button>
-                <button type="button" class="nav-item" data-tab="ai" onclick="switchTab('ai')">
-                    <span class="nav-lbl"><i class="fas fa-robot"></i> الذكاء والإعدادات</span>
-                </button>
                 <button type="button" class="nav-item" data-tab="reports" onclick="switchTab('reports')">
                     <span class="nav-lbl"><i class="fas fa-flag"></i> بلاغات الطلاب</span>
                     <span class="badge-count" id="nav-reports-badge" style="display:none;">0</span>
                 </button>
+                <div class="nav-group-lbl">التليجرام والإعدادات</div>
                 <button type="button" class="nav-item" data-tab="library" onclick="switchTab('library')">
-                    <span class="nav-lbl"><i class="fas fa-qrcode"></i> أكواد المكتبة</span>
+                    <span class="nav-lbl"><i class="fas fa-qrcode"></i> أكواد التليجرام</span>
                     <span class="badge-count" id="nav-tg-badge" style="display:none;">0</span>
                 </button>
+                <button type="button" class="nav-item" data-tab="ai" onclick="switchTab('ai')">
+                    <span class="nav-lbl"><i class="fas fa-sliders-h"></i> الإعدادات والذكاء</span>
+                </button>
                 <div class="sidebar-footer">
+                    <div style="font-size:0.72rem;color:var(--muted);padding:0 0.2rem 0.25rem;">بصمجة زون — لوحة التحكم</div>
                     <a href="index.html" target="_blank" rel="noopener" class="btn btn-sm"><i class="fas fa-external-link-alt"></i> فتح المنصة</a>
-                    <button type="button" class="btn btn-sm" onclick="toggleTheme()"><i class="fas fa-adjust"></i> تبديل المظهر</button>
-                    <button type="button" class="btn btn-sm btn-danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> خروج</button>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.35rem;">
+                        <button type="button" class="btn btn-sm" onclick="toggleTheme()" title="تبديل المظهر"><i class="fas fa-adjust"></i> المظهر</button>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="logout()" title="خروج"><i class="fas fa-sign-out-alt"></i> خروج</button>
+                    </div>
                 </div>
             </aside>
 
@@ -846,60 +1006,108 @@
                     </div>
                 </section>
 
-                <!-- TAB 7: LIBRARY / SIMO ANTI-FRAUD QR CODES -->
+                <!-- TAB 7: TELEGRAM BOT & MULTI-LIBRARY ONE-TIME CODES -->
                 <section class="tab-pane" id="tab-library">
-                    <div class="panel" id="tg-bot-banner" style="padding:1rem 1.2rem;"></div>
+                    <div class="panel bot-strip" id="tg-bot-banner"></div>
+
+                    <div class="panel" id="tg-settings-panel" style="display:none;">
+                        <div class="panel-head">
+                            <h3><i class="fas fa-cog"></i> إعدادات بوت تليجرام والتفعيل</h3>
+                            <button type="button" class="btn btn-sm" onclick="toggleTgSettings()"><i class="fas fa-times"></i> إغلاق</button>
+                        </div>
+                        <div id="tg-cfg-err" class="form-err" role="alert" style="margin-top:0;margin-bottom:0.85rem;"></div>
+                        <form id="tg-cfg-form" novalidate>
+                            <div class="grid-2" style="gap:0.85rem;margin-bottom:0.65rem;">
+                                <label class="toggle-row" style="margin:0;">
+                                    <input type="checkbox" id="tg-cfg-del-svc">
+                                    <span>حذف رسائل «انضم / غادر» تلقائياً في الجروبات</span>
+                                </label>
+                                <label class="toggle-row" style="margin:0;">
+                                    <input type="checkbox" id="tg-cfg-req-name">
+                                    <span>إلزام الطالب بكتابة اسمه في صفحة الموقع</span>
+                                </label>
+                            </div>
+                            <div class="grid-2" style="gap:0.85rem;">
+                                <div class="field">
+                                    <label for="tg-cfg-ttl">صلاحية رابط الدعوة الخاص (بالدقائق: 5–1440)</label>
+                                    <input type="number" id="tg-cfg-ttl" class="input" dir="ltr" min="5" max="1440" value="15">
+                                </div>
+                                <div class="field">
+                                    <label for="tg-cfg-limit">الحد اليومي لمحاولات الويب لكل جهاز (5–200)</label>
+                                    <input type="number" id="tg-cfg-limit" class="input" dir="ltr" min="5" max="200" value="30">
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="tg-cfg-welcome">رسالة الترحيب في البوت (عند إرسال /start)</label>
+                                <textarea id="tg-cfg-welcome" class="input" rows="3"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="tg-cfg-save-btn"><i class="fas fa-save"></i> حفظ إعدادات البوت</button>
+                        </form>
+                    </div>
 
                     <div class="kpi-grid" id="tg-kpis"></div>
 
+                    <!-- UNIFIED CHANNELS + CODES WORKSPACE -->
                     <div class="panel">
                         <div class="panel-head">
-                            <h3><i class="fas fa-book-open"></i> القنوات والجروبات المربوطة بالبوت</h3>
-                            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                                <a href="verify.html" target="_blank" rel="noopener" class="btn btn-sm"><i class="fas fa-external-link-alt"></i> صفحة التحقق (Demo)</a>
+                            <h3><i class="fas fa-qrcode"></i> القنوات وأكواد التفعيل</h3>
+                            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                                <button type="button" class="btn btn-sm btn-primary" id="tg-gen-btn" onclick="openTgBatchModal()"><i class="fas fa-magic"></i> توليد دفعة</button>
+                                <button type="button" class="btn btn-sm" onclick="openCoverQrModal()"><i class="fas fa-book"></i> QR الغلاف</button>
+                                <button type="button" class="btn btn-sm" onclick="printTgQrStickers()"><i class="fas fa-print"></i> ملصقات A4</button>
+                                <button type="button" class="btn btn-sm" onclick="exportTgCodesCsv()"><i class="fas fa-file-csv"></i> CSV</button>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+                            <span style="font-size:0.79rem;color:var(--muted);">اضغط على أي قناة لتصفية أكوادها مباشرة — أي قناة/جروب تضيف فيها البوت تظهر تلقائياً هنا.</span>
+                            <button type="button" class="btn btn-sm" onclick="openTgChannelModal()"><i class="fas fa-plus"></i> إضافة قناة / مكتبة</button>
+                        </div>
+                        <div class="ch-cards-grid" id="tg-channel-cards"></div>
+
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.65rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+                            <div class="chip-row" id="tg-status-chips" role="tablist" aria-label="تصفية حسب حالة الكود">
+                                <button type="button" class="filter-chip active" data-st="" onclick="setTgStatusFilter('')">الكل</button>
+                                <button type="button" class="filter-chip" data-st="unused" onclick="setTgStatusFilter('unused')">جاهز للبيع</button>
+                                <button type="button" class="filter-chip" data-st="used" onclick="setTgStatusFilter('used')">مُفعّل</button>
+                                <button type="button" class="filter-chip" data-st="revoked" onclick="setTgStatusFilter('revoked')">ملغي</button>
+                            </div>
+                            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;flex:1;justify-content:flex-end;min-width:240px;">
+                                <select id="tg-qr-mode" class="input" style="max-width:210px;padding:0.42rem 0.65rem;font-size:0.8rem;" aria-label="وجهة كود QR">
+                                    <option value="verify">QR ← صفحة التفعيل</option>
+                                    <option value="bot">QR ← البوت مباشرة</option>
+                                </select>
+                                <input type="search" id="tg-filter-search" class="input" style="max-width:230px;padding:0.42rem 0.65rem;font-size:0.82rem;" placeholder="ابحث بالكود أو الاسم..." oninput="debouncedLoadTgCodes()">
+                            </div>
+                        </div>
+
+                        <div class="table-action-bar" id="tg-table-bar">
+                            <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+                                <strong id="tg-codes-summary">جاري التحميل...</strong>
+                                <select id="tg-page-size" class="input" style="width:auto;padding:0.25rem 0.5rem;font-size:0.78rem;" onchange="tgPage=1;renderTgCodesPage()" aria-label="عدد الصفوف في الصفحة">
+                                    <option value="30">30 / صفحة</option>
+                                    <option value="100">100 / صفحة</option>
+                                    <option value="9999">عرض الكل</option>
+                                </select>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
                                 <button type="button" class="btn btn-sm" onclick="loadLibraryTab()"><i class="fas fa-sync"></i> تحديث</button>
-                                <button type="button" class="btn btn-sm btn-primary" onclick="openTgChannelModal()"><i class="fas fa-plus"></i> إضافة يدوياً</button>
+                                <button type="button" class="btn btn-sm btn-danger" id="tg-del-all-btn" onclick="openBulkDeleteCodesModal()"><i class="fas fa-trash-alt"></i> حذف الأكواد</button>
                             </div>
                         </div>
-                        <p style="font-size:0.8rem;color:var(--muted);margin:-0.35rem 0 0.85rem;">
-                            ✨ عند إضافة البوت <strong>@copyright2027_bot</strong> كمشرف في أي قناة أو جروب جديد على تليجرام (مكتبة المنقذ، سيمو، أو أي جهة أخرى)، سيظهر هنا تلقائياً فوراً لتوليد أكواد له.
-                        </p>
-                        <div class="table-wrap" id="tg-channels-table"></div>
+
+                        <input type="hidden" id="tg-filter-channel" value="">
+                        <input type="hidden" id="tg-filter-status" value="">
+
+                        <div id="tg-codes-table"></div>
+                        <div class="pager-bar" id="tg-pager"></div>
                     </div>
 
-                    <div class="panel">
-                        <div class="panel-head">
-                            <h3><i class="fas fa-qrcode"></i> أكواد التفعيل الفردية (استخدام واحد فقط)</h3>
-                            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                                <button type="button" class="btn btn-sm btn-primary" id="tg-gen-btn" onclick="openTgBatchModal()"><i class="fas fa-magic"></i> توليد دفعة أكواد</button>
-                                <button type="button" class="btn btn-sm" onclick="openCoverQrModal()"><i class="fas fa-book"></i> QR غلاف المذكرة</button>
-                                <button type="button" class="btn btn-sm" onclick="printTgQrStickers()"><i class="fas fa-print"></i> طباعة ملصقات QR (A4)</button>
-                                <button type="button" class="btn btn-sm" onclick="exportTgCodesCsv()"><i class="fas fa-file-csv"></i> تصدير CSV</button>
-                                <button type="button" class="btn btn-sm btn-danger" id="tg-del-all-btn" onclick="openBulkDeleteCodesModal()"><i class="fas fa-trash-alt"></i> حذف كل الأكواد</button>
-                            </div>
-                        </div>
-                        <div class="toolbar" style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.9rem;">
-                            <select id="tg-qr-mode" class="input" style="max-width:250px;" aria-label="وجهة كود QR" title="اختر أين يذهب الطالب عند مسح الـ QR">
-                                <option value="verify">وجهة QR: صفحة التفعيل (الموقع)</option>
-                                <option value="bot">وجهة QR: بوت تليجرام مباشرة</option>
-                            </select>
-                            <select id="tg-filter-channel" class="input" style="max-width:240px;" onchange="loadTgCodes()" aria-label="تصفية حسب المذكرة"></select>
-                            <select id="tg-filter-status" class="input" style="max-width:170px;" onchange="loadTgCodes()" aria-label="تصفية حسب الحالة">
-                                <option value="">كل الحالات</option>
-                                <option value="unused">غير مستخدمة</option>
-                                <option value="used">مُفعّلة (مستخدمة)</option>
-                                <option value="revoked">ملغاة</option>
-                            </select>
-                            <input type="search" id="tg-filter-search" class="input" style="flex:1;min-width:180px;" placeholder="ابحث بالكود أو الاسم أو الهاتف أو الدفعة..." onkeydown="if(event.key==='Enter')loadTgCodes()">
-                            <button type="button" class="btn btn-sm" onclick="loadTgCodes()"><i class="fas fa-search"></i> بحث</button>
-                        </div>
-                        <div class="table-wrap" id="tg-codes-table"></div>
-                    </div>
-
+                    <!-- AUDIT LOG -->
                     <div class="panel">
                         <div class="panel-head">
                             <h3><i class="fas fa-shield-alt"></i> سجل الرقابة ومحاولات التزوير والتكرار</h3>
-                            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
                                 <button type="button" class="btn btn-sm" onclick="loadLibraryTab()"><i class="fas fa-sync"></i> تحديث</button>
                                 <button type="button" class="btn btn-sm" id="tg-events-toggle-btn" onclick="toggleTgEventsVisibility()"><i class="fas fa-eye-slash"></i> إخفاء السجل</button>
                                 <button type="button" class="btn btn-sm btn-danger" onclick="clearTgEvents()"><i class="fas fa-trash-alt"></i> حذف السجل</button>
@@ -950,6 +1158,8 @@
         let tgChannels = [];
         let tgCodes = [];
         let tgBotInfo = {};
+        let tgPage = 1;
+        let _tgSearchTimer = null;
         let confirmResolver = null;
         let lastTab = 'overview';
 
@@ -1104,9 +1314,9 @@
             catalog: 'المواد والأرشيف',
             exams: 'الامتحانات والأسئلة',
             flashcards: 'البطاقات السريعة',
-            ai: 'الذكاء الاصطناعي والإعدادات',
+            ai: 'الإعدادات والذكاء الاصطناعي',
             reports: 'بلاغات الطلاب',
-            library: 'أكواد المكتبات والقنوات'
+            library: 'أكواد التليجرام والمكتبات'
         };
 
         async function switchTab(tab) {
@@ -2049,7 +2259,7 @@
             } catch (err) { toast('⚠️ ' + err.message, true); }
         }
 
-        // TAB 7: LIBRARY / SIMO ANTI-FRAUD QR CODES
+        // TAB 7: TELEGRAM BOT & MULTI-LIBRARY ONE-TIME CODES
         const TG_EVENT_META = {
             activated: ['تفعيل حقيقي', 'pill-green'],
             demo_activated: ['تفعيل تجريبي', 'pill-blue'],
@@ -2132,15 +2342,31 @@
             return qr.createSvgTag({ cellSize, margin, scalable: true });
         }
 
+        function toggleTgSettings() {
+            const p = document.getElementById('tg-settings-panel');
+            if (!p) return;
+            p.style.display = p.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function fillTgSettingsForm(cfg) {
+            if (!cfg) return;
+            document.getElementById('tg-cfg-del-svc').checked = cfg.delete_service_messages !== false;
+            document.getElementById('tg-cfg-req-name').checked = Boolean(cfg.require_name_web);
+            document.getElementById('tg-cfg-ttl').value = cfg.invite_ttl_minutes || 15;
+            document.getElementById('tg-cfg-limit').value = cfg.web_daily_limit || 30;
+            document.getElementById('tg-cfg-welcome').value = cfg.welcome_text || '';
+        }
+
         async function loadLibraryTab() {
             document.getElementById('tg-kpis').innerHTML = skeletonHtml(2);
-            document.getElementById('tg-channels-table').innerHTML = skeletonHtml(2);
+            document.getElementById('tg-channel-cards').innerHTML = skeletonHtml(1);
             document.getElementById('tg-events-table').innerHTML = skeletonHtml(2);
             try {
                 const d = await api('tg_overview');
                 const st = d.stats || {};
                 tgChannels = d.channels || [];
                 tgBotInfo = d.bot || {};
+                fillTgSettingsForm(d.config);
 
                 const alerts = Number(st.fraud_alerts || 0);
                 const navBadge = document.getElementById('nav-tg-badge');
@@ -2149,31 +2375,33 @@
                     navBadge.textContent = alerts;
                 }
 
-                // Bot connection banner
+                // Slim Bot Status Strip
                 const banner = document.getElementById('tg-bot-banner');
                 const tOk = tgBotInfo.tokenConfigured;
                 const uOk = Boolean(tgBotInfo.botUsername);
                 const sOk = tgBotInfo.webhookSecretConfigured;
                 banner.innerHTML = `
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.8rem;flex-wrap:wrap;">
-                        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:0.86rem;">
-                            <strong><i class="fab fa-telegram-plane"></i> حالة بوت تليجرام:</strong>
-                            <span class="pill ${tOk ? 'pill-green' : 'pill-gold'}">${tOk ? 'التوكن مربوط' : 'وضع عرض تجريبي (لم يُضف التوكن بعد)'}</span>
-                            <span class="pill ${uOk ? 'pill-blue' : 'pill-orange'}">${uOk ? '@' + esc(tgBotInfo.botUsername) : 'TELEGRAM_BOT_USERNAME غير مضاف'}</span>
-                            <span class="pill ${sOk ? 'pill-green' : 'pill-gold'}">${sOk ? 'حماية Webhook مفعّلة' : 'Webhook Secret اختياري'}</span>
-                        </div>
-                        <button type="button" class="btn btn-sm ${tOk ? 'btn-primary' : ''}" ${tOk ? '' : 'disabled title="أضف TELEGRAM_BOT_TOKEN في متغيرات البيئة على Vercel أولاً"'} onclick="activateTgWebhook(this)">
-                            <i class="fas fa-plug"></i> تفعيل Webhook تلقائياً
+                    <div class="bot-strip-info">
+                        <strong><i class="fab fa-telegram-plane"></i> البوت:</strong>
+                        <span class="pill ${tOk ? 'pill-green' : 'pill-gold'}">${tOk ? 'متصل وجاهز' : 'وضع تجريبي'}</span>
+                        <span class="pill ${uOk ? 'pill-blue' : 'pill-orange'}">${uOk ? '@' + esc(tgBotInfo.botUsername) : 'Username غير مضاف'}</span>
+                        <span class="pill ${sOk ? 'pill-green' : 'pill-gold'}">${sOk ? 'Webhook محمي' : 'بدون سر'}</span>
+                    </div>
+                    <div class="bot-strip-actions">
+                        <button type="button" class="btn btn-sm" onclick="toggleTgSettings()"><i class="fas fa-cog"></i> إعدادات البوت</button>
+                        <a href="verify.html" target="_blank" rel="noopener" class="btn btn-sm"><i class="fas fa-external-link-alt"></i> صفحة التفعيل</a>
+                        <button type="button" class="btn btn-sm ${tOk ? 'btn-primary' : ''}" ${tOk ? '' : 'disabled title="أضف TELEGRAM_BOT_TOKEN في Vercel أولاً"'} onclick="activateTgWebhook(this)">
+                            <i class="fas fa-plug"></i> ربط Webhook
                         </button>
                     </div>
                 `;
 
                 // KPIs
                 const kpis = [
-                    ['fa-qrcode', 'var(--info-soft)', 'var(--info-text)', st.total || 0, 'إجمالي الأكواد المطبوعة'],
-                    ['fa-ticket-alt', 'rgba(249,115,22,.18)', '#fb923c', st.unused || 0, 'أكواد جاهزة للبيع'],
-                    ['fa-user-check', 'var(--success-soft)', 'var(--success-text)', `${st.used || 0}`, `مفعّلة (${st.joined || 0} دخل القناة)`],
-                    ['fa-exclamation-triangle', 'var(--danger-soft)', 'var(--danger-text)', st.fraud_alerts || 0, `محاولات تزوير / تكرار (${st.invalid_attempts || 0} خاطئة)`]
+                    ['fa-qrcode', 'var(--info-soft)', 'var(--info-text)', st.total || 0, 'إجمالي الأكواد'],
+                    ['fa-ticket-alt', 'rgba(249,115,22,.18)', '#fb923c', st.unused || 0, 'جاهز للبيع'],
+                    ['fa-user-check', 'var(--success-soft)', 'var(--success-text)', `${st.used || 0}`, `مفعّل (${st.joined || 0} انضم)`],
+                    ['fa-exclamation-triangle', 'var(--danger-soft)', 'var(--danger-text)', st.fraud_alerts || 0, `تكرار/تزوير (${st.invalid_attempts || 0} خاطئ)`]
                 ];
                 document.getElementById('tg-kpis').innerHTML = kpis.map(([icon, bg, fg, val, lbl]) => `
                     <div class="kpi-card">
@@ -2182,41 +2410,15 @@
                     </div>
                 `).join('');
 
-                // Channels table
-                const chBox = document.getElementById('tg-channels-table');
-                chBox.innerHTML = tgChannels.length ? `<table class="data-table">
-                    <thead><tr><th>المذكرة / القناة</th><th>الوضع</th><th>حماية Join Request</th><th>الأكواد</th><th>إجراءات</th></tr></thead>
-                    <tbody>${tgChannels.map(c => {
-                        const typeLabel = c.chat_type === 'supergroup' ? 'سوبر جروب' : (c.chat_type === 'group' ? 'جروب' : 'قناة');
-                        return `<tr>
-                        <td>
-                            <strong>${esc(c.title_ar)}</strong>
-                            ${c.library_name ? `<span class="pill pill-orange" style="margin-right:0.35rem;">${esc(c.library_name)}</span>` : ''}
-                            <div style="font-size:0.78rem;color:var(--muted);" dir="ltr">${esc(c.slug)}${c.chat_id ? ' • ' + esc(c.chat_id) : ''}</div>
-                        </td>
-                        <td><span class="pill pill-blue">${typeLabel}</span> <span class="pill ${c.is_demo || !c.chat_id ? 'pill-gold' : 'pill-green'}">${c.is_demo || !c.chat_id ? 'تجريبي' : 'مربوط فعلياً'}</span> ${!c.is_active ? '<span class="pill pill-red">معطّلة</span>' : ''}</td>
-                        <td><span class="pill ${c.use_join_request ? 'pill-blue' : 'pill-orange'}">${c.use_join_request ? 'مفعّلة' : 'رابط مباشر'}</span></td>
-                        <td style="white-space:nowrap;">${c.unused_codes} جاهز / ${c.used_codes} مفعّل / ${c.revoked_codes} ملغي</td>
-                        <td style="white-space:nowrap;">
-                            <button type="button" class="btn btn-sm btn-primary" onclick="openTgBatchModal(${c.id})"><i class="fas fa-plus"></i> دفعة</button>
-                            <button type="button" class="btn btn-sm" onclick="openTgChannelModal(${c.id})" aria-label="تعديل القناة"><i class="fas fa-edit"></i></button>
-                            <button type="button" class="btn btn-sm btn-danger" onclick="deleteTgChannel(${c.id})" aria-label="حذف القناة"><i class="fas fa-trash"></i></button>
-                        </td>
-                    </tr>`;
-                    }).join('')}</tbody></table>` : emptyBoxHtml('fa-book-open', 'لا توجد قنوات أو جروبات بعد.', '<button type="button" class="btn btn-sm btn-primary" onclick="openTgChannelModal()"><i class="fas fa-plus"></i> إضافة أول قناة</button>');
-
-                // Update channel filter dropdown
-                const sel = document.getElementById('tg-filter-channel');
-                const prev = sel.value;
-                sel.innerHTML = `<option value="">كل المذكرات (${tgChannels.length})</option>` + tgChannels.map(c => `<option value="${c.id}">${esc(c.title_ar)}</option>`).join('');
-                if (prev && tgChannels.some(c => String(c.id) === prev)) sel.value = prev;
+                // Interactive Channel Cards Strip
+                renderTgChannelCards(st);
                 document.getElementById('tg-gen-btn').disabled = tgChannels.length === 0;
 
-                // Events table
+                // Audit log table
                 const evs = d.events || [];
                 const evBox = document.getElementById('tg-events-table');
-                evBox.innerHTML = evs.length ? `<table class="data-table">
-                    <thead><tr><th>الحدث</th><th>الكود</th><th>المذكرة</th><th>الحساب / الطالب</th><th>الوقت</th></tr></thead>
+                evBox.innerHTML = evs.length ? `<table class="data-table compact-desktop">
+                    <thead><tr><th>الحدث</th><th>الكود</th><th>القناة</th><th>الحساب / الطالب</th><th>الوقت</th></tr></thead>
                     <tbody>${evs.map(e => {
                         const meta = TG_EVENT_META[e.event_type] || [e.event_type, 'pill-blue'];
                         const who = [e.tg_username ? '@' + e.tg_username : '', e.details?.student_name || '', e.tg_user_id ? 'ID:' + e.tg_user_id : ''].filter(Boolean).join(' • ') || '—';
@@ -2225,15 +2427,85 @@
                             <td dir="ltr" style="font-family:monospace;font-weight:700;">${esc(e.raw_code || '—')}</td>
                             <td>${esc(e.channel_title_ar || '—')}</td>
                             <td>${esc(who)}</td>
-                            <td style="white-space:nowrap;font-size:0.8rem;color:var(--muted);">${esc(new Date(e.created_at).toLocaleString('ar-EG'))}</td>
+                            <td style="white-space:nowrap;font-size:0.79rem;color:var(--muted);">${esc(new Date(e.created_at).toLocaleString('ar-EG'))}</td>
                         </tr>`;
                     }).join('')}</tbody></table>` : emptyBoxHtml('fa-shield-alt', 'لا توجد أحداث أو محاولات مسجلة بعد.');
 
                 await loadTgCodes();
                 applyTgEventsVisibility();
             } catch (err) {
-                document.getElementById('tg-channels-table').innerHTML = errorBoxHtml(err.message, 'loadLibraryTab()');
+                document.getElementById('tg-channel-cards').innerHTML = errorBoxHtml(err.message, 'loadLibraryTab()');
             }
+        }
+
+        function renderTgChannelCards(stats = {}) {
+            const box = document.getElementById('tg-channel-cards');
+            const selected = document.getElementById('tg-filter-channel').value || '';
+            const totalAll = tgChannels.reduce((acc, c) => acc + (c.total_codes || 0), 0);
+            const unusedAll = tgChannels.reduce((acc, c) => acc + (c.unused_codes || 0), 0);
+
+            if (!tgChannels.length) {
+                box.innerHTML = emptyBoxHtml('fa-book-open', 'لا توجد قنوات أو جروبات بعد — أضف البوت كمشرف أو أضف قناة يدوياً.', 'إضافة قناة / مكتبة', 'openTgChannelModal()');
+                return;
+            }
+
+            const allCard = `
+                <div class="ch-card ${selected === '' ? 'active' : ''}" role="button" tabindex="0" onclick="selectTgChannelCard('')" onkeydown="if(event.key==='Enter'||event.key===' ')selectTgChannelCard('')">
+                    <div class="ch-card-top">
+                        <span class="pill pill-blue"><i class="fas fa-layer-group"></i> كل القنوات</span>
+                        <span style="font-size:0.74rem;color:var(--muted);">${tgChannels.length}</span>
+                    </div>
+                    <div class="ch-card-title">عرض جميع الأكواد</div>
+                    <div class="ch-card-meta"><span>${unusedAll} جاهز</span><span>•</span><span>${totalAll} إجمالي</span></div>
+                </div>
+            `;
+
+            const cards = tgChannels.map(c => {
+                const typeLabel = c.chat_type === 'supergroup' ? 'سوبر جروب' : (c.chat_type === 'group' ? 'جروب' : 'قناة');
+                const isActive = String(c.id) === selected;
+                return `
+                    <div class="ch-card ${isActive ? 'active' : ''}" role="button" tabindex="0" onclick="selectTgChannelCard('${c.id}')" onkeydown="if(event.key==='Enter'||event.key===' ')selectTgChannelCard('${c.id}')">
+                        <div class="ch-card-top">
+                            <div style="display:flex;gap:0.25rem;flex-wrap:wrap;min-width:0;">
+                                <span class="pill ${c.is_demo || !c.chat_id ? 'pill-gold' : 'pill-green'}">${typeLabel}</span>
+                                ${c.library_name ? `<span class="pill pill-orange">${esc(c.library_name)}</span>` : ''}
+                            </div>
+                            <div class="ch-card-actions" onclick="event.stopPropagation()">
+                                <button type="button" class="icon-micro" onclick="openTgBatchModal(${c.id})" title="توليد دفعة لهذه القناة" aria-label="توليد دفعة"><i class="fas fa-plus"></i></button>
+                                <button type="button" class="icon-micro" onclick="openTgChannelModal(${c.id})" title="تعديل القناة" aria-label="تعديل القناة"><i class="fas fa-edit"></i></button>
+                                <button type="button" class="icon-micro danger" onclick="deleteTgChannel(${c.id})" title="حذف القناة" aria-label="حذف القناة"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                        <div class="ch-card-title" title="${esc(c.title_ar)}">${esc(c.title_ar)}</div>
+                        <div class="ch-card-meta">
+                            <span>${c.unused_codes} جاهز</span><span>•</span>
+                            <span>${c.used_codes} مفعّل</span>
+                            ${!c.is_active ? '<span class="pill pill-red">معطّلة</span>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            box.innerHTML = allCard + cards;
+        }
+
+        function selectTgChannelCard(chId) {
+            document.getElementById('tg-filter-channel').value = chId;
+            tgPage = 1;
+            renderTgChannelCards();
+            loadTgCodes();
+        }
+
+        function setTgStatusFilter(st) {
+            document.getElementById('tg-filter-status').value = st;
+            document.querySelectorAll('#tg-status-chips .filter-chip').forEach(b => b.classList.toggle('active', b.dataset.st === st));
+            tgPage = 1;
+            loadTgCodes();
+        }
+
+        function debouncedLoadTgCodes() {
+            clearTimeout(_tgSearchTimer);
+            _tgSearchTimer = setTimeout(() => { tgPage = 1; loadTgCodes(); }, 250);
         }
 
         function applyTgEventsVisibility() {
@@ -2279,30 +2551,87 @@
             try {
                 const d = await api('tg_codes', { query: qs.toString() ? '&' + qs.toString() : '' });
                 tgCodes = d.codes || [];
-                box.innerHTML = tgCodes.length ? `<table class="data-table">
-                    <thead><tr><th>الكود</th><th>المذكرة / الدفعة</th><th>الحالة</th><th>الطالب</th><th>محاولات مرفوضة</th><th>إجراءات</th></tr></thead>
-                    <tbody>${tgCodes.map(c => {
-                        const stPill = c.status === 'unused' ? ['جاهز للبيع', 'pill-green'] : (c.status === 'used' ? ['مُفعّل', 'pill-blue'] : ['ملغي', 'pill-red']);
-                        const student = [c.student_name, c.student_phone, c.used_by_username ? '@' + c.used_by_username : ''].filter(Boolean).join(' • ') || '—';
-                        return `<tr>
-                            <td dir="ltr" style="font-family:monospace;font-weight:800;white-space:nowrap;">${esc(c.code)}</td>
-                            <td>${esc(c.channel_title_ar)}<div style="font-size:0.77rem;color:var(--muted);">${esc(c.batch_label || '—')}</div></td>
-                            <td><span class="pill ${stPill[1]}">${stPill[0]}</span></td>
-                            <td>${esc(student)}</td>
-                            <td>${c.failed_attempts > 0 ? `<span class="pill pill-red">${c.failed_attempts} محاولة</span>` : '<span style="color:var(--muted);">0</span>'}</td>
-                            <td style="white-space:nowrap;">
-                                <button type="button" class="btn btn-sm" onclick="viewSingleQr(${c.id})" title="عرض QR" aria-label="عرض QR"><i class="fas fa-qrcode"></i></button>
-                                <button type="button" class="btn btn-sm" onclick="copyCodeLink(${c.id})" title="نسخ رابط التفعيل" aria-label="نسخ رابط التفعيل"><i class="fas fa-copy"></i></button>
-                                ${c.status === 'unused'
-                                    ? `<button type="button" class="btn btn-sm btn-danger" onclick="setTgCodeStatus(${c.id}, 'revoked', false)" title="إلغاء الكود">إلغاء</button>`
-                                    : `<button type="button" class="btn btn-sm" onclick="setTgCodeStatus(${c.id}, 'unused', true)" title="إعادة تعيين الكود ليصبح جاهزاً">تصفير</button>`}
-                                <button type="button" class="btn btn-sm btn-danger" onclick="deleteTgCode(${c.id})" title="حذف الكود" aria-label="حذف الكود"><i class="fas fa-trash"></i></button>
-                            </td>
-                        </tr>`;
-                    }).join('')}</tbody></table>` : emptyBoxHtml('fa-qrcode', 'لا توجد أكواد مطابقة حالياً.', '<button type="button" class="btn btn-sm btn-primary" onclick="openTgBatchModal()"><i class="fas fa-magic"></i> توليد أول دفعة أكواد</button>');
+                renderTgCodesPage();
             } catch (err) {
+                document.getElementById('tg-codes-summary').textContent = 'خطأ في التحميل';
+                document.getElementById('tg-pager').innerHTML = '';
                 box.innerHTML = errorBoxHtml(err.message, 'loadTgCodes()');
             }
+        }
+
+        function renderTgCodesPage() {
+            const box = document.getElementById('tg-codes-table');
+            const summaryEl = document.getElementById('tg-codes-summary');
+            const pagerEl = document.getElementById('tg-pager');
+            const delBtn = document.getElementById('tg-del-all-btn');
+            const hasFilter = Boolean(document.getElementById('tg-filter-channel').value || document.getElementById('tg-filter-status').value || document.getElementById('tg-filter-search').value.trim());
+
+            const total = tgCodes.length;
+            if (delBtn) {
+                delBtn.innerHTML = hasFilter
+                    ? `<i class="fas fa-trash-alt"></i> حذف المصفّاة (${total})`
+                    : `<i class="fas fa-trash-alt"></i> حذف الكل (${total})`;
+                delBtn.disabled = total === 0;
+            }
+
+            if (!total) {
+                summaryEl.textContent = '0 كود';
+                pagerEl.innerHTML = '';
+                box.innerHTML = emptyBoxHtml('fa-qrcode', 'لا توجد أكواد مطابقة حالياً.', 'توليد أول دفعة أكواد', 'openTgBatchModal()');
+                return;
+            }
+
+            const pageSize = Math.max(1, Number(document.getElementById('tg-page-size')?.value) || 30);
+            const totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (tgPage > totalPages) tgPage = totalPages;
+            if (tgPage < 1) tgPage = 1;
+            const start = (tgPage - 1) * pageSize;
+            const slice = tgCodes.slice(start, start + pageSize);
+
+            summaryEl.textContent = `يعرض ${start + 1}–${start + slice.length} من ${total} كود`;
+
+            box.innerHTML = `<div class="table-scroll-box"><table class="data-table compact-desktop">
+                <thead><tr>
+                    <th>الكود والدفعة</th>
+                    <th>القناة / المكتبة</th>
+                    <th>الحالة</th>
+                    <th>الطالب</th>
+                    <th style="width:165px;">إجراءات</th>
+                </tr></thead>
+                <tbody>${slice.map(c => {
+                    const stPill = c.status === 'unused' ? ['جاهز للبيع', 'pill-green'] : (c.status === 'used' ? ['مُفعّل', 'pill-blue'] : ['ملغي', 'pill-red']);
+                    const student = [c.student_name, c.student_phone, c.used_by_username ? '@' + c.used_by_username : ''].filter(Boolean).join(' • ') || '—';
+                    return `<tr>
+                        <td>
+                            <button type="button" class="code-copy-inline" dir="ltr" onclick="copyCodeLink('${esc(c.id)}')" title="اضغط لنسخ رابط التفعيل">${esc(c.code)}</button>
+                            <div style="font-size:0.73rem;color:var(--muted);">${esc(c.batch_label || '—')}</div>
+                        </td>
+                        <td>
+                            <div style="font-weight:700;font-size:0.82rem;line-height:1.35;">${esc(c.channel_title_ar)}</div>
+                        </td>
+                        <td style="white-space:nowrap;">
+                            <span class="pill ${stPill[1]}">${stPill[0]}</span>
+                            ${c.failed_attempts > 0 ? `<span class="pill pill-red" style="margin-top:2px;">${c.failed_attempts} تكرار</span>` : ''}
+                        </td>
+                        <td style="font-size:0.8rem;color:var(--muted);max-width:150px;overflow:hidden;text-overflow:ellipsis;">${esc(student)}</td>
+                        <td style="white-space:nowrap;">
+                            <button type="button" class="btn btn-sm" style="padding:0.28rem 0.48rem;min-height:32px;" onclick="viewSingleQr('${esc(c.id)}')" title="عرض QR" aria-label="عرض QR"><i class="fas fa-qrcode"></i></button>
+                            <button type="button" class="btn btn-sm" style="padding:0.28rem 0.48rem;min-height:32px;" onclick="copyCodeLink('${esc(c.id)}')" title="نسخ الرابط" aria-label="نسخ رابط التفعيل"><i class="fas fa-copy"></i></button>
+                            ${c.status === 'unused'
+                                ? `<button type="button" class="btn btn-sm btn-danger" style="padding:0.28rem 0.48rem;min-height:32px;font-size:0.74rem;" onclick="setTgCodeStatus('${esc(c.id)}', 'revoked', false)" title="إلغاء الكود">إلغاء</button>`
+                                : `<button type="button" class="btn btn-sm" style="padding:0.28rem 0.48rem;min-height:32px;font-size:0.74rem;" onclick="setTgCodeStatus('${esc(c.id)}', 'unused', true)" title="تصفير الكود">تصفير</button>`}
+                            <button type="button" class="btn btn-sm btn-danger" style="padding:0.28rem 0.48rem;min-height:32px;" onclick="deleteTgCode('${esc(c.id)}')" title="حذف الكود" aria-label="حذف الكود"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('')}</tbody></table></div>`;
+
+            pagerEl.innerHTML = totalPages > 1 ? `
+                <span>صفحة ${tgPage} من ${totalPages}</span>
+                <div style="display:flex;gap:0.4rem;">
+                    <button type="button" class="btn btn-sm" ${tgPage <= 1 ? 'disabled' : ''} onclick="tgPage--;renderTgCodesPage()">السابق</button>
+                    <button type="button" class="btn btn-sm" ${tgPage >= totalPages ? 'disabled' : ''} onclick="tgPage++;renderTgCodesPage()">التالي</button>
+                </div>
+            ` : `<span>الإجمالي: ${total} كود</span>`;
         }
 
         function openTgChannelModal(id = null) {
@@ -2321,7 +2650,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="field"><label for="tg-ch-slug">المعرّف الإنجليزي (Slug)</label><input id="tg-ch-slug" name="slug" class="input" dir="ltr" value="${esc(c?.slug || '')}" placeholder="simo-y4-groups-2027"></div>
+                    <div class="field"><label for="tg-ch-slug">المعرّف الإنجليزي (Slug)</label><input id="tg-ch-slug" name="slug" class="input" dir="ltr" value="${esc(c?.slug || '')}" placeholder="library-y4-groups"></div>
                     <div class="field"><label for="tg-ch-id">معرّف قناة تليجرام (Chat ID — اختياري الآن)</label><input id="tg-ch-id" name="chat_id" class="input" dir="ltr" value="${esc(c?.chat_id || '')}" placeholder="-1001234567890"></div>
                     <div class="field"><label for="tg-ch-desc">وصف مختصر</label><input id="tg-ch-desc" name="description" class="input" value="${esc(c?.description || '')}"></div>
                     <div style="display:flex;gap:1rem;flex-wrap:wrap;margin:0.75rem 0 1rem;">
@@ -2495,11 +2824,10 @@
         }
 
         function openBulkDeleteCodesModal() {
-            const chSel = document.getElementById('tg-filter-channel');
-            const stSel = document.getElementById('tg-filter-status');
-            const chId = chSel?.value || '';
-            const chName = chId ? (chSel.options[chSel.selectedIndex]?.text || '') : '';
-            const status = stSel?.value || '';
+            const chId = document.getElementById('tg-filter-channel')?.value || '';
+            const chObj = chId ? tgChannels.find(c => String(c.id) === String(chId)) : null;
+            const chName = chObj?.title_ar || '';
+            const status = document.getElementById('tg-filter-status')?.value || '';
             const search = document.getElementById('tg-filter-search')?.value.trim() || '';
             const hasFilter = Boolean(chId || status || search);
 
@@ -2626,6 +2954,34 @@
                 setBusy(btn, false);
             }
         }
+
+        document.getElementById('tg-cfg-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showErr('tg-cfg-err', '');
+            const btn = document.getElementById('tg-cfg-save-btn');
+            setBusy(btn, true, 'جاري الحفظ...');
+            try {
+                await api('save_settings', {
+                    method: 'POST',
+                    body: {
+                        key: 'tg_config',
+                        value: {
+                            delete_service_messages: document.getElementById('tg-cfg-del-svc').checked,
+                            require_name_web: document.getElementById('tg-cfg-req-name').checked,
+                            invite_ttl_minutes: Number(document.getElementById('tg-cfg-ttl').value) || 15,
+                            web_daily_limit: Number(document.getElementById('tg-cfg-limit').value) || 30,
+                            welcome_text: document.getElementById('tg-cfg-welcome').value
+                        }
+                    }
+                });
+                toast('✅ تم حفظ إعدادات بوت تليجرام بنجاح');
+                document.getElementById('tg-settings-panel').style.display = 'none';
+            } catch (err) {
+                showErr('tg-cfg-err', err.message);
+            } finally {
+                setBusy(btn, false);
+            }
+        });
 
         // BOOTSTRAP
         document.getElementById('login-form').addEventListener('submit', async (e) => {

@@ -297,7 +297,7 @@
                     <small style="display:block;margin-top:0.3rem;font-size:0.78rem;color:var(--muted);">يقبل الحروف الكابيتال أو السمول بدون أي فواصل أو شرطات.</small>
                 </div>
                 <div class="field">
-                    <label for="v-name">اسم الطالب ثلاثياً</label>
+                    <label for="v-name" id="v-name-label">اسم الطالب (اختياري)</label>
                     <input id="v-name" name="student_name" class="input" placeholder="مثال: أحمد محمد علي" autocomplete="name">
                 </div>
                 <div class="field">
@@ -322,6 +322,7 @@
 
     <script>
         let countdownTimer = null;
+        let requireNameWeb = false;
 
         function esc(v) {
             return String(v ?? '')
@@ -389,7 +390,7 @@
                 document.getElementById('v-code').focus();
                 return;
             }
-            if (!student_name || student_name.length < 2) {
+            if (requireNameWeb && (!student_name || student_name.length < 2)) {
                 showErr('يرجى كتابة اسم الطالب لإتمام التحقق.');
                 document.getElementById('v-name').focus();
                 return;
@@ -458,11 +459,20 @@
             }
         });
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             if (localStorage.getItem('exam_theme') === 'light-mode') document.body.classList.add('light-mode');
             const params = new URLSearchParams(window.location.search);
             const pre = params.get('code');
             if (pre) document.getElementById('v-code').value = pre.toUpperCase();
+            try {
+                const r = await fetch('/api/telegram?action=health');
+                if (r.ok) {
+                    const h = await r.json();
+                    requireNameWeb = Boolean(h.requireNameWeb);
+                    const lbl = document.getElementById('v-name-label');
+                    if (lbl) lbl.textContent = requireNameWeb ? 'اسم الطالب ثلاثياً' : 'اسم الطالب (اختياري)';
+                }
+            } catch {}
         });
     </script>
 </body>
