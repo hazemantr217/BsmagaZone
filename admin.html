@@ -1306,6 +1306,21 @@
                 <!-- TAB 1: OVERVIEW -->
                 <section class="tab-pane active" id="tab-overview">
                     <div class="kpi-grid" id="overview-kpis"></div>
+
+                    <div class="panel" id="ga-panel">
+                        <div class="panel-head">
+                            <h3 style="flex-wrap:wrap;"><i class="fas fa-chart-line"></i> إحصائيات الزوار (Google Analytics) <span id="ga-status-dot" class="status-dot warn" style="font-size:0.74rem;font-weight:700;">جاري الفحص...</span></h3>
+                            <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+                                <div class="chip-row" id="ga-range-chips" role="group" aria-label="فترة الإحصائيات">
+                                    <button type="button" class="filter-chip active" data-days="7" onclick="setGaDays(7)">7 أيام</button>
+                                    <button type="button" class="filter-chip" data-days="30" onclick="setGaDays(30)">30 يوم</button>
+                                </div>
+                                <button type="button" class="btn btn-sm" onclick="loadGaStats(true)" aria-label="تحديث إحصائيات الزوار"><i class="fas fa-sync"></i></button>
+                            </div>
+                        </div>
+                        <div id="ga-body"></div>
+                    </div>
+
                     <div class="grid-2">
                         <div class="panel">
                             <div class="panel-head"><h3><i class="fas fa-chart-bar"></i> نشاط الذكاء الاصطناعي (آخر 7 أيام)</h3></div>
@@ -2080,7 +2095,7 @@
             document.getElementById('page-title').textContent = TITLES[tab] || tab;
             showErr('settings-error', '');
             try {
-                if (tab === 'overview') await loadOverview();
+                if (tab === 'overview') { await loadOverview(); loadGaStats(); }
                 if (tab === 'catalog') { await loadTerms(); await loadSubjects(); }
                 if (tab === 'exams') { await loadExamsTab(); }
                 if (tab === 'flashcards') { await loadFlashcardsTab(); }
@@ -2090,6 +2105,95 @@
             } catch (err) {
                 toast('⚠️ ' + err.message, true);
                 if (tab === 'ai') showErr('settings-error', err.message);
+            }
+        }
+
+        let gaDays = 7;
+        function setGaDays(d) {
+            gaDays = d === 30 ? 30 : 7;
+            document.querySelectorAll('#ga-range-chips .filter-chip').forEach(b => b.classList.toggle('active', Number(b.dataset.days) === gaDays));
+            loadGaStats();
+        }
+        async function loadGaStats() {
+            const dot = document.getElementById('ga-status-dot');
+            const body = document.getElementById('ga-body');
+            if (!body) return;
+            body.innerHTML = skeletonHtml(2);
+            try {
+                const d = await api(`ga_stats&days=${gaDays}`);
+                if (!d.configured) {
+                    if (dot) { dot.className = 'status-dot warn'; dot.textContent = 'بانتظار المفتاح'; }
+                    body.innerHTML = `<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:0.4rem 0;font-size:0.84rem;color:var(--muted);line-height:1.7;">
+                        <div style="min-width:0;flex:1;">
+                            <div style="color:var(--text);font-weight:700;margin-bottom:0.25rem;">رقم الخاصية مربوط جاهز (${d.propertyId ? `<code dir="ltr">${esc(d.propertyId)}</code>` : 'غير مضاف'}) — متبقي فقط مفتاح القراءة</div>
+                            <div>أضف متغير <code>GA4_SERVICE_ACCOUNT_JSON</code> (نوع Secret) في Vercel بعد تفعيل <strong>Google Analytics Data API</strong> وإضافة إيميل الحساب كـ <strong>Viewer</strong> داخل GA4، وستظهر الإحصائيات هنا تلقائياً.</div>
+                            ${d.error ? `<div style="color:var(--danger-text);margin-top:0.35rem;">${esc(d.error)}</div>` : ''}
+                        </div>
+                        <a href="https://analytics.google.com/" target="_blank" rel="noopener" class="btn btn-sm"><i class="fas fa-external-link-alt"></i> فتح GA4</a>
+                    </div>`;
+                    return;
+                }
+                if (d.error) {
+                    if (dot) { dot.className = 'status-dot bad'; dot.textContent = 'خطأ في الربط'; }
+                    body.innerHTML = errorBoxHtml(d.error, 'loadGaStats()');
+                    return;
+                }
+                if (dot) { dot.className = 'status-dot ok'; dot.textContent = `${d.realtimeUsers || 0} نشط الآن`; }
+                const tot = d.totals || {};
+                const kpis = [
+                    ['نشط الآن (آخر 30د)', d.realtimeUsers || 0, 'Realtime'],
+                    [`مستخدمون (${gaDays} يوم)`, tot.users || 0, 'مستخدمون نشطون'],
+                    [`المشاهدات (${gaDays} يوم)`, tot.views || 0, 'زيارات الصفحات'],
+                    [`الجلسات (${gaDays} يوم)`, tot.sessions || 0, 'إجمالي الجلسات']
+                ];
+                const daily = d.daily || [];
+                const maxV = Math.max(1, ...daily.map(x => Number(x.views) || 0));
+                const slot = 100 / Math.max(1, daily.length);
+                const bw = Math.min(7.5, slot * 0.62);
+                const step = daily.length > 10 ? 5 : 1;
+                const chartHtml = `<svg viewBox="0 0 100 46" style="width:100%;height:150px;display:block;" role="img" aria-label="رسم بياني لمشاهدات الزوار">
+                    <line x1="0" y1="38" x2="100" y2="38" stroke="var(--border)" stroke-width="0.45"/>
+                    ${daily.map((r, i) => {
+                        const v = Number(r.views) || 0;
+                        const h = Math.max(0.8, (v / maxV) * 30);
+                        const cx = i * slot + slot / 2;
+                        return `<rect x="${(cx - bw / 2).toFixed(2)}" y="${(38 - h).toFixed(2)}" width="${bw.toFixed(2)}" height="${h.toFixed(2)}" rx="1.2" fill="${v > 0 ? 'var(--accent-strong)' : 'var(--border)'}"><title>${esc(r.day)}: ${v} مشاهدة / ${r.users} مستخدم</title></rect>` +
+                               (i % step === 0 || i === daily.length - 1 ? `<text x="${cx.toFixed(2)}" y="44" text-anchor="middle" fill="var(--muted)" font-size="2.6">${esc(String(r.day).slice(5))}</text>` : '');
+                    }).join('')}
+                </svg>`;
+                const pages = d.topPages || [];
+                const pagesHtml = pages.length
+                    ? pages.map(p => `<div style="display:flex;justify-content:space-between;gap:0.6rem;padding:0.42rem 0;border-bottom:1px solid var(--border);font-size:0.81rem;">
+                        <span dir="auto" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(p.path)}">${esc(p.title || p.path)}</span>
+                        <span style="white-space:nowrap;font-variant-numeric:tabular-nums;"><strong>${p.views}</strong> <small style="color:var(--muted);">مشاهدة</small></span>
+                    </div>`).join('')
+                    : '<div style="color:var(--muted);font-size:0.82rem;padding:0.6rem 0;">لا توجد زيارات مسجّلة في هذه الفترة.</div>';
+                const devs = d.devices || [];
+                const devTotal = Math.max(1, devs.reduce((a, b) => a + (Number(b.users) || 0), 0));
+                const devLbl = { mobile: 'موبايل', desktop: 'كمبيوتر', tablet: 'تابلت' };
+                const devHtml = devs.length
+                    ? devs.map(x => {
+                        const pct = Math.round(((Number(x.users) || 0) / devTotal) * 100);
+                        return `<div style="margin-bottom:0.55rem;font-size:0.81rem;">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:0.2rem;"><span>${esc(devLbl[x.device] || x.device)}</span><strong style="font-variant-numeric:tabular-nums;">${pct}% (${x.users})</strong></div>
+                            <div style="height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:var(--accent-strong);border-radius:99px;"></div></div>
+                        </div>`;
+                    }).join('')
+                    : '<div style="color:var(--muted);font-size:0.82rem;">—</div>';
+
+                body.innerHTML = `
+                    <div class="kpi-strip" style="margin-bottom:0.9rem;">
+                        ${kpis.map(([l, v, s]) => `<div class="kpi-quiet"><div class="kpi-quiet-lbl">${esc(l)}</div><div class="kpi-quiet-val">${esc(v)}</div><div class="kpi-quiet-sub">${esc(s)}</div></div>`).join('')}
+                    </div>
+                    <div style="margin-bottom:0.95rem;">${chartHtml}</div>
+                    <div class="grid-2" style="gap:1rem;">
+                        <div><div style="font-size:0.82rem;font-weight:800;margin-bottom:0.4rem;">أكثر الصفحات زيارةً</div>${pagesHtml}</div>
+                        <div><div style="font-size:0.82rem;font-weight:800;margin-bottom:0.5rem;">توزيع الأجهزة</div>${devHtml}</div>
+                    </div>
+                `;
+            } catch (err) {
+                if (dot) { dot.className = 'status-dot bad'; dot.textContent = 'غير متصل'; }
+                body.innerHTML = errorBoxHtml(err.message, 'loadGaStats()');
             }
         }
 
@@ -4063,6 +4167,7 @@
                 document.getElementById('weak-pass-pill').style.display = res.usingInitialEnv ? 'inline-flex' : 'none';
                 showApp();
                 await loadOverview();
+                loadGaStats();
             } catch (err) {
                 showErr('login-err', err.message);
             } finally {
@@ -4098,6 +4203,7 @@
                     document.getElementById('weak-pass-pill').style.display = me.usingInitialEnv ? 'inline-flex' : 'none';
                     showApp();
                     await loadOverview();
+                    loadGaStats();
                 } else {
                     showLogin(!me.configured);
                 }

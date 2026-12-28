@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, createSign, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 
 const SESSION_COOKIE = 'bz_admin';
@@ -1275,6 +1275,196 @@ async function syncCodeRemovalToTelegram(row, { kickMember = false } = {}) {
         return res.status(502).json({ error: `فشل ربط Webhook بتليجرام: ${tgData.description || tgRes.status}` });
       }
       return res.status(200).json({ ok: true, webhookUrl });
+    }
+
+    if (action === 'ga_stats' && req.method === 'GET') {
+      const propertyId = String(process.env.GA4_PROPERTY_ID || '').replace(/[^0-9]/g, '').trim();
+      const saRaw = String(process.env.GA4_SERVICE_ACCOUNT_JSON || '').trim();
+      if (!propertyId || !saRaw) {
+        return res.status(200).json({
+          configured: false,
+          propertyIdConfigured: Boolean(propertyId),
+          serviceAccountConfigured: Boolean(saRaw),
+          propertyId: propertyId || null
+        });
+      }
+
+      const days = Number(req.query?.days) === 30 ? 30 : 7;
+      const cacheKey = `${propertyId}:${days}`;
+      globalThis._bzGaCache = globalThis._bzGaCache || {};
+      const cached = globalThis._bzGaCache[cacheKey];
+      if (cached && cached.expiresAt > Date.now()) {
+        return res.status(200).json({ ...cached.data, cached: true });
+      }
+
+      let sa;
+      try {
+        sa = JSON.parse(saRaw);
+        if (!sa?.client_email || !sa?.private_key) {
+          throw new Error('Missing client_email or private_key');
+        }
+      } catch {
+        return res.status(400).json({
+          configured: false,
+          error: 'صيغة متغير GA4_SERVICE_ACCOUNT_JSON غير صالحة — يجب نسخ محتوى ملف JSON بالكامل.'
+        });
+      }
+
+      const tokenCache = (globalThis._bzGaToken = globalThis._bzGaToken || { token: null, expiresAt: 0, email: '' });
+      let accessToken = tokenCache.email === sa.client_email && tokenCache.token && tokenCache.expiresAt > Date.now()
+        ? tokenCache.token
+        : null;
+
+      if (!accessToken) {
+        const b64u = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+        const nowSec = Math.floor(Date.now() / 1000);
+        const header = b64u({ alg: 'RS256', typ: 'JWT' });
+        const claim = b64u({
+          iss: sa.client_email,
+          scope: 'https://www.googleapis.com/auth/analytics.readonly',
+          aud: sa.token_uri || 'https://oauth2.googleapis.com/token',
+          iat: nowSec,
+          exp: nowSec + 3600
+        });
+        const privateKey = String(sa.private_key).replace(/\\n/g, '\n');
+        const signer = createSign('RSA-SHA256');
+        signer.update(`${header}.${claim}`);
+        signer.end();
+        const sig = signer.sign(privateKey, 'base64url');
+        const assertion = `${header}.${claim}.${sig}`;
+
+        const tkRes = await fetch(sa.token_uri || 'https://oauth2.googleapis.com/token', {
+          method: 'POST',
+          headers: { 'content-type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+            assertion
+          })
+        });
+        const tkData = await tkRes.json().catch(() => ({}));
+        if (!tkRes.ok || !tkData.access_token) {
+          return res.status(502).json({
+            configured: true,
+            error: `تعذر المصادقة مع Google OAuth: ${tkData.error_description || tkData.error || tkRes.status}`
+          });
+        }
+        accessToken = tkData.access_token;
+        tokenCache.token = accessToken;
+        tokenCache.email = sa.client_email;
+        tokenCache.expiresAt = Date.now() + Math.max(60, Number(tkData.expires_in || 3600) - 180) * 1000;
+      }
+
+      const gaHeaders = {
+        Authorization: `Bearer ${accessToken}`,
+        'content-type': 'application/json'
+      };
+      const base = `https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}`;
+      const startDate = `${days - 1}daysAgo`;
+
+      const [rtRes, trendRes, pagesRes, devRes] = await Promise.all([
+        fetch(`${base}:runRealtimeReport`, {
+          method: 'POST',
+          headers: gaHeaders,
+          body: JSON.stringify({ metrics: [{ name: 'activeUsers' }] })
+        }),
+        fetch(`${base}:runReport`, {
+          method: 'POST',
+          headers: gaHeaders,
+          body: JSON.stringify({
+            dateRanges: [{ startDate, endDate: 'today' }],
+            dimensions: [{ name: 'date' }],
+            metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }, { name: 'sessions' }],
+            orderBys: [{ dimension: { dimensionName: 'date' } }]
+          })
+        }),
+        fetch(`${base}:runReport`, {
+          method: 'POST',
+          headers: gaHeaders,
+          body: JSON.stringify({
+            dateRanges: [{ startDate, endDate: 'today' }],
+            dimensions: [{ name: 'pagePath' }, { name: 'pageTitle' }],
+            metrics: [{ name: 'screenPageViews' }, { name: 'activeUsers' }],
+            orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }],
+            limit: 8
+          })
+        }),
+        fetch(`${base}:runReport`, {
+          method: 'POST',
+          headers: gaHeaders,
+          body: JSON.stringify({
+            dateRanges: [{ startDate, endDate: 'today' }],
+            dimensions: [{ name: 'deviceCategory' }],
+            metrics: [{ name: 'activeUsers' }]
+          })
+        })
+      ]);
+
+      if (!trendRes.ok) {
+        const errJson = await trendRes.json().catch(() => ({}));
+        const rawMsg = errJson?.error?.message || `HTTP ${trendRes.status}`;
+        const hint = trendRes.status === 403
+          ? ' — تأكد من تفعيل Google Analytics Data API وإضافة إيميل Service Account بصلاحية Viewer داخل GA4.'
+          : '';
+        return res.status(trendRes.status === 403 ? 403 : 502).json({
+          configured: true,
+          error: `تعذر جلب بيانات GA4: ${rawMsg}${hint}`
+        });
+      }
+
+      const [rtJson, trendJson, pagesJson, devJson] = await Promise.all([
+        rtRes.ok ? rtRes.json().catch(() => ({})) : {},
+        trendRes.json().catch(() => ({})),
+        pagesRes.ok ? pagesRes.json().catch(() => ({})) : {},
+        devRes.ok ? devRes.json().catch(() => ({})) : {}
+      ]);
+
+      const realtimeUsers = Number(rtJson?.rows?.[0]?.metricValues?.[0]?.value || 0);
+      const dayMap = new Map();
+      let totalUsers = 0;
+      let totalViews = 0;
+      let totalSessions = 0;
+      for (const r of trendJson?.rows || []) {
+        const rawD = String(r.dimensionValues?.[0]?.value || '');
+        if (rawD.length === 8) {
+          const iso = `${rawD.slice(0, 4)}-${rawD.slice(4, 6)}-${rawD.slice(6, 8)}`;
+          const u = Number(r.metricValues?.[0]?.value || 0);
+          const v = Number(r.metricValues?.[1]?.value || 0);
+          const s = Number(r.metricValues?.[2]?.value || 0);
+          dayMap.set(iso, { day: iso, users: u, views: v, sessions: s });
+          totalUsers += u;
+          totalViews += v;
+          totalSessions += s;
+        }
+      }
+      const daily = [];
+      for (let i = days - 1; i >= 0; i--) {
+        const iso = getCairoDay(new Date(Date.now() - i * 86400000));
+        daily.push(dayMap.get(iso) || { day: iso, users: 0, views: 0, sessions: 0 });
+      }
+      const topPages = (pagesJson?.rows || []).map((r) => ({
+        path: String(r.dimensionValues?.[0]?.value || '/'),
+        title: String(r.dimensionValues?.[1]?.value || '').slice(0, 80),
+        views: Number(r.metricValues?.[0]?.value || 0),
+        users: Number(r.metricValues?.[1]?.value || 0)
+      }));
+      const devices = (devJson?.rows || []).map((r) => ({
+        device: String(r.dimensionValues?.[0]?.value || 'other'),
+        users: Number(r.metricValues?.[0]?.value || 0)
+      }));
+
+      const data = {
+        configured: true,
+        propertyId,
+        days,
+        realtimeUsers,
+        totals: { users: totalUsers, views: totalViews, sessions: totalSessions },
+        daily,
+        topPages,
+        devices,
+        fetchedAt: new Date().toISOString()
+      };
+      globalThis._bzGaCache[cacheKey] = { data, expiresAt: Date.now() + 5 * 60 * 1000 };
+      return res.status(200).json(data);
     }
 
     return res.status(400).json({ error: `إجراء غير مدعوم: ${action}` });
