@@ -229,51 +229,115 @@
             gap: 0.38rem;
         }
 
-        /* Clean Tonal Nav Pills (Single swipeable strip on mobile!) */
-        .nav-grid-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.36rem;
-            justify-content: center;
+        /* Header Settings Popover Anchor */
+        .settings-anchor {
+            position: relative;
+            flex-shrink: 0;
         }
-        .nav-zone-label {
+        .settings-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 248px;
+            max-width: calc(100vw - 20px);
+            background: var(--cap-surface);
+            border: 1px solid var(--cap-border);
+            border-radius: 14px;
+            padding: 0.68rem;
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
+            z-index: 1500;
+            display: flex;
+            flex-direction: column;
+            gap: 0.48rem;
+            opacity: 0;
+            transform: translateY(-6px) scale(0.97);
+            transform-origin: top left;
+            pointer-events: none;
+            transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .settings-popover.open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        body.light-mode .settings-popover {
+            background: #ffffff;
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+        }
+        body.pro-mode .settings-popover { background: #10242c; }
+        body.contrast-mode .settings-popover { background: #0c0c0c; border-color: #f1c40f; }
+        .pop-row-lbl {
             font-size: 0.68rem;
             font-weight: 800;
             color: var(--cap-muted);
-            text-align: center;
-            margin-bottom: 0.2rem;
-            letter-spacing: 0;
+            padding: 0 2px;
         }
+        .pop-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.38rem;
+        }
+        .pop-pair .ctrl-btn {
+            width: 100%;
+            justify-content: center;
+            min-height: 36px;
+            padding: 0.28rem 0.5rem;
+            font-size: 0.74rem;
+        }
+        .settings-popover .theme-pills {
+            width: 100%;
+            justify-content: space-between;
+        }
+        .settings-popover .theme-dot-btn { flex: 1; }
+
+        /* Neat Brick-Wall Nav Strip + Active Scroll-Spy Highlight */
+        .nav-grid-container {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 0.32rem;
+            width: 100%;
+        }
+        .nav-zone-label { display: none; }
         .nav-pill {
             --p-color: #6366f1;
-            padding: 0.26rem 0.68rem;
-            border-radius: 999px;
-            border: 1px solid color-mix(in srgb, var(--p-color) 32%, transparent);
-            background: color-mix(in srgb, var(--p-color) 11%, transparent);
+            padding: 0.26rem 0.45rem;
+            border-radius: 8px;
+            border: 1px solid color-mix(in srgb, var(--p-color) 28%, transparent);
+            background: color-mix(in srgb, var(--p-color) 9%, transparent);
             color: var(--cap-text);
-            font-size: 0.75rem;
+            font-size: 0.71rem;
             font-weight: 700;
             text-decoration: none;
             white-space: nowrap;
-            flex-shrink: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
             display: inline-flex;
             align-items: center;
-            gap: 0.34rem;
-            transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+            justify-content: center;
+            gap: 0.28rem;
+            transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.15s ease;
         }
         .nav-pill::before {
             content: '';
-            width: 6.5px;
-            height: 6.5px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
             background: var(--p-color);
             flex-shrink: 0;
         }
         .nav-pill:hover {
-            transform: translateY(-1px);
             border-color: var(--p-color);
-            background: color-mix(in srgb, var(--p-color) 20%, transparent);
+            background: color-mix(in srgb, var(--p-color) 18%, transparent);
         }
+        .nav-pill.active {
+            background: var(--p-color);
+            border-color: var(--p-color);
+            color: #ffffff;
+            box-shadow: 0 2px 10px color-mix(in srgb, var(--p-color) 42%, transparent);
+        }
+        .nav-pill.active::before { background: #ffffff; }
+        body.contrast-mode .nav-pill.active { color: #000000; }
+        body.contrast-mode .nav-pill.active::before { background: #000000; }
 
         /* Prominent Labeled Settings Trigger Button */
         .settings-trigger-btn {
@@ -480,12 +544,12 @@
             border: 1px solid var(--cap-border);
             border-top: 3px solid var(--card-accent);
             border-radius: var(--cap-radius);
-            overflow: hidden;
+            overflow: visible;
             box-shadow: var(--cap-shadow);
             display: flex;
             flex-direction: column;
             height: 100%;
-            transition: transform 0.2s ease, border-color 0.2s ease;
+            transition: border-color 0.2s ease;
         }
         .bento-card:hover { transform: translateY(-2px); }
         .bento-card.span-2 { grid-column: span 2; }
@@ -630,17 +694,36 @@
             100% { box-shadow: 0 0 28px rgba(234, 179, 8, 0.34); }
         }
 
-        /* Soft Tonal Card Header (No harsh neon slab!) */
+        /* Sticky Chapter Header so user always sees which capsule they're in */
         .bento-card-header {
-            padding: 0.85rem 1rem;
-            background: color-mix(in srgb, var(--card-accent) 10%, transparent);
+            position: sticky;
+            top: var(--hdr-h, 132px);
+            z-index: 25;
+            padding: 0.82rem 1rem;
+            background: color-mix(in srgb, var(--card-accent) 13%, #1a1d24);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--cap-border);
+            border-radius: calc(var(--cap-radius) - 3px) calc(var(--cap-radius) - 3px) 0 0;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.65rem;
             cursor: pointer;
             user-select: none;
+        }
+        body.light-mode .bento-card-header {
+            background: color-mix(in srgb, var(--card-accent) 10%, #ffffff);
+        }
+        body.pro-mode .bento-card-header {
+            background: color-mix(in srgb, var(--card-accent) 12%, #0f2027);
+        }
+        body.contrast-mode .bento-card-header {
+            background: color-mix(in srgb, var(--card-accent) 16%, #111111);
+        }
+        .bento-card.collapsed .bento-card-header {
+            border-bottom: none;
+            border-radius: calc(var(--cap-radius) - 3px);
         }
         .head-title-group {
             display: flex;
@@ -879,7 +962,12 @@
             .mastery-pill { font-size: 0.7rem; padding: 0.18rem 0.5rem; }
             .mastery-word { display: none; }
             .nav-grid-container {
-                flex-wrap: nowrap;
+                display: grid;
+                grid-template-columns: none;
+                grid-template-rows: repeat(2, auto);
+                grid-auto-flow: column;
+                grid-auto-columns: max-content;
+                gap: 0.3rem;
                 justify-content: flex-start;
                 overflow-x: auto;
                 -webkit-overflow-scrolling: touch;
@@ -887,6 +975,7 @@
                 padding-bottom: 3px;
             }
             .nav-grid-container::-webkit-scrollbar { display: none; }
+            .nav-pill { padding: 0.24rem 0.62rem; font-size: 0.7rem; }
             .header-controls-row {
                 flex-direction: column;
                 align-items: stretch;
@@ -954,57 +1043,54 @@
                     </a>
                     <h1 class="header-title-text"><i class="fas fa-bolt"></i> الممارسة المهنية — أفراد</h1>
                 </div>
-                <button type="button" id="header-toggle-btn" class="settings-trigger-btn" onclick="toggleHdr()" aria-label="الإعدادات والأدوات" aria-expanded="false">
-                    <i class="fas fa-sliders-h"></i>
-                    <span>الإعدادات</span>
-                </button>
+                <div class="settings-anchor" id="settings-anchor">
+                    <button type="button" id="header-toggle-btn" class="settings-trigger-btn" onclick="toggleHdr(undefined, event)" aria-label="الإعدادات" aria-expanded="false" aria-controls="header-collapsible">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>الإعدادات</span>
+                    </button>
+                    <div id="header-collapsible" class="settings-popover" role="menu">
+                        <div class="pop-row-lbl">العرض والمذاكرة</div>
+                        <div class="pop-pair">
+                            <button type="button" class="ctrl-btn" id="expand-toggle-btn" onclick="toggleAllCards()"><i class="fas fa-compress-alt"></i> طي الكل</button>
+                            <button type="button" class="ctrl-btn recall-pill" id="recall-btn" onclick="toggleRecallMode()"><i class="fas fa-eye-slash"></i> اختبر نفسك</button>
+                        </div>
+                        <div class="pop-row-lbl">حفظ وطباعة</div>
+                        <div class="pop-pair">
+                            <button type="button" class="ctrl-btn" id="png-export-btn" onclick="downloadCapsulePng()"><i class="fas fa-download"></i> PNG</button>
+                            <button type="button" class="ctrl-btn" onclick="window.print()"><i class="fas fa-download"></i> PDF</button>
+                        </div>
+                        <div class="pop-row-lbl">المظهر</div>
+                        <div class="theme-pills" role="group" aria-label="اختيار المظهر">
+                            <button type="button" class="theme-dot-btn" data-theme="" onclick="setTheme('')" title="داكن" aria-label="المظهر الداكن"><i class="fas fa-moon"></i></button>
+                            <button type="button" class="theme-dot-btn" data-theme="light-mode" onclick="setTheme('light-mode')" title="فاتح" aria-label="المظهر الفاتح"><i class="fas fa-sun"></i></button>
+                            <button type="button" class="theme-dot-btn" data-theme="pro-mode" onclick="setTheme('pro-mode')" title="Pro" aria-label="المظهر الاحترافي"><i class="fas fa-gem"></i></button>
+                            <button type="button" class="theme-dot-btn" data-theme="contrast-mode" onclick="setTheme('contrast-mode')" title="تباين عالي" aria-label="مظهر التباين العالي"><i class="fas fa-adjust"></i></button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <!-- Always-visible Search + Chapters Strip -->
+            <!-- Always-visible Search + Brick-Wall Scroll-Spy Chapters Strip -->
             <div class="hdr-always-bar">
                 <div class="cap-search-wrap">
                     <i class="fas fa-search"></i>
                     <input type="search" class="cap-search-input" placeholder="ابحث في الكبسولة (الأزمة، المشورة، NASW، عفاف، المعايير)..." oninput="filterCapsule(this.value)">
                 </div>
-                <div class="nav-grid-container">
-                    <a class="nav-pill" style="--p-color:#10b981;" href="#c1">1. الممارسة</a>
+                <div class="nav-grid-container" id="chapter-nav-strip">
+                    <a class="nav-pill active" style="--p-color:#10b981;" href="#c1">1. الممارسة</a>
                     <a class="nav-pill" style="--p-color:#f43f5e;" href="#c2">2. النماذج</a>
                     <a class="nav-pill" style="--p-color:#06b6d4;" href="#c3">3. المهارة</a>
-                    <a class="nav-pill" style="--p-color:#f59e0b;" href="#c4">4. المقابلة والاتصال</a>
+                    <a class="nav-pill" style="--p-color:#f59e0b;" href="#c4">4. المقابلة</a>
                     <a class="nav-pill" style="--p-color:#8b5cf6;" href="#c5">5. التكنولوجيا</a>
                     <a class="nav-pill" style="--p-color:#0ea5e9;" href="#c6">6. المنظمات</a>
-                    <a class="nav-pill" style="--p-color:#f97316;" href="#c7">7. إدارة الأزمات</a>
+                    <a class="nav-pill" style="--p-color:#f97316;" href="#c7">7. الأزمات</a>
                     <a class="nav-pill" style="--p-color:#ec4899;" href="#c8">8. ص149</a>
-                    <a class="nav-pill" style="--p-color:#14b8a6;" href="#c9">9. إدارة الوقت</a>
+                    <a class="nav-pill" style="--p-color:#14b8a6;" href="#c9">9. الوقت</a>
                     <a class="nav-pill" style="--p-color:#6366f1;" href="#c10">10. التقويم</a>
                     <a class="nav-pill" style="--p-color:#eab308;" href="#c11">11. معايير ف6</a>
                     <a class="nav-pill" style="--p-color:#f43f5e;" href="#c12">12. الحالات</a>
                     <a class="nav-pill" style="--p-color:#14b8a6;" href="#c-essay-trainer">13. مدرّب المقالي</a>
                     <a class="nav-pill" style="--p-color:#eab308;" href="#c13">14. شفرات الحل</a>
-                </div>
-            </div>
-
-            <!-- Smooth Collapsible Settings Drawer ONLY -->
-            <div id="header-collapsible" class="header-collapsible">
-                <div class="header-collapsible-inner">
-                    <div class="panel-zone">
-                        <div class="header-controls-row">
-                            <div class="ctrl-group">
-                                <button type="button" class="ctrl-btn" id="expand-toggle-btn" onclick="toggleAllCards()"><i class="fas fa-compress-alt"></i> طي الكل</button>
-                                <button type="button" class="ctrl-btn recall-pill" id="recall-btn" onclick="toggleRecallMode()"><i class="fas fa-eye-slash"></i> اختبر نفسك</button>
-                            </div>
-                            <div class="export-pair">
-                                <button type="button" class="ctrl-btn" id="png-export-btn" onclick="downloadCapsulePng()"><i class="fas fa-download"></i> PNG</button>
-                                <button type="button" class="ctrl-btn" onclick="window.print()"><i class="fas fa-download"></i> PDF</button>
-                            </div>
-                            <div class="theme-pills" role="group" aria-label="اختيار المظهر">
-                                <button type="button" class="theme-dot-btn" data-theme="" onclick="setTheme('')" title="داكن" aria-label="المظهر الداكن"><i class="fas fa-moon"></i></button>
-                                <button type="button" class="theme-dot-btn" data-theme="light-mode" onclick="setTheme('light-mode')" title="فاتح" aria-label="المظهر الفاتح"><i class="fas fa-sun"></i></button>
-                                <button type="button" class="theme-dot-btn" data-theme="pro-mode" onclick="setTheme('pro-mode')" title="Pro" aria-label="المظهر الاحترافي"><i class="fas fa-gem"></i></button>
-                                <button type="button" class="theme-dot-btn" data-theme="contrast-mode" onclick="setTheme('contrast-mode')" title="تباين عالي" aria-label="مظهر التباين العالي"><i class="fas fa-adjust"></i></button>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -1577,19 +1663,59 @@
         function syncPadding() {
             const hdr = document.getElementById('smart-header');
             const area = document.getElementById('content-area');
-            if (hdr && area) area.style.paddingTop = (hdr.offsetHeight + 18) + 'px';
+            if (hdr && area) {
+                const h = hdr.offsetHeight;
+                document.documentElement.style.setProperty('--hdr-h', (h - 1) + 'px');
+                area.style.paddingTop = (h + 14) + 'px';
+            }
         }
         let headerExpanded = false;
         let allExpanded = true;
-        function toggleHdr(force) {
-            const col = document.getElementById('header-collapsible');
+        function toggleHdr(force, ev) {
+            if (ev) ev.stopPropagation();
+            const pop = document.getElementById('header-collapsible');
             const btn = document.getElementById('header-toggle-btn');
             headerExpanded = typeof force === 'boolean' ? force : !headerExpanded;
-            col?.classList.toggle('open', headerExpanded);
+            pop?.classList.toggle('open', headerExpanded);
             btn?.classList.toggle('open', headerExpanded);
             btn?.setAttribute('aria-expanded', String(headerExpanded));
-            syncPadding();
-            setTimeout(syncPadding, 240);
+        }
+        document.addEventListener('click', (e) => {
+            if (!headerExpanded) return;
+            const anchor = document.getElementById('settings-anchor');
+            if (anchor && !anchor.contains(e.target)) toggleHdr(false);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && headerExpanded) toggleHdr(false);
+        });
+
+        // Scroll-Spy: highlight & auto-scroll active chapter pill horizontally
+        let lastActiveId = '';
+        function updateScrollSpy() {
+            const hdrH = (document.getElementById('smart-header')?.offsetHeight || 130) + 32;
+            const cards = document.querySelectorAll('.bento-card:not(.search-hidden)');
+            let activeId = '';
+            for (const c of cards) {
+                const rect = c.getBoundingClientRect();
+                if (rect.top <= hdrH + 40 && rect.bottom > hdrH) {
+                    activeId = c.id;
+                    break;
+                }
+            }
+            if (!activeId && cards.length) {
+                for (const c of cards) {
+                    if (c.getBoundingClientRect().top > 0) { activeId = c.id; break; }
+                }
+            }
+            if (!activeId || activeId === lastActiveId) return;
+            lastActiveId = activeId;
+            document.querySelectorAll('#chapter-nav-strip .nav-pill').forEach(p => {
+                const isAct = p.getAttribute('href') === '#' + activeId;
+                p.classList.toggle('active', isAct);
+                if (isAct && window.innerWidth <= 900) {
+                    p.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
+            });
         }
 
         function loadScriptOnce(src) {
@@ -1700,18 +1826,12 @@
             });
         }
 
-        let lastScroll = 0;
         window.addEventListener('scroll', () => {
             const doc = document.documentElement;
             const pct = (doc.scrollTop / Math.max(1, doc.scrollHeight - doc.clientHeight)) * 100;
             const bar = document.getElementById('cap-read-progress');
             if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
-
-            const st = doc.scrollTop;
-            if (st > lastScroll && st > 160 && headerExpanded) {
-                toggleHdr(false);
-            }
-            lastScroll = Math.max(0, st);
+            updateScrollSpy();
         }, { passive: true });
 
         document.querySelectorAll('.nav-pill').forEach(a => {
