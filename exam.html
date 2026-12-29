@@ -16,7 +16,7 @@
     <link rel="icon" type="image/svg+xml" href="shared/favicon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
-    <link rel="stylesheet" href="shared/styles.css?v=4">
+    <link rel="stylesheet" href="shared/styles.css?v=5">
 </head>
 
 <body>
@@ -187,7 +187,7 @@
 
                 // Load shared/exam.js after questions are ready so initExam runs cleanly
                 const s = document.createElement('script');
-                s.src = 'shared/exam.js';
+                s.src = 'shared/exam.js?v=5';
                 s.onload = () => {
                     if (typeof loadTheme === 'function') loadTheme();
                     document.getElementById('landing-page').style.display = 'none';

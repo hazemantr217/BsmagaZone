@@ -886,27 +886,168 @@ window.showEssayAnswer = function (qId) {
     updateNavigator();
 };
 
-window.reportQuestion = async function (qId) {
-    const qObj = questions.find((x) => x.id === qId);
-    const note = prompt('اكتب باختصار الخطأ أو الملاحظة على هذا السؤال:');
-    if (!note || note.trim().length < 3) return;
-    try {
-        const res = await fetch('/api/report', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                kind: 'report',
-                examSlug: decodeURIComponent(location.pathname.split('/').pop() || '') + (location.search || ''),
-                questionId: qId,
-                questionText: qObj?.text || '',
-                note: note.trim()
-            })
+const BZ_REPORT_WA_NUMBER = '201091913836';
+const BZ_REPORT_REASONS = ['إجابة خاطئة', 'خطأ إملائي', 'سؤال غير واضح', 'التعليل غير صحيح', 'معلومة ملغية'];
+let bzActiveReport = { qId: null, qNum: 0, qText: '' };
+
+function ensureReportModal() {
+    let overlay = document.getElementById('bz-report-overlay');
+    if (overlay) return overlay;
+
+    overlay = document.createElement('div');
+    overlay.id = 'bz-report-overlay';
+    overlay.className = 'bz-report-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'bz-report-heading');
+    overlay.innerHTML = `
+        <div class="bz-report-card" role="document">
+            <div class="bz-report-head">
+                <div class="bz-report-title" id="bz-report-heading">
+                    <span class="icon-badge"><i class="fas fa-flag"></i></span>
+                    <span>الإبلاغ عن ملاحظة في السؤال</span>
+                </div>
+                <button type="button" class="bz-report-close" id="bz-report-close-btn" aria-label="إغلاق">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="bz-report-qpreview">
+                <div class="bz-report-qnum" id="bz-report-qnum"></div>
+                <div id="bz-report-qtext"></div>
+            </div>
+            <div class="bz-report-chips" id="bz-report-chips">
+                ${BZ_REPORT_REASONS.map(r => `<button type="button" class="bz-report-chip" data-reason="${r}">${r}</button>`).join('')}
+            </div>
+            <textarea id="bz-report-note" class="bz-report-textarea" placeholder="اكتب باختصار الخطأ أو الملاحظة على هذا السؤال..."></textarea>
+            <div class="bz-report-tip">
+                <i class="fas fa-camera"></i>
+                <span>لإرفاق سكرين شوت أو صورة، اضغط «إرسال عبر واتساب» وأضف الصورة هناك.</span>
+            </div>
+            <div id="bz-report-feedback" class="bz-report-feedback"></div>
+            <div class="bz-report-actions">
+                <button type="button" id="bz-report-submit-btn" class="bz-report-submit">
+                    <i class="fas fa-paper-plane"></i> إرسال للوحة الإدارة
+                </button>
+                <a id="bz-report-wa-btn" class="bz-report-wa" href="#" target="_blank" rel="noopener">
+                    <i class="fab fa-whatsapp"></i> إرسال عبر واتساب
+                </a>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const close = () => overlay.classList.remove('open');
+    overlay.querySelector('#bz-report-close-btn').addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overlay.classList.contains('open')) close();
+    });
+
+    const noteEl = overlay.querySelector('#bz-report-note');
+    const waBtn = overlay.querySelector('#bz-report-wa-btn');
+    const feedback = overlay.querySelector('#bz-report-feedback');
+    const submitBtn = overlay.querySelector('#bz-report-submit-btn');
+
+    const updateWaLink = () => {
+        const examTitle = document.title || 'امتحان بصمجة زون';
+        const noteVal = (noteEl.value || '').trim();
+        const msgLines = [
+            `مرحباً، عندي ملاحظة/بلاغ عن سؤال في موقع بصمجة زون:`,
+            `• الامتحان: ${examTitle}`,
+            `• السؤال رقم: ${bzActiveReport.qNum}`,
+            bzActiveReport.qText ? `• نص السؤال: ${bzActiveReport.qText.slice(0, 180)}` : '',
+            noteVal ? `• الملاحظة: ${noteVal}` : '',
+            `• الرابط: ${location.href}`
+        ].filter(Boolean);
+        waBtn.href = `https://wa.me/${BZ_REPORT_WA_NUMBER}?text=${encodeURIComponent(msgLines.join('\n'))}`;
+    };
+
+    noteEl.addEventListener('input', () => {
+        feedback.className = 'bz-report-feedback';
+        updateWaLink();
+    });
+
+    overlay.querySelectorAll('.bz-report-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            const reason = chip.dataset.reason || '';
+            const wasSelected = chip.classList.contains('selected');
+            overlay.querySelectorAll('.bz-report-chip').forEach(c => c.classList.remove('selected'));
+            if (!wasSelected) {
+                chip.classList.add('selected');
+                const cur = noteEl.value.trim();
+                if (!cur) {
+                    noteEl.value = reason + ': ';
+                } else if (!cur.includes(reason)) {
+                    noteEl.value = `${reason} — ${cur}`;
+                }
+            }
+            noteEl.focus();
+            updateWaLink();
         });
-        const data = await res.json().catch(() => ({}));
-        alert(res.ok ? (data.message || 'شكراً لك! تم استلام بلاغك.') : (data.error || 'تعذر إرسال البلاغ الآن.'));
-    } catch {
-        alert('تعذر الاتصال بالخادم حالياً.');
-    }
+    });
+
+    submitBtn.addEventListener('click', async () => {
+        const note = noteEl.value.trim();
+        if (note.length < 3) {
+            feedback.textContent = 'اكتب ملاحظة قصيرة (3 أحرف على الأقل) أو اختر سبباً من الأعلى.';
+            feedback.className = 'bz-report-feedback show err';
+            noteEl.focus();
+            return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...';
+        try {
+            const res = await fetch('/api/report', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    kind: 'report',
+                    examSlug: decodeURIComponent(location.pathname.split('/').pop() || '') + (location.search || ''),
+                    questionId: bzActiveReport.qId,
+                    questionText: bzActiveReport.qText,
+                    note
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+                feedback.textContent = data.message || 'شكراً لك! تم استلام بلاغك بنجاح في لوحة الإدارة.';
+                feedback.className = 'bz-report-feedback show ok';
+                noteEl.value = '';
+                overlay.querySelectorAll('.bz-report-chip').forEach(c => c.classList.remove('selected'));
+                setTimeout(() => close(), 1500);
+            } else {
+                feedback.textContent = data.error || 'تعذر إرسال البلاغ الآن. يمكنك إرساله عبر واتساب.';
+                feedback.className = 'bz-report-feedback show err';
+            }
+        } catch {
+            feedback.textContent = 'تعذر الاتصال بالخادم حالياً. يمكنك إرساله مباشرة عبر واتساب.';
+            feedback.className = 'bz-report-feedback show err';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال للوحة الإدارة';
+        }
+    });
+
+    overlay._updateWaLink = updateWaLink;
+    return overlay;
+}
+
+window.reportQuestion = function (qId) {
+    const idx = questions.findIndex((x) => x.id === qId);
+    const qObj = idx >= 0 ? questions[idx] : null;
+    const plainText = String(qObj?.text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    bzActiveReport = { qId, qNum: idx >= 0 ? idx + 1 : qId, qText: plainText };
+
+    const overlay = ensureReportModal();
+    overlay.querySelector('#bz-report-qnum').textContent = `السؤال رقم ${bzActiveReport.qNum}`;
+    overlay.querySelector('#bz-report-qtext').textContent = plainText || 'بدون نص متاح';
+    overlay.querySelector('#bz-report-feedback').className = 'bz-report-feedback';
+    overlay.querySelectorAll('.bz-report-chip').forEach(c => c.classList.remove('selected'));
+    overlay.querySelector('#bz-report-note').value = '';
+    if (overlay._updateWaLink) overlay._updateWaLink();
+
+    overlay.classList.add('open');
+    setTimeout(() => overlay.querySelector('#bz-report-note')?.focus(), 120);
 };
 
 window.setTheme = setTheme;
