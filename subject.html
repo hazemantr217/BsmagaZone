@@ -131,8 +131,8 @@
                         تواصل معي <i class="fab fa-whatsapp"></i>
                     </a>
                 </div>
-                <div style="margin-top: 10px; opacity: 0.7; font-size: 0.9rem; direction: ltr; font-family: sans-serif;">
-                    Created by Hazem Anter
+                <div id="footer-credit" style="margin-top: 10px; opacity: 0.7; font-size: 0.9rem; direction: ltr; font-family: sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;">
+                    Created by <span id="creator-mark" style="cursor: default;">Hazem Anter</span>
                 </div>
             </footer>
         </div>
@@ -152,6 +152,29 @@
             } catch {}
         }
         window.setTheme = setTheme;
+
+        // Secret 10-tap admin access on footer credit (zero text selection on mobile)
+        (() => {
+            const credit = document.getElementById('footer-credit');
+            const mark = document.getElementById('creator-mark');
+            if (!mark) return;
+            const block = (e) => e.preventDefault();
+            if (credit) {
+                credit.addEventListener('selectstart', block);
+                credit.addEventListener('contextmenu', block);
+                credit.addEventListener('copy', block);
+                credit.addEventListener('mousedown', (e) => { if (e.detail > 1) e.preventDefault(); });
+            }
+            let taps = 0;
+            let timer = null;
+            mark.addEventListener('click', () => {
+                if (window.getSelection) window.getSelection().removeAllRanges?.();
+                taps += 1;
+                clearTimeout(timer);
+                if (taps >= 10) { taps = 0; window.location.href = 'admin.html'; return; }
+                timer = setTimeout(() => { taps = 0; }, 4500);
+            });
+        })();
 
         function esc(v) {
             return String(v ?? '')

@@ -16,7 +16,7 @@
     <link rel="icon" type="image/svg+xml" href="shared/favicon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
-    <link rel="stylesheet" href="shared/styles.css?v=6">
+    <link rel="stylesheet" href="shared/styles.css?v=7">
 </head>
 
 <body>
@@ -167,11 +167,8 @@
                 window.questions = list;
                 document.title = `${meta.subject_title_ar || 'امتحان'} — ${meta.title_ar || ''}`;
                 if (meta.subject_slug) {
-                    const backUrl = `subject.html?subject=${encodeURIComponent(meta.subject_slug)}${meta.term_slug ? `&term=${encodeURIComponent(meta.term_slug)}` : ''}`;
                     const bl = document.getElementById('exam-back-link');
-                    if (bl) { bl.href = backUrl; bl.innerHTML = `<i class="fas fa-arrow-right"></i> العودة إلى ${meta.subject_title_ar || 'المادة'}`; }
-                    const hb = document.querySelector('#exam-interface .back-to-home');
-                    if (hb) hb.href = backUrl;
+                    if (bl) { bl.href = 'index.html'; bl.innerHTML = `<i class="fas fa-arrow-right"></i> العودة للرئيسية`; }
                 }
                 document.getElementById('header-exam-title').textContent = meta.title_ar || 'الامتحان';
                 document.getElementById('progress-text').textContent = `0 / ${list.length}`;
@@ -191,7 +188,7 @@
 
                 // Load shared/exam.js after questions are ready so initExam runs cleanly
                 const s = document.createElement('script');
-                s.src = 'shared/exam.js?v=6';
+                s.src = 'shared/exam.js?v=7';
                 s.onload = () => {
                     if (typeof loadTheme === 'function') loadTheme();
                     document.getElementById('landing-page').style.display = 'none';

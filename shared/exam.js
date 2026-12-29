@@ -961,31 +961,30 @@ function ensureReportModal() {
 
     overlay.querySelectorAll('.bz-report-chip').forEach(chip => {
         chip.addEventListener('click', () => {
-            const reason = chip.dataset.reason || '';
             const wasSelected = chip.classList.contains('selected');
             overlay.querySelectorAll('.bz-report-chip').forEach(c => c.classList.remove('selected'));
-            if (!wasSelected) {
-                chip.classList.add('selected');
-                const cur = noteEl.value.trim();
-                if (!cur) {
-                    noteEl.value = reason + ': ';
-                } else if (!cur.includes(reason)) {
-                    noteEl.value = `${reason} — ${cur}`;
-                }
-            }
+            if (!wasSelected) chip.classList.add('selected');
+            feedback.className = 'bz-report-feedback';
+            noteEl.placeholder = wasSelected
+                ? 'وضّح المشكلة تحديداً (مثال: الإجابة الصح أ مش ب)...'
+                : `وضّح سبب «${chip.dataset.reason}» تحديداً...`;
             noteEl.focus();
             updateWaLink();
         });
     });
 
     submitBtn.addEventListener('click', async () => {
-        const note = noteEl.value.trim();
-        if (note.length < 3) {
-            feedback.textContent = 'اكتب ملاحظة قصيرة (3 أحرف على الأقل) أو اختر سبباً من الأعلى.';
+        const selectedChip = overlay.querySelector('.bz-report-chip.selected')?.dataset.reason || '';
+        const rawNote = noteEl.value.trim();
+        if (rawNote.length < 6) {
+            feedback.textContent = selectedChip
+                ? `من فضلك وضّح سبب «${selectedChip}» في جملة قصيرة (6 أحرف على الأقل).`
+                : 'اختر نوع المشكلة ثم اكتب توضيحاً قصيراً (6 أحرف على الأقل).';
             feedback.className = 'bz-report-feedback show err';
             noteEl.focus();
             return;
         }
+        const finalNote = selectedChip ? `[${selectedChip}] ${rawNote}` : rawNote;
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...';
         try {
@@ -997,7 +996,7 @@ function ensureReportModal() {
                     examSlug: decodeURIComponent(location.pathname.split('/').pop() || '') + (location.search || ''),
                     questionId: bzActiveReport.qId,
                     questionText: bzActiveReport.qText,
-                    note
+                    note: finalNote
                 })
             });
             const data = await res.json().catch(() => ({}));

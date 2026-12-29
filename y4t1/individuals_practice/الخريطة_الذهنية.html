@@ -150,19 +150,6 @@
         }
         .header-title-text i { color: var(--primary-color, #e67e22); flex-shrink: 0; }
 
-        .mastery-pill {
-            font-size: 0.74rem;
-            font-weight: 700;
-            padding: 0.24rem 0.68rem;
-            border-radius: 999px;
-            background: rgba(16, 185, 129, 0.14);
-            color: #34d399;
-            border: 1px solid rgba(16, 185, 129, 0.35);
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-        body.light-mode .mastery-pill { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
-
         .icon-btn {
             min-width: 40px;
             min-height: 40px;
@@ -262,13 +249,55 @@
             background: color-mix(in srgb, var(--p-color) 20%, transparent);
         }
 
-        /* Separated Study Tools Bar */
-        .header-controls-row {
-            margin-top: 0.5rem;
-            padding: 0.45rem 0.65rem;
+        /* Prominent Labeled Settings Trigger Button */
+        .settings-trigger-btn {
+            min-height: 38px;
+            padding: 0 0.78rem;
+            border-radius: 11px;
+            background: rgba(230, 126, 34, 0.14);
+            border: 1.5px solid rgba(230, 126, 34, 0.45);
+            color: var(--primary-color, #e67e22);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.38rem;
+            flex-shrink: 0;
+            transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+        .settings-trigger-btn:hover,
+        .settings-trigger-btn.open {
+            background: var(--primary-color, #e67e22);
+            border-color: var(--primary-color, #e67e22);
+            color: #ffffff;
+        }
+        body.contrast-mode .settings-trigger-btn.open { color: #000000; }
+
+        /* Separated Zones Inside Header Panel */
+        .panel-zone {
+            padding: 0.52rem 0.65rem;
             border-radius: 12px;
             background: var(--cap-surface-elevated);
             border: 1px solid var(--cap-border);
+            margin-top: 0.42rem;
+        }
+        .panel-zone-title {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--cap-muted);
+            margin-bottom: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.32rem;
+        }
+        .header-controls-row {
+            margin-top: 0;
+            padding: 0;
+            border-radius: 0;
+            background: transparent;
+            border: none;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -781,9 +810,9 @@
                     </a>
                     <h1 class="header-title-text"><i class="fas fa-bolt"></i> الممارسة المهنية — أفراد</h1>
                 </div>
-                <span class="mastery-pill" id="mastery-counter"><span class="mastery-word">حفظت </span>0 / 13</span>
-                <button type="button" id="header-toggle-btn" class="icon-btn" onclick="toggleHdr()" aria-label="البحث والأدوات" title="البحث والأدوات">
+                <button type="button" id="header-toggle-btn" class="settings-trigger-btn" onclick="toggleHdr()" aria-label="الإعدادات والأدوات" aria-expanded="false">
                     <i class="fas fa-sliders-h"></i>
+                    <span>الإعدادات</span>
                 </button>
             </div>
 
@@ -793,34 +822,43 @@
                     <input type="search" class="cap-search-input" placeholder="ابحث في الكبسولة (مثال: الأزمة، المشورة، NASW، عفاف، المعايير)..." oninput="filterCapsule(this.value)">
                 </div>
 
-                <div class="nav-grid-container">
-                    <a class="nav-pill" style="--p-color:#10b981;" href="#c1">1. الممارسة</a>
-                    <a class="nav-pill" style="--p-color:#f43f5e;" href="#c2">2. النماذج</a>
-                    <a class="nav-pill" style="--p-color:#06b6d4;" href="#c3">3. المهارة</a>
-                    <a class="nav-pill" style="--p-color:#f59e0b;" href="#c4">4. المقابلة والاتصال</a>
-                    <a class="nav-pill" style="--p-color:#8b5cf6;" href="#c5">5. التكنولوجيا</a>
-                    <a class="nav-pill" style="--p-color:#0ea5e9;" href="#c6">6. المنظمات</a>
-                    <a class="nav-pill" style="--p-color:#f97316;" href="#c7">7. إدارة الأزمات</a>
-                    <a class="nav-pill" style="--p-color:#ec4899;" href="#c8">8. ص149</a>
-                    <a class="nav-pill" style="--p-color:#14b8a6;" href="#c9">9. إدارة الوقت</a>
-                    <a class="nav-pill" style="--p-color:#6366f1;" href="#c10">10. التقويم</a>
-                    <a class="nav-pill" style="--p-color:#eab308;" href="#c11">11. معايير ف6</a>
-                    <a class="nav-pill" style="--p-color:#f43f5e;" href="#c12">12. الحالات</a>
-                    <a class="nav-pill" style="--p-color:#eab308;" href="#c13">13. شفرات الحل</a>
+                <!-- Zone 1: Chapters Strip -->
+                <div class="panel-zone">
+                    <div class="panel-zone-title"><i class="fas fa-layer-group"></i> الكبسولات والفصول</div>
+                    <div class="nav-grid-container">
+                        <a class="nav-pill" style="--p-color:#10b981;" href="#c1">1. الممارسة</a>
+                        <a class="nav-pill" style="--p-color:#f43f5e;" href="#c2">2. النماذج</a>
+                        <a class="nav-pill" style="--p-color:#06b6d4;" href="#c3">3. المهارة</a>
+                        <a class="nav-pill" style="--p-color:#f59e0b;" href="#c4">4. المقابلة والاتصال</a>
+                        <a class="nav-pill" style="--p-color:#8b5cf6;" href="#c5">5. التكنولوجيا</a>
+                        <a class="nav-pill" style="--p-color:#0ea5e9;" href="#c6">6. المنظمات</a>
+                        <a class="nav-pill" style="--p-color:#f97316;" href="#c7">7. إدارة الأزمات</a>
+                        <a class="nav-pill" style="--p-color:#ec4899;" href="#c8">8. ص149</a>
+                        <a class="nav-pill" style="--p-color:#14b8a6;" href="#c9">9. إدارة الوقت</a>
+                        <a class="nav-pill" style="--p-color:#6366f1;" href="#c10">10. التقويم</a>
+                        <a class="nav-pill" style="--p-color:#eab308;" href="#c11">11. معايير ف6</a>
+                        <a class="nav-pill" style="--p-color:#f43f5e;" href="#c12">12. الحالات</a>
+                        <a class="nav-pill" style="--p-color:#eab308;" href="#c13">13. شفرات الحل</a>
+                    </div>
                 </div>
 
-                <div class="header-controls-row">
-                    <div class="ctrl-group">
-                        <button type="button" class="ctrl-btn" id="expand-toggle-btn" onclick="toggleAllCards()"><i class="fas fa-compress-alt"></i> طي الكل</button>
-                        <button type="button" class="ctrl-btn" onclick="window.print()"><i class="fas fa-print"></i> PDF</button>
-                        <span class="ctrl-divider" aria-hidden="true"></span>
-                        <button type="button" class="ctrl-btn recall-pill" id="recall-btn" onclick="toggleRecallMode()"><i class="fas fa-eye-slash"></i> اختبر نفسك</button>
-                    </div>
-                    <div class="theme-pills" role="group" aria-label="اختيار المظهر">
-                        <button type="button" class="theme-dot-btn" data-theme="" onclick="setTheme('')" title="داكن" aria-label="المظهر الداكن"><i class="fas fa-moon"></i></button>
-                        <button type="button" class="theme-dot-btn" data-theme="light-mode" onclick="setTheme('light-mode')" title="فاتح" aria-label="المظهر الفاتح"><i class="fas fa-sun"></i></button>
-                        <button type="button" class="theme-dot-btn" data-theme="pro-mode" onclick="setTheme('pro-mode')" title="Pro" aria-label="المظهر الاحترافي"><i class="fas fa-gem"></i></button>
-                        <button type="button" class="theme-dot-btn" data-theme="contrast-mode" onclick="setTheme('contrast-mode')" title="تباين عالي" aria-label="مظهر التباين العالي"><i class="fas fa-adjust"></i></button>
+                <!-- Zone 2: Isolated Settings & Export -->
+                <div class="panel-zone">
+                    <div class="panel-zone-title"><i class="fas fa-cog"></i> الإعدادات والتحميل والمظهر</div>
+                    <div class="header-controls-row">
+                        <div class="ctrl-group">
+                            <button type="button" class="ctrl-btn" id="expand-toggle-btn" onclick="toggleAllCards()"><i class="fas fa-compress-alt"></i> طي الكل</button>
+                            <button type="button" class="ctrl-btn recall-pill" id="recall-btn" onclick="toggleRecallMode()"><i class="fas fa-eye-slash"></i> اختبر نفسك</button>
+                            <span class="ctrl-divider" aria-hidden="true"></span>
+                            <button type="button" class="ctrl-btn" id="png-export-btn" onclick="downloadCapsulePng()"><i class="fas fa-image"></i> تحميل PNG</button>
+                            <button type="button" class="ctrl-btn" onclick="window.print()"><i class="fas fa-print"></i> PDF</button>
+                        </div>
+                        <div class="theme-pills" role="group" aria-label="اختيار المظهر">
+                            <button type="button" class="theme-dot-btn" data-theme="" onclick="setTheme('')" title="داكن" aria-label="المظهر الداكن"><i class="fas fa-moon"></i></button>
+                            <button type="button" class="theme-dot-btn" data-theme="light-mode" onclick="setTheme('light-mode')" title="فاتح" aria-label="المظهر الفاتح"><i class="fas fa-sun"></i></button>
+                            <button type="button" class="theme-dot-btn" data-theme="pro-mode" onclick="setTheme('pro-mode')" title="Pro" aria-label="المظهر الاحترافي"><i class="fas fa-gem"></i></button>
+                            <button type="button" class="theme-dot-btn" data-theme="contrast-mode" onclick="setTheme('contrast-mode')" title="تباين عالي" aria-label="مظهر التباين العالي"><i class="fas fa-adjust"></i></button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -846,7 +884,6 @@
                         <h3>1. الفصل الأول: الممارسة والمستويات</h3>
                     </div>
                     <div class="hdr-actions">
-                        <button type="button" class="mastery-btn" data-sec="c1" onclick="toggleMastery(event,'c1')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
                 </div>
@@ -882,7 +919,6 @@
                         <h3>2. النماذج الأربعة ومستجدات الفرد</h3>
                     </div>
                     <div class="hdr-actions">
-                        <button type="button" class="mastery-btn" data-sec="c2" onclick="toggleMastery(event,'c2')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
                 </div>
@@ -916,7 +952,6 @@
                         <h3>3. الفصل الثاني: المهارة وأنواعها</h3>
                     </div>
                     <div class="hdr-actions">
-                        <button type="button" class="mastery-btn" data-sec="c3" onclick="toggleMastery(event,'c3')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
                 </div>
@@ -949,7 +984,6 @@
                         <h3>4. الملاحظة والمقابلة والاتصال</h3>
                     </div>
                     <div class="hdr-actions">
-                        <button type="button" class="mastery-btn" data-sec="c4" onclick="toggleMastery(event,'c4')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
                 </div>
@@ -977,7 +1011,6 @@
                         <h3>5. الفصل الثالث: التكنولوجيا الرقمية</h3>
                     </div>
                     <div class="hdr-actions">
-                        <button type="button" class="mastery-btn" data-sec="c5" onclick="toggleMastery(event,'c5')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
                 </div>
@@ -1005,7 +1038,6 @@
                         <h3>6. المنظمات والجهات الدولية وما قالته</h3>
                     </div>
                     <div class="hdr-actions">
-                        <button type="button" class="mastery-btn" data-sec="c6" onclick="toggleMastery(event,'c6')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
                 </div>
@@ -1035,7 +1067,6 @@
                         <h3>7. الفصل الرابع: إدارة الأزمات</h3>
                     </div>
                     <div class="hdr-actions">
-                        <button type="button" class="mastery-btn" data-sec="c7" onclick="toggleMastery(event,'c7')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
                 </div>
@@ -1062,7 +1093,6 @@
                         <h3>8. ص 149: الطرق التقليدية السبعة لحل الأزمات</h3>
                     </div>
                     <div class="hdr-actions">
-                        <button type="button" class="mastery-btn" data-sec="c8" onclick="toggleMastery(event,'c8')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
                 </div>
@@ -1090,7 +1120,6 @@
                         <h3>9. الفصل الخامس: إدارة الوقت</h3>
                     </div>
                     <div class="hdr-actions">
-                        <button type="button" class="mastery-btn" data-sec="c9" onclick="toggleMastery(event,'c9')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
                 </div>
@@ -1117,7 +1146,6 @@
                         <h3>10. الفصل السادس: التقويم والعمليات</h3>
                     </div>
                     <div class="hdr-actions">
-                        <button type="button" class="mastery-btn" data-sec="c10" onclick="toggleMastery(event,'c10')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
                 </div>
@@ -1144,7 +1172,6 @@
                         <h3>11. الفصل السادس (سادساً وسابعاً): المعايير ووسائل التقويم</h3>
                     </div>
                     <div class="hdr-actions">
-                        <button type="button" class="mastery-btn" data-sec="c11" onclick="toggleMastery(event,'c11')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
                 </div>
@@ -1178,7 +1205,6 @@
                         <h3>12. الحالات التطبيقية الثلاث للسؤال المقالي</h3>
                     </div>
                     <div class="hdr-actions">
-                        <button type="button" class="mastery-btn" data-sec="c12" onclick="toggleMastery(event,'c12')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
                 </div>
@@ -1232,7 +1258,6 @@
                         <h3>13. شفرات (مفاتيح) حل الامتحان في ثوانٍ معدودة</h3>
                     </div>
                     <div class="hdr-actions">
-                        <button type="button" class="mastery-btn" data-sec="c13" onclick="toggleMastery(event,'c13')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
                 </div>
@@ -1289,12 +1314,60 @@
         let allExpanded = true;
         function toggleHdr(force) {
             const col = document.getElementById('header-collapsible');
-            const icon = document.querySelector('#header-toggle-btn i');
+            const btn = document.getElementById('header-toggle-btn');
             headerExpanded = typeof force === 'boolean' ? force : !headerExpanded;
             col?.classList.toggle('collapsed', !headerExpanded);
-            if (icon) icon.className = headerExpanded ? 'fas fa-chevron-up' : 'fas fa-sliders-h';
+            btn?.classList.toggle('open', headerExpanded);
+            btn?.setAttribute('aria-expanded', String(headerExpanded));
             syncPadding();
             setTimeout(syncPadding, 300);
+        }
+
+        function loadScriptOnce(src) {
+            return new Promise((resolve, reject) => {
+                if (window.html2canvas) return resolve();
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = () => resolve();
+                s.onerror = () => reject(new Error('فشل تحميل أداة الصورة'));
+                document.head.appendChild(s);
+            });
+        }
+
+        async function downloadCapsulePng() {
+            const btn = document.getElementById('png-export-btn');
+            const grid = document.querySelector('.bento-grid');
+            if (!grid || !btn) return;
+            const prevHtml = btn.innerHTML;
+            const wasRecall = document.body.classList.contains('recall-mode');
+            const collapsedCards = [...document.querySelectorAll('.bento-card.collapsed')];
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحضير...';
+            try {
+                await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+                document.body.classList.remove('recall-mode');
+                collapsedCards.forEach(c => c.classList.remove('collapsed'));
+                const bgColor = getComputedStyle(document.body).backgroundColor || '#0f1115';
+                const canvas = await window.html2canvas(grid, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: bgColor,
+                    logging: false
+                });
+                const link = document.createElement('a');
+                link.download = 'كبسولة-الممارسة-المهنية-أفراد.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (err) {
+                btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> تعذر التحميل';
+                setTimeout(() => { btn.innerHTML = prevHtml; btn.disabled = false; }, 2200);
+                return;
+            } finally {
+                if (wasRecall) document.body.classList.add('recall-mode');
+                collapsedCards.forEach(c => c.classList.add('collapsed'));
+            }
+            btn.innerHTML = '<i class="fas fa-check"></i> تم التحميل!';
+            setTimeout(() => { btn.innerHTML = prevHtml; btn.disabled = false; }, 1800);
         }
 
         function toggleCard(hdr) {
@@ -1341,8 +1414,7 @@
             const m = getMastery();
             m[sec] = !m[sec];
             try { localStorage.setItem(MASTERY_KEY, JSON.stringify(m)); } catch {}
-            applyMastery();
-        }
+            }
 
         function norm(s) {
             return String(s || '')
@@ -1394,7 +1466,6 @@
         window.addEventListener('pageshow', () => { syncPadding(); hideLoader(); });
         document.addEventListener('DOMContentLoaded', () => {
             setTheme(localStorage.getItem(THEME_KEY) || '');
-            applyMastery();
             if (window.innerWidth <= 768) {
                 toggleHdr(false);
             } else {
