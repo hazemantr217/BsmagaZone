@@ -4,7 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>اختر الامتحان — بصمجة زون</title>
+    <title>اختر الوضع المناسب للدراسة — بصمجة زون</title>
+    <link rel="icon" type="image/svg+xml" href="shared/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link rel="stylesheet" href="shared/styles.css?v=4">
+
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-N4C1HT27G2"></script>
     <script>
@@ -13,116 +18,77 @@
         gtag('js', new Date());
         gtag('config', 'G-N4C1HT27G2');
     </script>
-    <link rel="icon" type="image/svg+xml" href="shared/favicon.svg">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
-    <link rel="stylesheet" href="shared/styles.css?v=4">
+
     <style>
-        .brand-home-link {
-            color: inherit;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.45rem;
-            transition: opacity 0.15s ease;
-        }
-        .brand-home-link:hover { opacity: 0.85; }
-        .hub-top-actions {
+        /* Ensure classic centered 3-column grid wraps cleanly */
+        .mode-cards {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            margin-bottom: 1.2rem;
             flex-wrap: wrap;
-        }
-        .hub-top-actions .back-to-home { margin-bottom: 0; }
-        .exam-selection {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            width: 100%;
-            max-width: 720px;
-            margin: 0 auto;
-        }
-        .hub-item-card {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            width: 100%;
-            padding: 1.2rem 1.35rem;
-            border-radius: 18px;
-            background: var(--glass-bg, rgba(255, 255, 255, 0.05));
-            border: 1.5px solid var(--border-color, rgba(255, 255, 255, 0.14));
-            text-decoration: none;
-            color: var(--text-color, #f8fafc);
-            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-        }
-        .hub-item-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--primary-color, #f97316);
-        }
-        .hub-item-card.capsule-card {
-            border-color: rgba(234, 179, 8, 0.55);
-            background: linear-gradient(135deg, rgba(234, 179, 8, 0.12), rgba(255, 255, 255, 0.04));
-        }
-        .hub-item-card.coming-soon {
-            opacity: 0.65;
-            cursor: default;
-        }
-        .hub-item-card.coming-soon:hover { transform: none; border-color: var(--border-color, rgba(255, 255, 255, 0.14)); }
-        .hub-item-icon {
-            width: 52px;
-            height: 52px;
-            border-radius: 14px;
-            background: rgba(249, 115, 22, 0.16);
-            color: #fb923c;
-            display: flex;
-            align-items: center;
             justify-content: center;
-            font-size: 1.35rem;
-            flex-shrink: 0;
+            gap: 1.5rem;
+            max-width: 980px;
+            margin: 0 auto 2rem;
         }
-        .hub-item-card.capsule-card .hub-item-icon {
-            background: rgba(234, 179, 8, 0.2);
-            color: #facc15;
+        .mode-card {
+            width: 280px;
+            max-width: 100%;
+            flex: 0 1 280px;
         }
-        .hub-item-body { flex: 1; min-width: 0; text-align: right; }
-        .hub-item-title { font-size: 1.08rem; font-weight: 800; margin-bottom: 0.2rem; }
-        .hub-item-meta { font-size: 0.84rem; opacity: 0.82; line-height: 1.5; }
-        .hub-item-arrow { font-size: 1rem; opacity: 0.7; flex-shrink: 0; }
-        .hub-theme-btn {
-            min-width: 42px;
-            min-height: 42px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color, rgba(255, 255, 255, 0.18));
-            background: var(--glass-bg, rgba(255, 255, 255, 0.06));
-            color: inherit;
-            cursor: pointer;
+        .mode-card.coming-soon {
+            opacity: 0.65;
+            pointer-events: none;
+        }
+        .mode-card.prev-year-card {
+            border-color: #ffd700 !important;
+            position: relative;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.25);
+            background: rgba(255, 215, 0, 0.03);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .mode-card.prev-year-card .card-icon {
+            color: #ffd700 !important;
+            background: rgba(255, 215, 0, 0.15) !important;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+        }
+        .mode-card.prev-year-card h2 {
+            color: #ffd700;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+        .mode-card.prev-year-card .card-btn {
+            background: linear-gradient(135deg, #ffd700, #f39c12) !important;
+            border: none !important;
+            color: #000 !important;
+            font-weight: 900;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4) !important;
+        }
+        .brand-mini-home {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            font-size: 1rem;
+            gap: 0.45rem;
+            color: inherit;
+            text-decoration: none;
+            opacity: 0.85;
+            transition: opacity 0.2s ease;
         }
-        body.light-mode .hub-item-card {
-            background: #ffffff;
-            color: #0f172a;
-            border-color: rgba(15, 23, 42, 0.12);
-            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-        }
-        body.light-mode .hub-item-card.capsule-card {
-            background: linear-gradient(135deg, #fefce8, #ffffff);
-            border-color: rgba(202, 138, 4, 0.45);
+        .brand-mini-home:hover { opacity: 1; }
+        @media (max-width: 640px) {
+            .mode-card {
+                width: 100%;
+                flex: 1 1 100%;
+            }
         }
     </style>
 </head>
 
 <body>
+
     <div id="loading-screen">
         <div class="loader-content">
             <div class="loader-spinner"></div>
-            <h2>جاري تحميل المادة...</h2>
-            <p>تجهيز الكبسولة والامتحانات</p>
+            <h2>جاري التحميل...</h2>
+            <p>تجهيز المادة</p>
         </div>
     </div>
 
@@ -133,42 +99,64 @@
         <div class="shape square shape-4"></div>
     </div>
 
-    <div id="landing-page" style="display:flex;">
-        <div class="landing-container" style="max-width:760px;width:100%;">
-            <div class="hub-top-actions">
-                <a href="index.html" class="back-to-home"><i class="fas fa-arrow-right"></i> العودة للرئيسية</a>
-                <button type="button" class="hub-theme-btn" onclick="toggleHubTheme()" aria-label="تبديل المظهر" title="تبديل المظهر">
-                    <i class="fas fa-adjust"></i>
-                </button>
-            </div>
-
-            <div class="landing-header" style="margin-bottom:1.5rem;">
-                <h2 style="font-size:1.05rem;font-weight:700;opacity:0.88;margin-bottom:0.45rem;">
-                    <a href="index.html" class="brand-home-link" title="العودة للصفحة الرئيسية">
-                        <i class="fas fa-graduation-cap"></i> منصة الامتحانات
+    <div id="landing-page">
+        <div class="landing-container">
+            <div class="landing-header">
+                <a href="index.html" class="back-to-home">
+                    <i class="fas fa-arrow-right"></i> العودة للرئيسية
+                </a>
+                <h1>
+                    <a href="index.html" class="brand-mini-home" title="العودة للصفحة الرئيسية">
+                        <i id="sub-icon" class="fas fa-graduation-cap" style="color: var(--primary-color, #ff8c42);"></i>
                     </a>
-                </h2>
-                <h1 id="sub-title" style="font-size:1.65rem;">جاري التحميل...</h1>
-                <p id="sub-term" class="subtitle"></p>
+                    <span id="sub-title">جاري التحميل...</span>
+                </h1>
+                <p id="sub-subtitle">اختر الوضع المناسب للدراسة</p>
             </div>
 
-            <div id="hub-items" class="exam-selection"></div>
+            <div class="mode-cards" id="hub-items"></div>
 
-            <footer style="text-align:center;margin-top:2.2rem;opacity:0.75;font-size:0.84rem;">
-                Created by Hazem Anter
+            <div class="landing-theme-switcher">
+                <span>المظهر:</span>
+                <button onclick="setTheme('')" title="داكن" aria-label="المظهر الداكن"><i class="fas fa-moon"></i></button>
+                <button onclick="setTheme('light-mode')" title="فاتح" aria-label="المظهر الفاتح"><i class="fas fa-sun"></i></button>
+                <button onclick="setTheme('pro-mode')" title="Pro" aria-label="المظهر الاحترافي"><i class="fas fa-gem"></i></button>
+                <button onclick="setTheme('contrast-mode')" title="تباين" aria-label="مظهر التباين العالي"><i class="fas fa-adjust"></i></button>
+            </div>
+
+            <footer class="hub-footer" style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <div class="support-contact">
+                    في حالة وجود مشكلة أو اقتراح بخصوص الموقع،
+                    <a href="https://wa.me/201091913836?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%B9%D9%86%D8%AF%D9%89%20%D9%85%D8%B4%D9%83%D9%84%D8%A9%20%D8%A3%D9%88%20%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%85%D9%88%D9%82%D8%B9%20Bsmaga-Zone" target="_blank" rel="noopener">
+                        تواصل معي <i class="fab fa-whatsapp"></i>
+                    </a>
+                </div>
+                <div style="margin-top: 10px; opacity: 0.7; font-size: 0.9rem; direction: ltr; font-family: sans-serif;">
+                    Created by Hazem Anter
+                </div>
             </footer>
         </div>
     </div>
 
     <script>
+        const THEME_KEY = 'exam_theme';
+        function setTheme(name) {
+            document.body.classList.remove('light-mode', 'pro-mode', 'contrast-mode');
+            if (name) document.body.classList.add(name);
+            try { localStorage.setItem(THEME_KEY, name); } catch {}
+        }
+        function loadTheme() {
+            try {
+                const saved = localStorage.getItem(THEME_KEY);
+                if (saved) setTheme(saved);
+            } catch {}
+        }
+        window.setTheme = setTheme;
+
         function esc(v) {
             return String(v ?? '')
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-        }
-        function toggleHubTheme() {
-            document.body.classList.toggle('light-mode');
-            try { localStorage.setItem('exam_theme', document.body.classList.contains('light-mode') ? 'light-mode' : ''); } catch {}
         }
         function safeUrl(u) {
             const s = String(u || '').trim();
@@ -177,56 +165,85 @@
             if (/^(javascript|data|vbscript):/i.test(s)) return '';
             return s;
         }
-        if (localStorage.getItem('exam_theme') === 'light-mode') {
-            document.body.classList.add('light-mode');
+        function pickSubjectIcon(slug) {
+            const s = String(slug || '').toLowerCase();
+            if (s.includes('individual')) return 'fa-user-friends';
+            if (s.includes('group')) return 'fa-users';
+            if (s.includes('communit')) return 'fa-leaf';
+            if (s.includes('medical') || s.includes('health')) return 'fa-heartbeat';
+            if (s.includes('polic')) return 'fa-landmark';
+            if (s.includes('plan')) return 'fa-project-diagram';
+            if (s.includes('elderly')) return 'fa-hands-helping';
+            if (s.includes('research')) return 'fa-microscope';
+            if (s.includes('civil')) return 'fa-balance-scale';
+            return 'fa-graduation-cap';
         }
 
-        (async () => {
+        document.addEventListener('DOMContentLoaded', async () => {
+            loadTheme();
             const params = new URLSearchParams(window.location.search);
             const termSlug = params.get('term') || '';
             const subSlug = params.get('subject') || '';
             const box = document.getElementById('hub-items');
+            const titleEl = document.getElementById('sub-title');
+            const subtitleEl = document.getElementById('sub-subtitle');
+            const iconEl = document.getElementById('sub-icon');
+
             try {
                 const res = await fetch('/api/catalog');
                 if (!res.ok) throw new Error('تعذر تحميل بيانات المادة.');
                 const data = await res.json();
-                let foundTerm = null;
+
                 let foundSub = null;
                 for (const t of (data.terms || [])) {
                     if (termSlug && t.slug !== termSlug) continue;
                     const s = (t.subjects || []).find(x => x.slug === subSlug);
-                    if (s) { foundTerm = t; foundSub = s; break; }
+                    if (s) { foundSub = s; break; }
                 }
+
                 if (!foundSub) {
-                    document.getElementById('sub-title').textContent = 'المادة غير موجودة';
-                    box.innerHTML = `<div class="hub-item-card coming-soon"><div class="hub-item-body">لم يتم العثور على هذه المادة — <a href="index.html" style="color:#fb923c;font-weight:700;">العودة للرئيسية</a></div></div>`;
+                    titleEl.textContent = 'المادة غير موجودة';
+                    subtitleEl.textContent = 'لم يتم العثور على هذه المادة';
+                    box.innerHTML = `
+                        <div class="mode-card exam-card">
+                            <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                            <h2>العودة للرئيسية</h2>
+                            <div class="card-buttons">
+                                <button class="card-btn exam-btn" onclick="window.location.href='index.html'">
+                                    <i class="fas fa-home"></i> الصفحة الرئيسية
+                                </button>
+                            </div>
+                        </div>`;
                     return;
                 }
 
                 document.title = `${foundSub.title_ar} | بصمجة زون`;
-                document.getElementById('sub-title').textContent = foundSub.title_ar;
-                document.getElementById('sub-term').textContent = foundTerm.title_ar;
+                titleEl.textContent = foundSub.title_ar;
+                iconEl.className = `fas ${foundSub.icon_class || pickSubjectIcon(foundSub.slug)}`;
 
                 const cards = [];
                 const capUrl = safeUrl(foundSub.capsule_url);
                 if (capUrl) {
                     cards.push(`
-                        <a href="${esc(capUrl)}" class="hub-item-card capsule-card">
-                            <div class="hub-item-icon"><i class="fas fa-sitemap"></i></div>
-                            <div class="hub-item-body">
-                                <div class="hub-item-title">كبسولة المراجعة</div>
-                                <div class="hub-item-meta">الخريطة الذهنية الشاملة ليلة الامتحان</div>
+                        <div class="mode-card mindmap-card">
+                            <div class="card-icon"><i class="fas fa-project-diagram"></i></div>
+                            <h2>كبسولة المراجعة</h2>
+                            <div class="card-buttons">
+                                <button class="card-btn mindmap-btn" onclick="window.location.href='${esc(capUrl)}'">
+                                    <i class="fas fa-play"></i> ابدأ المراجعة
+                                </button>
                             </div>
-                            <i class="fas fa-chevron-left hub-item-arrow"></i>
-                        </a>
+                        </div>
                     `);
                 } else {
                     cards.push(`
-                        <div class="hub-item-card capsule-card coming-soon" aria-disabled="true">
-                            <div class="hub-item-icon"><i class="fas fa-sitemap"></i></div>
-                            <div class="hub-item-body">
-                                <div class="hub-item-title">كبسولة المراجعة</div>
-                                <div class="hub-item-meta">قريباً — جاري تجهيز الكبسولة</div>
+                        <div class="mode-card mindmap-card coming-soon" aria-disabled="true">
+                            <div class="card-icon"><i class="fas fa-project-diagram"></i></div>
+                            <h2>كبسولة المراجعة</h2>
+                            <div class="card-buttons">
+                                <button class="card-btn mindmap-btn" disabled>
+                                    <i class="fas fa-clock"></i> قريباً
+                                </button>
                             </div>
                         </div>
                     `);
@@ -235,45 +252,59 @@
                 const exams = Array.isArray(foundSub.exams) ? foundSub.exams : [];
                 if (!exams.length) {
                     cards.push(`
-                        <div class="hub-item-card coming-soon">
-                            <div class="hub-item-icon"><i class="fas fa-file-alt"></i></div>
-                            <div class="hub-item-body">
-                                <div class="hub-item-title">الامتحانات</div>
-                                <div class="hub-item-meta">لا توجد امتحانات منشورة حالياً.</div>
+                        <div class="mode-card exam-card coming-soon" aria-disabled="true">
+                            <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                            <h2>الامتحانات قريباً</h2>
+                            <div class="card-buttons">
+                                <button class="card-btn exam-btn" disabled>
+                                    <i class="fas fa-clock"></i> قريباً
+                                </button>
                             </div>
                         </div>
                     `);
                 } else {
                     exams.forEach((ex, idx) => {
-                        const mins = Math.round((Number(ex.duration_seconds) || 7200) / 60);
-                        const parts = [];
-                        if (ex.question_count) parts.push(`${ex.question_count} سؤال`);
-                        if (ex.tf_count) parts.push(`صح/خطأ (${ex.tf_count})`);
-                        if (ex.mcq_count) parts.push(`اختياري (${ex.mcq_count})`);
-                        if (ex.essay_count) parts.push(`مقالي (${ex.essay_count})`);
-                        parts.push(`${mins} دقيقة`);
-                        cards.push(`
-                            <a href="exam.html?examId=${encodeURIComponent(ex.id)}" class="hub-item-card">
-                                <div class="hub-item-icon"><i class="fas fa-file-alt"></i></div>
-                                <div class="hub-item-body">
-                                    <div class="hub-item-title">${esc(ex.title_ar || `الامتحان ${idx + 1}`)}</div>
-                                    <div class="hub-item-meta">${esc(parts.join(' · '))}</div>
+                        const title = ex.title_ar || `الامتحان ${idx + 1}`;
+                        const isPrev = /السابقة|سابق/.test(title);
+                        const examHref = `exam.html?examId=${encodeURIComponent(ex.id)}`;
+                        if (isPrev) {
+                            cards.push(`
+                                <div class="mode-card exam-card prev-year-card">
+                                    <div class="card-icon"><i class="fas fa-crown"></i></div>
+                                    <h2>${esc(title)}</h2>
+                                    <div class="card-buttons">
+                                        <button class="card-btn exam-btn" onclick="window.location.href='${esc(examHref)}'">
+                                            <i class="fas fa-medal"></i> ابدأ الامتحان
+                                        </button>
+                                    </div>
                                 </div>
-                                <i class="fas fa-chevron-left hub-item-arrow"></i>
-                            </a>
-                        `);
+                            `);
+                        } else {
+                            cards.push(`
+                                <div class="mode-card exam-card">
+                                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                                    <h2>${esc(title)}</h2>
+                                    <div class="card-buttons">
+                                        <button class="card-btn exam-btn" onclick="window.location.href='${esc(examHref)}'">
+                                            <i class="fas fa-book-reader"></i> ابدأ الامتحان
+                                        </button>
+                                    </div>
+                                </div>
+                            `);
+                        }
                     });
                 }
 
                 box.innerHTML = cards.join('');
             } catch (err) {
-                document.getElementById('sub-title').textContent = 'حدث خطأ';
-                box.innerHTML = `<div class="hub-item-card coming-soon"><div class="hub-item-body">${esc(err.message)}</div></div>`;
+                titleEl.textContent = 'حدث خطأ';
+                subtitleEl.textContent = err.message || 'تعذر تحميل البيانات';
             } finally {
-                document.getElementById('loading-screen')?.classList.add('hidden');
+                setTimeout(() => document.getElementById('loading-screen')?.classList.add('hidden'), 250);
             }
-        })();
+        });
     </script>
+
 </body>
 
 </html>

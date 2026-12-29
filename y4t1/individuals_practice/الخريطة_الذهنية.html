@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>كبسولة المراجعة | الممارسة المهنية لطريقة العمل مع الأفراد</title>
+    <title>الممارسة المهنية لطريقة العمل مع الأفراد — كبسولة المراجعة الشاملة</title>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-N4C1HT27G2"></script>
     <script>
@@ -19,38 +19,33 @@
     <link rel="stylesheet" href="../../shared/styles.css?v=4">
     <style>
         :root {
-            /* Unique Rose / Coral Identity for Individuals Practice */
-            --cap-hero-a: #e11d48;
-            --cap-hero-b: #881337;
-            --cap-accent: #fb7185;
-            --cap-accent-strong: #e11d48;
-            --cap-th-a: #be123c;
-            --cap-th-b: #881337;
-            --cap-glow: rgba(225, 29, 72, 0.28);
-            --cap-radius: 18px;
-            --cap-bg-card: #12151f;
+            --cap-bg: #0f1115;
+            --cap-card-bg: rgba(20, 24, 33, 0.96);
             --cap-border: rgba(255, 255, 255, 0.12);
             --cap-text: #f3f4f6;
             --cap-muted: #9ca3af;
-            --cap-row-alt: rgba(255, 255, 255, 0.03);
+            --cap-row-alt: rgba(255, 255, 255, 0.035);
+            --cap-th-bg: rgba(124, 58, 237, 0.22);
         }
 
         body.light-mode {
-            --cap-bg-card: #ffffff;
+            --cap-bg: #f4f7fb;
+            --cap-card-bg: #ffffff;
             --cap-border: rgba(15, 23, 42, 0.12);
             --cap-text: #0f172a;
             --cap-muted: #475569;
             --cap-row-alt: #f8fafc;
+            --cap-th-bg: #f1f5f9;
         }
         body.pro-mode {
-            --cap-bg-card: #161b22;
-            --cap-border: rgba(255, 255, 255, 0.12);
+            --cap-bg: #0f2027;
+            --cap-card-bg: rgba(15, 32, 39, 0.96);
         }
         body.contrast-mode {
-            --cap-bg-card: #000000;
-            --cap-border: rgba(255, 255, 255, 0.35);
+            --cap-bg: #000000;
+            --cap-card-bg: #111111;
+            --cap-border: #666666;
             --cap-text: #ffffff;
-            --cap-muted: #e5e7eb;
         }
 
         * { box-sizing: border-box; }
@@ -59,9 +54,9 @@
             font-family: 'Cairo', system-ui, sans-serif;
             margin: 0;
             color: var(--cap-text);
-            line-height: 1.7;
             overflow-x: clip;
         }
+        .bg-animation .shape { opacity: 0.04; }
 
         /* Reading Progress Bar */
         #cap-read-progress {
@@ -70,403 +65,491 @@
             right: 0;
             height: 4px;
             width: 0%;
-            background: linear-gradient(90deg, var(--cap-hero-a), var(--cap-accent));
+            background: linear-gradient(90deg, #00c6ff, #8e2de2, #ee0979, #f5af19);
             z-index: 2500;
             transition: width 0.08s linear;
         }
 
-        /* Smart Collapsible Header */
+        /* Smart Collapsible Header (Classic Rainbow Style) */
         #smart-header {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
-            z-index: 1200;
-            background: rgba(10, 12, 20, 0.92);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            z-index: 1000;
+            background: rgba(18, 22, 31, 0.95);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             border-bottom: 1px solid var(--cap-border);
-            padding: 0.55rem 0.9rem;
-            transition: transform 0.25s ease;
+            box-shadow: 0 4px 28px rgba(0, 0, 0, 0.28);
+            padding: 0.6rem 0.9rem;
         }
         body.light-mode #smart-header {
-            background: rgba(255, 255, 255, 0.94);
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
         }
-        #smart-header.hdr-hidden { transform: translateY(-100%); }
-        .hdr-top {
-            max-width: 1120px;
+        .header-inner {
+            max-width: 1480px;
             margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+        .header-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.6rem;
         }
-        .back-btn {
-            min-width: 44px;
-            min-height: 44px;
-            border-radius: 12px;
-            border: 1px solid var(--cap-border);
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--cap-text);
-            display: inline-flex;
+        .header-left {
+            display: flex;
             align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            flex-shrink: 0;
-            font-size: 1rem;
+            gap: 0.65rem;
+            min-width: 0;
+            flex: 1;
         }
-        body.light-mode .back-btn { background: #f1f5f9; }
-        .hdr-title-wrap { flex: 1; min-width: 0; text-align: center; }
-        .hdr-title {
-            font-size: 0.96rem;
+        .header-title-text {
+            font-size: 0.98rem;
+            margin: 0;
             font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            margin: 0;
-        }
-        .mastery-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: var(--cap-accent);
-        }
-        body.light-mode .mastery-badge { color: var(--cap-hero-a); }
-        #header-toggle-btn {
-            min-width: 44px;
-            min-height: 44px;
-            border-radius: 12px;
-            border: 1px solid var(--cap-border);
-            background: rgba(255, 255, 255, 0.06);
             color: var(--cap-text);
-            cursor: pointer;
-            font-size: 0.95rem;
+        }
+        .header-title-text i { color: #f5af19; flex-shrink: 0; }
+        .mastery-pill {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 0.22rem 0.62rem;
+            border-radius: 999px;
+            background: rgba(46, 204, 113, 0.16);
+            color: #4ade80;
+            border: 1px solid rgba(46, 204, 113, 0.4);
+            white-space: nowrap;
             flex-shrink: 0;
         }
-        body.light-mode #header-toggle-btn { background: #f1f5f9; }
-        #hdr-panel {
-            max-width: 1120px;
-            margin: 0.6rem auto 0;
-            padding-top: 0.6rem;
-            border-top: 1px solid var(--cap-border);
-            display: grid;
-            gap: 0.55rem;
+        body.light-mode .mastery-pill { color: #15803d; background: #dcfce7; }
+
+        .back-btn, .header-toggle-btn {
+            min-width: 42px;
+            min-height: 42px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--cap-card-bg);
+            border: 1px solid var(--cap-border);
+            color: var(--cap-text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+            text-decoration: none;
         }
-        #hdr-panel.collapsed { display: none; }
-        .cap-search-wrap { position: relative; }
+        .header-toggle-btn { color: #f5af19; }
+        .back-btn:hover, .header-toggle-btn:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: transparent;
+            color: #ffffff;
+        }
+
+        .header-collapsible {
+            overflow: hidden;
+            max-height: 600px;
+            opacity: 1;
+            transition: max-height 0.3s ease, opacity 0.2s ease;
+        }
+        .header-collapsible.collapsed { max-height: 0; opacity: 0; }
+
+        .cap-search-wrap { max-width: 520px; margin: 0.15rem auto 0.5rem; position: relative; }
         .cap-search-wrap i {
             position: absolute;
-            right: 12px;
+            right: 14px;
             top: 50%;
             transform: translateY(-50%);
             color: var(--cap-muted);
+            font-size: 0.85rem;
         }
-        #cap-search {
+        .cap-search-input {
             width: 100%;
-            min-height: 42px;
-            padding: 0.5rem 2.3rem 0.5rem 0.9rem;
-            border-radius: 10px;
-            border: 1px solid var(--cap-border);
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--cap-text);
-            font-family: inherit;
-            font-size: 16px;
-        }
-        body.light-mode #cap-search { background: #f8fafc; }
-        .nav-pills {
-            display: flex;
-            gap: 0.4rem;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            padding-bottom: 2px;
-            scrollbar-width: none;
-        }
-        .nav-pills::-webkit-scrollbar { display: none; }
-        .nav-pill {
-            white-space: nowrap;
-            flex-shrink: 0;
-            padding: 0.36rem 0.72rem;
-            min-height: 36px;
-            border-radius: 999px;
-            border: 1px solid var(--cap-border);
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--cap-text);
-            text-decoration: none;
-            font-size: 0.78rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
-        }
-        .nav-pill:hover { border-color: var(--cap-accent); color: var(--cap-accent); }
-        body.light-mode .nav-pill { background: #f1f5f9; }
-        .hdr-controls {
-            display: flex;
-            gap: 0.4rem;
-            flex-wrap: wrap;
-        }
-        .ctrl-btn {
             min-height: 40px;
-            padding: 0.35rem 0.75rem;
-            border-radius: 10px;
+            border-radius: 50px;
             border: 1px solid var(--cap-border);
             background: rgba(255, 255, 255, 0.06);
             color: var(--cap-text);
-            font-family: inherit;
-            font-size: 0.79rem;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.84rem;
+            padding: 7px 38px 7px 14px;
+            outline: none;
+        }
+        .cap-search-input:focus { border-color: #8e2de2; }
+        body.light-mode .cap-search-input { background: #f1f5f9; color: #0f172a; }
+
+        /* Rainbow Nav Pills */
+        .nav-grid-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            justify-content: center;
+        }
+        .nav-pill {
+            min-height: 32px;
+            padding: 0.28rem 0.68rem;
+            border-radius: 50px;
+            border: none;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            color: #ffffff;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        .nav-pill:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28); }
+        .nav-pill[data-color="1"]  { background: linear-gradient(135deg, #11998e, #2bb673); }
+        .nav-pill[data-color="2"]  { background: linear-gradient(135deg, #ee0979, #ff6a00); }
+        .nav-pill[data-color="3"]  { background: linear-gradient(135deg, #00b4db, #0083b0); }
+        .nav-pill[data-color="4"]  { background: linear-gradient(135deg, #ff9900, #ff5500); }
+        .nav-pill[data-color="5"]  { background: linear-gradient(135deg, #8e2de2, #4a00e0); }
+        .nav-pill[data-color="6"]  { background: linear-gradient(135deg, #00c6ff, #0072ff); }
+        .nav-pill[data-color="7"]  { background: linear-gradient(135deg, #ff512f, #f09819); }
+        .nav-pill[data-color="8"]  { background: linear-gradient(135deg, #ec008c, #fc6767); }
+        .nav-pill[data-color="9"]  { background: linear-gradient(135deg, #02aab0, #00cdac); color: #052e2b; }
+        .nav-pill[data-color="10"] { background: linear-gradient(135deg, #4568dc, #b06ab3); }
+        .nav-pill[data-color="11"] { background: linear-gradient(135deg, #e65c00, #f5af19); }
+        .nav-pill[data-color="12"] { background: linear-gradient(135deg, #11998e, #b8860b); }
+        .nav-pill[data-color="13"] { background: linear-gradient(135deg, #f80759, #bc4e9c); }
+        .nav-pill[data-color="17"] {
+            background: linear-gradient(135deg, #f5af19, #f12711);
+            border: 1px solid #ffd700;
+            color: #fff;
+        }
+
+        .header-controls-row {
+            margin-top: 0.45rem;
+            padding-top: 0.45rem;
+            border-top: 1px dashed var(--cap-border);
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.38rem;
+        }
+        .ctrl-btn {
+            background: var(--cap-card-bg);
+            color: var(--cap-text);
+            border: 1px solid var(--cap-border);
+            min-height: 36px;
+            padding: 0.3rem 0.78rem;
+            border-radius: 50px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.75rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
+            gap: 0.32rem;
+            transition: all 0.2s ease;
         }
-        body.light-mode .ctrl-btn { background: #f1f5f9; }
-        .ctrl-btn.active {
-            background: linear-gradient(135deg, var(--cap-hero-a), var(--cap-hero-b));
-            color: #fff;
+        .ctrl-btn:hover, .ctrl-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
             border-color: transparent;
-        }
-
-        /* Content Area */
-        #content-area {
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 150px 0.9rem 3.5rem;
-        }
-
-        /* Hero Split Layout (Distinct Rose Identity) */
-        .cap-hero.hero-split {
-            background: linear-gradient(135deg, var(--cap-hero-a), var(--cap-hero-b));
             color: #ffffff;
-            border-radius: 22px;
-            padding: 1.65rem 1.5rem;
-            margin-bottom: 1.15rem;
-            box-shadow: 0 18px 44px var(--cap-glow);
-            display: grid;
-            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-            gap: 1.25rem;
-            align-items: center;
-            position: relative;
-            overflow: hidden;
         }
-        .cap-hero.hero-split::after {
-            content: '';
-            position: absolute;
-            width: 240px;
-            height: 240px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(255,255,255,0.18), transparent 70%);
-            left: -60px;
-            top: -80px;
-            pointer-events: none;
-        }
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            background: rgba(255, 255, 255, 0.16);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            padding: 0.28rem 0.75rem;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            margin-bottom: 0.65rem;
-        }
-        .cap-hero h1 { font-size: 1.55rem; font-weight: 800; margin: 0 0 0.4rem; line-height: 1.35; }
-        .cap-hero p { margin: 0; opacity: 0.94; font-size: 0.9rem; line-height: 1.65; }
-        .cap-kpi-row {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.6rem;
+
+        /* Main Area & Joyful 4-Column Classic Bento Grid */
+        #content-area {
             position: relative;
             z-index: 1;
+            padding: 195px 0.85rem 56px;
         }
-        .hero-kpi {
-            background: rgba(0, 0, 0, 0.22);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 14px;
-            padding: 0.72rem 0.8rem;
-            text-align: center;
-        }
-        .hero-kpi strong { display: block; font-size: 1.25rem; font-weight: 800; }
-        .hero-kpi span { font-size: 0.73rem; opacity: 0.9; }
-
-        /* Alert Strip for Professor Notes */
-        .exam-focus-bar {
-            background: rgba(225, 29, 72, 0.1);
-            border: 1.5px solid rgba(251, 113, 133, 0.45);
-            border-radius: var(--cap-radius);
-            padding: 0.95rem 1.15rem;
-            margin-bottom: 1.15rem;
-            font-size: 0.87rem;
+        .network-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 0.55rem 1rem;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
+            max-width: 1480px;
+            margin: 0 auto;
+            align-items: start;
         }
-        body.light-mode .exam-focus-bar { background: #fff1f2; border-color: #fda4af; color: #881337; }
-        .focus-item { display: flex; align-items: flex-start; gap: 0.45rem; font-weight: 700; }
 
-        /* Network Cards */
-        .network-card {
-            background: var(--cap-bg-card);
-            border: 1px solid var(--cap-border);
-            border-radius: var(--cap-radius);
-            margin-bottom: 1.1rem;
+        /* Classic Joyful Center Banner */
+        .network-center {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            border-radius: 20px;
+            padding: 1.35rem 1.6rem;
+            text-align: center;
+            color: #ffffff;
+            box-shadow: 0 12px 38px rgba(118, 75, 162, 0.35);
+            position: relative;
             overflow: hidden;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
         }
-        body.light-mode .network-card { box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06); }
-        .network-card.hot-card {
-            border-color: rgba(251, 113, 133, 0.65);
-            box-shadow: 0 10px 28px rgba(225, 29, 72, 0.22);
+        .network-center h2 {
+            font-size: 1.45rem;
+            margin: 0;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            flex-wrap: wrap;
         }
+        .network-center p {
+            margin: 0.4rem 0 0;
+            opacity: 0.96;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .hero-chips {
+            margin-top: 0.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+        .hero-chip {
+            background: rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 999px;
+            padding: 0.22rem 0.75rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        /* Chapter Cards (Distinct Colors + Subtle Outer Rings) */
+        .network-card {
+            background: var(--cap-card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--cap-border);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+        .network-card.full-span { grid-column: 1 / -1; }
+        .network-card.span-2 { grid-column: span 2; }
+        .network-card:hover { transform: translateY(-3px); }
+
         .network-card-header {
-            padding: 0.95rem 1.15rem;
+            padding: 0.72rem 0.9rem;
+            color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 0.7rem;
+            gap: 0.45rem;
             cursor: pointer;
-            background: rgba(255, 255, 255, 0.03);
-            border-bottom: 1px solid var(--cap-border);
+            min-height: 50px;
         }
-        body.light-mode .network-card-header { background: #f8fafc; }
-        .card-head-right { display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1; }
-        .branch-num {
-            min-width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, var(--cap-hero-a), var(--cap-hero-b));
+        .network-card-header h3 {
+            margin: 0;
+            font-size: 0.88rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.42rem;
+            line-height: 1.35;
+        }
+        .hdr-actions { display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
+        .mastery-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.65);
+            background: rgba(0, 0, 0, 0.18);
             color: #fff;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-weight: 800;
-            font-size: 0.85rem;
-            flex-shrink: 0;
-        }
-        .network-card-header h2 { margin: 0; font-size: 1.04rem; font-weight: 800; line-height: 1.35; }
-        .card-head-left { display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
-        .mastery-btn {
-            min-height: 36px;
-            padding: 0.25rem 0.6rem;
-            border-radius: 999px;
-            border: 1px solid var(--cap-border);
-            background: transparent;
-            color: var(--cap-muted);
-            font-family: inherit;
-            font-size: 0.74rem;
-            font-weight: 700;
             cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
+            font-size: 0.7rem;
+            padding: 0;
         }
         .mastery-btn.done {
-            background: rgba(34, 197, 94, 0.16);
-            border-color: rgba(34, 197, 94, 0.5);
-            color: #4ade80;
+            background: #22c55e;
+            border-color: #ffffff;
+            color: #052e16;
         }
-        body.light-mode .mastery-btn.done { color: #15803d; }
-        .collapse-arrow { transition: transform 0.2s ease; opacity: 0.75; }
-        .network-card.collapsed .collapse-arrow { transform: rotate(90deg); }
+        .toggle-icon { transition: transform 0.22s ease; font-size: 0.8rem; opacity: 0.92; }
+        .network-card.collapsed .toggle-icon { transform: rotate(-90deg); }
         .network-card.collapsed .network-card-body { display: none; }
-        .network-card-body { padding: 1rem 1.15rem 1.15rem; }
+        .network-card-body { padding: 0.65rem; color: var(--cap-text); }
 
-        /* Comparison Tables */
-        .table-responsive-wrapper {
-            width: 100%;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            margin-bottom: 0.9rem;
-            border: 1px solid var(--cap-border);
-            border-radius: 12px;
+        /* Individual Joyful Gradients & Matching Outer Rings */
+        .network-card[data-branch="1"]  .network-card-header { background: linear-gradient(135deg, #11998e, #2bb673); }
+        .network-card[data-branch="2"]  .network-card-header { background: linear-gradient(135deg, #ee0979, #ff6a00); }
+        .network-card[data-branch="3"]  .network-card-header { background: linear-gradient(135deg, #00b4db, #0083b0); }
+        .network-card[data-branch="4"]  .network-card-header { background: linear-gradient(135deg, #ff9900, #ff5500); }
+        .network-card[data-branch="5"]  .network-card-header { background: linear-gradient(135deg, #8e2de2, #4a00e0); }
+        .network-card[data-branch="6"]  .network-card-header { background: linear-gradient(135deg, #00c6ff, #0072ff); }
+        .network-card[data-branch="7"]  .network-card-header { background: linear-gradient(135deg, #ff512f, #f09819); }
+        .network-card[data-branch="8"]  .network-card-header { background: linear-gradient(135deg, #ec008c, #fc6767); }
+        .network-card[data-branch="9"]  .network-card-header { background: linear-gradient(135deg, #02aab0, #00cdac); color: #062b28; }
+        .network-card[data-branch="9"]  .mastery-btn { border-color: rgba(6,43,40,0.6); color: #062b28; }
+        .network-card[data-branch="10"] .network-card-header { background: linear-gradient(135deg, #4568dc, #b06ab3); }
+        .network-card[data-branch="11"] .network-card-header { background: linear-gradient(135deg, #e65c00, #f5af19); }
+        .network-card[data-branch="12"] .network-card-header { background: linear-gradient(135deg, #11998e, #b8860b); }
+        .network-card[data-branch="13"] .network-card-header { background: linear-gradient(135deg, #f80759, #bc4e9c); }
+        .network-card[data-branch="17"] .network-card-header { background: linear-gradient(135deg, #ffd700, #f12711); color: #1f0a00; }
+        .network-card[data-branch="17"] .mastery-btn { border-color: rgba(31,10,0,0.6); color: #1f0a00; }
+
+        .network-card[data-branch="1"]  { box-shadow: 0 0 0 1.8px rgba(43, 182, 115, 0.38); }
+        .network-card[data-branch="2"]  { box-shadow: 0 0 0 1.8px rgba(238, 9, 121, 0.38); }
+        .network-card[data-branch="3"]  { box-shadow: 0 0 0 1.8px rgba(0, 180, 219, 0.38); }
+        .network-card[data-branch="4"]  { box-shadow: 0 0 0 1.8px rgba(255, 153, 0, 0.42); }
+        .network-card[data-branch="5"]  { box-shadow: 0 0 0 1.8px rgba(142, 45, 226, 0.42); }
+        .network-card[data-branch="6"]  { box-shadow: 0 0 0 1.8px rgba(0, 198, 255, 0.42); }
+        .network-card[data-branch="7"]  { box-shadow: 0 0 0 1.8px rgba(255, 81, 47, 0.42); }
+        .network-card[data-branch="8"]  { box-shadow: 0 0 0 1.8px rgba(236, 0, 140, 0.42); }
+        .network-card[data-branch="9"]  { box-shadow: 0 0 0 1.8px rgba(2, 170, 176, 0.42); }
+        .network-card[data-branch="10"] { box-shadow: 0 0 0 1.8px rgba(69, 104, 220, 0.42); }
+        .network-card[data-branch="11"] { box-shadow: 0 0 0 1.8px rgba(245, 175, 25, 0.48); }
+        .network-card[data-branch="12"] { box-shadow: 0 0 0 1.8px rgba(17, 153, 142, 0.42); }
+        .network-card[data-branch="13"] { box-shadow: 0 0 0 1.8px rgba(248, 7, 89, 0.42); }
+        .network-card[data-branch="17"] {
+            border-color: #ffd700;
+            box-shadow: 0 0 22px rgba(255, 215, 0, 0.45);
+            animation: goldGlow 2.4s infinite alternate;
         }
-        .table-responsive-wrapper:last-child { margin-bottom: 0; }
-        table.comparison-table {
-            width: 100%;
-            min-width: 560px;
-            border-collapse: collapse;
-            font-size: 0.86rem;
+        @keyframes goldGlow {
+            0%   { box-shadow: 0 0 8px rgba(241, 39, 17, 0.35); }
+            100% { box-shadow: 0 0 26px rgba(255, 215, 0, 0.72); }
         }
-        .comparison-table th {
-            background: linear-gradient(135deg, var(--cap-th-a), var(--cap-th-b));
-            color: #ffffff;
+
+        /* Compact Mini-Table Inside Each Column (Zero horizontal scroll!) */
+        .mini-sec-title {
+            font-size: 0.76rem;
             font-weight: 800;
-            padding: 0.68rem 0.75rem;
-            text-align: right;
+            padding: 0.3rem 0.55rem;
+            margin: 0.55rem 0 0.32rem;
+            border-radius: 8px;
+            background: var(--cap-th-bg);
+            color: var(--cap-text);
+            text-align: center;
         }
-        .comparison-table td {
-            padding: 0.68rem 0.75rem;
+        .mini-sec-title:first-child { margin-top: 0; }
+        .mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+            line-height: 1.55;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--cap-border);
+            margin-bottom: 0.55rem;
+        }
+        .mini-table:last-child { margin-bottom: 0; }
+        .mini-table th {
+            background: rgba(102, 126, 234, 0.25);
+            color: var(--cap-text);
+            font-weight: 800;
+            font-size: 0.74rem;
+            padding: 0.42rem 0.48rem;
+            text-align: right;
+            border-bottom: 1px solid var(--cap-border);
+        }
+        body.light-mode .mini-table th { background: #e2e8f0; color: #0f172a; }
+        .mini-table td {
+            padding: 0.42rem 0.48rem;
             border-bottom: 1px solid var(--cap-border);
             vertical-align: top;
+            word-break: break-word;
         }
-        .comparison-table tr:last-child td { border-bottom: none; }
-        .comparison-table tbody tr:nth-child(even) td { background: var(--cap-row-alt); }
-        .col-term { text-align: center !important; font-weight: 800; width: 22%; }
-        .cell-rose { color: #fb7185; }
-        .cell-gold { color: #facc15; }
-        .cell-green { color: #4ade80; }
-        .cell-blue { color: #60a5fa; }
-        .cell-purple { color: #c084fc; }
-        .cell-orange { color: #fb923c; }
-        body.light-mode .cell-rose { color: #be123c; }
-        body.light-mode .cell-gold { color: #a16207; }
-        body.light-mode .cell-green { color: #15803d; }
-        body.light-mode .cell-blue { color: #1d4ed8; }
-        body.light-mode .cell-purple { color: #7e22ce; }
-        body.light-mode .cell-orange { color: #c2410c; }
-
-        .sub-sec-title {
-            font-size: 0.92rem;
+        .mini-table tr:last-child td { border-bottom: none; }
+        .mini-table tr:nth-child(even) td { background: var(--cap-row-alt); }
+        .k-col {
+            width: 34%;
             font-weight: 800;
-            color: var(--cap-accent);
-            margin: 0.9rem 0 0.45rem;
+            text-align: center !important;
         }
-        body.light-mode .sub-sec-title { color: var(--cap-hero-a); }
-        .sub-sec-title:first-child { margin-top: 0; }
-        .case-box {
+
+        /* Vivid Text Accents */
+        .c-gold   { color: #facc15; }
+        .c-orange { color: #fb923c; }
+        .c-green  { color: #4ade80; }
+        .c-cyan   { color: #22d3ee; }
+        .c-blue   { color: #60a5fa; }
+        .c-purple { color: #c084fc; }
+        .c-pink   { color: #f472b6; }
+        .c-red    { color: #fb7185; }
+        body.light-mode .c-gold   { color: #a16207; }
+        body.light-mode .c-orange { color: #c2410c; }
+        body.light-mode .c-green  { color: #15803d; }
+        body.light-mode .c-cyan   { color: #0e7490; }
+        body.light-mode .c-blue   { color: #1d4ed8; }
+        body.light-mode .c-purple { color: #7e22ce; }
+        body.light-mode .c-pink   { color: #be185d; }
+        body.light-mode .c-red    { color: #be123c; }
+
+        /* 3 Side-by-Side Essay Case Cards */
+        .cases-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.85rem;
+        }
+        .case-panel {
+            border-radius: 14px;
+            padding: 0.85rem;
+            border: 1px solid var(--cap-border);
             background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--cap-border);
-            border-right: 4px solid var(--cap-hero-a);
-            border-radius: 10px;
-            padding: 0.78rem 0.95rem;
-            font-size: 0.85rem;
-            margin-bottom: 0.75rem;
         }
-        body.light-mode .case-box { background: #fff1f2; }
+        .case-panel.c1 { border-top: 4px solid #f43f5e; }
+        .case-panel.c2 { border-top: 4px solid #0ea5e9; }
+        .case-panel.c3 { border-top: 4px solid #10b981; }
+        body.light-mode .case-panel { background: #f8fafc; }
+        .case-panel h4 { margin: 0 0 0.45rem; font-size: 0.88rem; font-weight: 800; }
+        .case-panel p { margin: 0 0 0.55rem; font-size: 0.77rem; line-height: 1.55; opacity: 0.92; }
 
-        /* Cheat Codes Signature Card */
-        .cheat-card {
-            border: 2px solid var(--cap-accent);
-            box-shadow: 0 0 28px var(--cap-glow);
+        /* Signature Gold Cheat Codes Grid */
+        .cheat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.5rem;
         }
-        .cheat-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.65rem; }
         .cheat-item {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--cap-border);
-            border-radius: 12px;
-            padding: 0.7rem 0.85rem;
             display: flex;
-            flex-direction: column;
-            gap: 0.3rem;
-            font-size: 0.84rem;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.55rem 0.72rem;
+            border-radius: 10px;
+            background: rgba(255, 215, 0, 0.06);
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            font-size: 0.79rem;
         }
-        body.light-mode .cheat-item { background: #fff1f2; }
+        body.light-mode .cheat-item { background: #fefce8; border-color: rgba(202, 138, 4, 0.35); }
+        .cheat-left { display: flex; align-items: center; gap: 0.45rem; font-weight: 700; }
+        .cheat-num {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd700, #f59e0b);
+            color: #1f1400;
+            font-size: 0.7rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
         .cheat-output {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.22), rgba(245, 158, 11, 0.22));
+            color: #fde047;
+            border: 1px solid rgba(255, 215, 0, 0.45);
             font-weight: 800;
-            color: var(--cap-accent);
-            background: rgba(225, 29, 72, 0.14);
-            padding: 0.22rem 0.55rem;
-            border-radius: 8px;
-            display: inline-block;
-            align-self: flex-start;
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            white-space: nowrap;
         }
-        body.light-mode .cheat-output { color: #9f1239; background: #ffe4e6; }
+        body.light-mode .cheat-output { color: #854d0e; background: #fef08a; border-color: #eab308; }
 
-        /* Active Recall Blur-to-Reveal Mode */
+        /* Active Recall Blur-to-Reveal */
         body.recall-mode .recall-target,
         body.recall-mode .cheat-output {
             filter: blur(6px);
@@ -479,26 +562,31 @@
             filter: none;
             user-select: auto;
         }
-
         .search-hidden { display: none !important; }
 
-        @media (max-width: 768px) {
-            .cap-hero.hero-split { grid-template-columns: 1fr; padding: 1.25rem 1.1rem; }
-            .cap-hero h1 { font-size: 1.32rem; }
-            .network-card-header { padding: 0.8rem 0.85rem; }
-            .network-card-body { padding: 0.85rem; }
-            .mastery-txt { display: none; }
+        /* Responsive Breakpoints */
+        @media (max-width: 1220px) {
+            .network-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .network-card.span-2 { grid-column: span 2; }
+            .cases-grid { grid-template-columns: 1fr; }
         }
-
+        @media (max-width: 720px) {
+            .network-grid { grid-template-columns: 1fr; }
+            .network-card.span-2 { grid-column: span 1; }
+            .cheat-grid { grid-template-columns: 1fr; }
+            .cheat-item { flex-direction: column; align-items: flex-start; }
+            .header-title-text { font-size: 0.85rem; }
+            .network-center h2 { font-size: 1.18rem; }
+        }
         @media print {
             #smart-header, #loading-screen, .bg-animation, #cap-read-progress, .mastery-btn { display: none !important; }
             body { background: #fff !important; color: #000 !important; }
-            #content-area { padding: 0 !important; max-width: 100% !important; }
-            .network-card { break-inside: avoid; border: 1px solid #cbd5e1 !important; box-shadow: none !important; background: #fff !important; }
+            #content-area { padding: 0 !important; }
+            .network-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 0.6rem !important; }
+            .network-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; background: #fff !important; }
             .network-card.collapsed .network-card-body { display: block !important; }
-            .comparison-table th { background: #881337 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .recall-target, .cheat-output { filter: none !important; }
-            .cap-hero.hero-split { background: #9f1239 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .network-card-header, .network-center { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
 </head>
@@ -523,536 +611,497 @@
 
     <!-- SMART COLLAPSIBLE HEADER -->
     <header id="smart-header">
-        <div class="hdr-top">
-            <a href="../../subject.html?subject=individuals-practice&term=y4-t1" class="back-btn" title="العودة للمادة" aria-label="العودة للمادة">
-                <i class="fas fa-arrow-right"></i>
-            </a>
-            <div class="hdr-title-wrap">
-                <p class="hdr-title">كبسولة الممارسة المهنية — أفراد</p>
-                <span class="mastery-badge" id="mastery-counter">حفظت 0 / 11</span>
+        <div class="header-inner">
+            <div class="header-top">
+                <div class="header-left">
+                    <a href="../../subject.html?subject=individuals-practice&term=y4-t1" class="back-btn" title="العودة للمادة" aria-label="العودة للمادة">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <h1 class="header-title-text"><i class="fas fa-bolt"></i> كبسولة الممارسة المهنية — أفراد</h1>
+                </div>
+                <span class="mastery-pill" id="mastery-counter">حفظت 0 / 13</span>
+                <button type="button" id="header-toggle-btn" class="header-toggle-btn" onclick="toggleHdr()" aria-label="إخفاء أو إظهار الأدوات">
+                    <i class="fas fa-chevron-up"></i>
+                </button>
             </div>
-            <button type="button" id="header-toggle-btn" onclick="toggleHdrPanel()" aria-label="فتح أو إغلاق شريط الأدوات" title="البحث والأدوات">
-                <i class="fas fa-sliders-h"></i>
-            </button>
-        </div>
 
-        <div id="hdr-panel" class="collapsed">
-            <div class="cap-search-wrap">
-                <i class="fas fa-search"></i>
-                <input type="search" id="cap-search" placeholder="ابحث في الكبسولة (مثال: الأزمة، المعايير، عفاف، NASW)..." oninput="filterCapsule(this.value)">
-            </div>
-            <nav class="nav-pills" aria-label="الانتقال السريع بين الفصول">
-                <a class="nav-pill" href="#sec-1">1. الفصل الأول</a>
-                <a class="nav-pill" href="#sec-2">2. المهارة</a>
-                <a class="nav-pill" href="#sec-3">3. التكنولوجيا</a>
-                <a class="nav-pill" href="#sec-4">4. المنظمات ⭐</a>
-                <a class="nav-pill" href="#sec-5">5. إدارة الأزمات</a>
-                <a class="nav-pill" href="#sec-6">6. ص149 الطرق السبعة 🔥</a>
-                <a class="nav-pill" href="#sec-7">7. إدارة الوقت</a>
-                <a class="nav-pill" href="#sec-8">8. التقويم</a>
-                <a class="nav-pill" href="#sec-9">9. معايير ف6 🔥</a>
-                <a class="nav-pill" href="#sec-10">10. الـ 3 حالات 🔥</a>
-                <a class="nav-pill" href="#sec-11">11. شفرات الحل 🔑</a>
-            </nav>
-            <div class="hdr-controls">
-                <button type="button" class="ctrl-btn" onclick="expandAll()"><i class="fas fa-expand-alt"></i> توسيع الكل</button>
-                <button type="button" class="ctrl-btn" onclick="collapseAll()"><i class="fas fa-compress-alt"></i> طي الكل</button>
-                <button type="button" class="ctrl-btn" id="recall-btn" onclick="toggleRecallMode()"><i class="fas fa-eye-slash"></i> اختبر نفسك</button>
-                <button type="button" class="ctrl-btn" onclick="window.print()"><i class="fas fa-print"></i> طباعة / PDF</button>
-                <button type="button" class="ctrl-btn" onclick="toggleCapTheme()"><i class="fas fa-adjust"></i> تغيير المظهر</button>
+            <div id="header-collapsible" class="header-collapsible">
+                <div class="cap-search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="search" class="cap-search-input" placeholder="ابحث في الكبسولة (مثال: الأزمة، المشورة، NASW، عفاف، المعايير)..." oninput="filterCapsule(this.value)">
+                </div>
+
+                <div class="nav-grid-container">
+                    <a class="nav-pill" data-color="1"  href="#c1">1. الممارسة والمستويات</a>
+                    <a class="nav-pill" data-color="2"  href="#c2">2. النماذج الأربعة</a>
+                    <a class="nav-pill" data-color="3"  href="#c3">3. المهارة وأنواعها</a>
+                    <a class="nav-pill" data-color="4"  href="#c4">4. المقابلة والاتصال</a>
+                    <a class="nav-pill" data-color="5"  href="#c5">5. التكنولوجيا الرقمية</a>
+                    <a class="nav-pill" data-color="6"  href="#c6">6. المنظمات الـ 9 ⭐</a>
+                    <a class="nav-pill" data-color="7"  href="#c7">7. إدارة الأزمات</a>
+                    <a class="nav-pill" data-color="8"  href="#c8">8. ص149 الطرق السبعة 🔥</a>
+                    <a class="nav-pill" data-color="9"  href="#c9">9. إدارة الوقت</a>
+                    <a class="nav-pill" data-color="10" href="#c10">10. التقويم والعمليات</a>
+                    <a class="nav-pill" data-color="11" href="#c11">11. معايير ووسائل ف6 🔥</a>
+                    <a class="nav-pill" data-color="13" href="#c12">12. الحالات الـ 3 مقالي 🔥</a>
+                    <a class="nav-pill" data-color="17" href="#c13">13. شفرات الحل 🔑</a>
+                </div>
+
+                <div class="header-controls-row">
+                    <button type="button" class="ctrl-btn" onclick="expandAll()"><i class="fas fa-expand-alt"></i> توسيع الكل</button>
+                    <button type="button" class="ctrl-btn" onclick="collapseAll()"><i class="fas fa-compress-alt"></i> طي الكل</button>
+                    <button type="button" class="ctrl-btn" id="recall-btn" onclick="toggleRecallMode()"><i class="fas fa-eye-slash"></i> اختبر نفسك</button>
+                    <button type="button" class="ctrl-btn" onclick="window.print()"><i class="fas fa-print"></i> طباعة / PDF</button>
+                    <button type="button" class="ctrl-btn" onclick="cycleTheme()"><i class="fas fa-palette"></i> تغيير المظهر</button>
+                </div>
             </div>
         </div>
     </header>
 
     <main id="content-area">
-        <!-- HERO SPLIT BANNER -->
-        <section class="cap-hero hero-split">
-            <div>
-                <div class="hero-badge"><i class="fas fa-bolt"></i> كبسولة ليلة الامتحان — الفرقة الرابعة / الترم الأول</div>
-                <h1>الممارسة المهنية لطريقة العمل مع الأفراد</h1>
-                <p>ملخص منظم ومكثّف لكل الفصول الستة + التركيزات المؤكدة للامتحان: المنظمات، الطرق التقليدية للأزمات (ص 149)، معايير الفصل السادس، وتحليل الحالات التطبيقية الثلاث بالكامل.</p>
+        <div class="network-grid">
+            <!-- JOYFUL HERO BANNER -->
+            <div class="network-center">
+                <h2><i class="fas fa-user-friends"></i> الممارسة المهنية لطريقة العمل مع الأفراد</h2>
+                <p>كبسولة المراجعة الشاملة لليلة الامتحان — الفرقة الرابعة / الترم الأول</p>
+                <div class="hero-chips">
+                    <span class="hero-chip">❌ بدون أسماء علماء أو تواريخ</span>
+                    <span class="hero-chip">✅ 9 منظمات هامة</span>
+                    <span class="hero-chip">🔥 ص149 الطرق التقليدية</span>
+                    <span class="hero-chip">🔥 معايير الفصل السادس</span>
+                    <span class="hero-chip">🔥 الـ 3 حالات مقالي</span>
+                </div>
             </div>
-            <div class="cap-kpi-row">
-                <div class="hero-kpi"><strong>6</strong><span>فصول كاملة</span></div>
-                <div class="hero-kpi"><strong>7</strong><span>طرق ص149</span></div>
-                <div class="hero-kpi"><strong>3</strong><span>حالات مقالي</span></div>
-                <div class="hero-kpi"><strong>9</strong><span>منظمات هامة</span></div>
-            </div>
-        </section>
 
-        <!-- PROFESSOR EMPHASIS STRIP -->
-        <div class="exam-focus-bar">
-            <div class="focus-item"><span>❌</span><span>بدون أسماء علماء أو تواريخ (مُصفّاة بالكامل)</span></div>
-            <div class="focus-item"><span>✅</span><span>ركّز على أسماء المنظمات وما قالته</span></div>
-            <div class="focus-item"><span>🔥</span><span>الحالات الـ 3 مهمة جداً للسؤال المقالي</span></div>
-            <div class="focus-item"><span>🔥</span><span>سابعاً / معايير الفصل السادس + ص149 الطرق التقليدية</span></div>
+            <!-- CARD 1: CH 1 BASICS -->
+            <article class="network-card" id="c1" data-branch="1">
+                <div class="network-card-header" onclick="toggleCard(this)">
+                    <h3><i class="fas fa-seedling"></i> 1. الفصل الأول: الممارسة والمستويات</h3>
+                    <div class="hdr-actions">
+                        <button type="button" class="mastery-btn" data-sec="c1" onclick="toggleMastery(event,'c1')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="network-card-body">
+                    <div class="mini-sec-title">المفاهيم والمكونات الأربعة</div>
+                    <table class="mini-table">
+                        <thead><tr><th class="k-col">المفهوم</th><th>المعلومة (الشرح والربط)</th></tr></thead>
+                        <tbody>
+                            <tr><td class="k-col c-green">الممارسة المهنية</td><td class="recall-target">أساليب ومهارات قائمة على معارف التراث النظري لتقديم خدمات <b>وقائية وتأهيلية وعلاجية وتنموية</b> (ليست علاجاً فقط).</td></tr>
+                            <tr><td class="k-col c-cyan">المكونات الـ 4</td><td class="recall-target"><b>الأهداف</b> (تعزيز الأداء) • <b>القيم</b> (معيار السلوك) • <b>المنهج</b> (خطوات علمية) • <b>التصديق المجتمعي</b> (اعتراف رسمي).</td></tr>
+                            <tr><td class="k-col c-blue">مستوى مباشر (Micro)</td><td class="recall-target">الوحدات الصغرى: الفرد، الزوجان، الأسرة، الجماعة الصغيرة.</td></tr>
+                            <tr><td class="k-col c-purple">غير مباشر (Macro)</td><td class="recall-target">المؤسسة وجماعاتها الإدارية وتنظيمات المجتمع والسياسات.</td></tr>
+                            <tr><td class="k-col c-orange">الاتجاهات المعاصرة (3)</td><td class="recall-target">المنظور <b>الإيكولوجي</b> • الواقع <b>الإمبريقي</b> • نموذج <b>الممارسة العامة</b>.</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="mini-sec-title">المصطلحات الحديثة (تغيير المسمى)</div>
+                    <table class="mini-table">
+                        <tbody>
+                            <tr><td class="k-col c-gold">تقدير الموقف</td><td class="recall-target">بديلاً عن «التشخيص»</td></tr>
+                            <tr><td class="k-col c-green">التدخل المهني</td><td class="recall-target">بديلاً عن «العلاج»</td></tr>
+                            <tr><td class="k-col c-cyan">الزيارة الميدانية</td><td class="recall-target">بديلاً عن «المنزلية»</td></tr>
+                            <tr><td class="k-col c-pink">الوعي الذاتي</td><td class="recall-target">بديلاً عن «الاستبصار»</td></tr>
+                            <tr><td class="k-col c-blue">الدراسة الاجتماعية النفسية</td><td class="recall-target">بديلاً عن «دراسة الحالة»</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <!-- CARD 2: CH 1 MODELS & UPDATES -->
+            <article class="network-card" id="c2" data-branch="2">
+                <div class="network-card-header" onclick="toggleCard(this)">
+                    <h3><i class="fas fa-cubes"></i> 2. النماذج الأربعة ومستجدات الفرد</h3>
+                    <div class="hdr-actions">
+                        <button type="button" class="mastery-btn" data-sec="c2" onclick="toggleMastery(event,'c2')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="network-card-body">
+                    <div class="mini-sec-title">نماذج الممارسة في خدمة الفرد</div>
+                    <table class="mini-table">
+                        <thead><tr><th class="k-col">النموذج</th><th>الفكرة ومفتاح التفرقة</th></tr></thead>
+                        <tbody>
+                            <tr><td class="k-col c-pink">سيكولوجية الذات</td><td class="recall-target">يهتم بالذات الشعورية؛ علاجه <b>ذاتي</b> (موجه للعميل) + <b>بيئي</b> (مباشر/غير مباشر).</td></tr>
+                            <tr><td class="k-col c-gold">النموذج الوظيفي</td><td class="recall-target">يفترض قوة الإرادة والإرادة المضادة؛ دوره <b>تنشيط إرادة العميل</b> لا الحل بدلاً منه.</td></tr>
+                            <tr><td class="k-col c-blue">نموذج الدور</td><td class="recall-target">المشكلة = فشل أو تعارض الدور. أدواته: تحليل الدور، لعبه، وتبادله.</td></tr>
+                            <tr><td class="k-col c-red">التدخل في الأزمات</td><td class="recall-target">مساعدة سريعة لاستعادة التوازن وبناء أنماط تكيف جديدة.</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="mini-sec-title">فخ الامتحان (المشورة vs النصيحة)</div>
+                    <table class="mini-table">
+                        <tbody>
+                            <tr><td class="k-col c-green">المشورة</td><td class="recall-target"><b>العميل هو مَن يطلب</b> رأي الأخصائي في أمر معين.</td></tr>
+                            <tr><td class="k-col c-red">النصيحة</td><td class="recall-target"><b>الأخصائي يتطوع</b> بإبداء رأيه دون طلب العميل.</td></tr>
+                            <tr><td class="k-col c-purple">العمليات الدينامية</td><td class="recall-target">لا فصل تعسفي؛ قد يبدأ <b>العلاج مبكراً</b> بالترحيب والتنفيس الوجداني.</td></tr>
+                            <tr><td class="k-col c-orange">أدوار الممارس (10)</td><td class="recall-target">ممكّن، تربوي، مقدم تسهيلات، معالج، وسيط، مطالب، مخطط، منسق، باحث، إداري.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <!-- CARD 3: CH 2 SKILL BASICS -->
+            <article class="network-card" id="c3" data-branch="3">
+                <div class="network-card-header" onclick="toggleCard(this)">
+                    <h3><i class="fas fa-tools"></i> 3. الفصل الثاني: المهارة وأنواعها</h3>
+                    <div class="hdr-actions">
+                        <button type="button" class="mastery-btn" data-sec="c3" onclick="toggleMastery(event,'c3')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="network-card-body">
+                    <div class="mini-sec-title">التمييز اللغوي والمكونات</div>
+                    <table class="mini-table">
+                        <thead><tr><th class="k-col">الكلمة / النوع</th><th>المعلومة (الشرح والربط)</th></tr></thead>
+                        <tbody>
+                            <tr><td class="k-col c-cyan"><span dir="ltr">Cute</span></td><td class="recall-target">للدلالة على جودة <b>الأداء الفعلي</b>.</td></tr>
+                            <tr><td class="k-col c-blue"><span dir="ltr">Skill</span></td><td class="recall-target">جودة الأداء العقلي والأعمال الحركية المعقدة بدقة.</td></tr>
+                            <tr><td class="k-col c-gold"><span dir="ltr">Clever</span></td><td class="recall-target">ماهر أو حاذق.</td></tr>
+                            <tr><td class="k-col c-purple">مكوناتها الـ 3</td><td class="recall-target"><b>معرفي</b> (عقل) + <b>سلوكي أدائي</b> + <b>وجداني انفعالي</b> (كالبشاشة).</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="mini-sec-title">تكيفية vs وظيفية &amp; مراحل الاكتساب (7)</div>
+                    <table class="mini-table">
+                        <tbody>
+                            <tr><td class="k-col c-green">التكيفية</td><td class="recall-target">التأقلم مع <b>البيئة التنظيمية للمؤسسة</b> وعلاقاتها.</td></tr>
+                            <tr><td class="k-col c-orange">الوظيفية (6)</td><td class="recall-target">الملاحظة، التسجيل، المقابلة، إدارة الوقت، الاتصال، التقييم.</td></tr>
+                            <tr><td class="k-col c-red">خطر المرحلة (6)</td><td class="recall-target">في <b>شبه المستقلة</b> احذر ظن الاحتراف ورفض الإشراف! (الاستقلال = المرحلة 7).</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <!-- CARD 4: OBSERVATION, INTERVIEW, COMM -->
+            <article class="network-card" id="c4" data-branch="4">
+                <div class="network-card-header" onclick="toggleCard(this)">
+                    <h3><i class="fas fa-comments"></i> 4. الملاحظة والمقابلة والاتصال</h3>
+                    <div class="hdr-actions">
+                        <button type="button" class="mastery-btn" data-sec="c4" onclick="toggleMastery(event,'c4')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="network-card-body">
+                    <div class="mini-sec-title">المهارات التطبيقية الثلاث</div>
+                    <table class="mini-table">
+                        <thead><tr><th class="k-col">المهارة</th><th>أبرز القواعد والمعوقات</th></tr></thead>
+                        <tbody>
+                            <tr><td class="k-col c-orange">الملاحظة</td><td class="recall-target">رصد السلوك في <b>أوضاع طبيعية</b> (ليس معامل مغلقة).</td></tr>
+                            <tr><td class="k-col c-red">معوقات الملاحظة (4)</td><td class="recall-target"><b>التحيز الثقافي</b>، الاستجابة الخاطئة، تأثير حضور الأخصائي، اللغة المستخدمة.</td></tr>
+                            <tr><td class="k-col c-gold">المقابلة المهنية</td><td class="recall-target">داخلية أو خارجية. يميزها عن الدردشة: <b>الغرض + الإعداد المسبق</b>.</td></tr>
+                            <tr><td class="k-col c-green">شروط المقابلة (4)</td><td class="recall-target">تحديد الموضوع، الزمن، المكان، وتنظيم الفترة ومعالجة الصمت.</td></tr>
+                            <tr><td class="k-col c-blue">عناصر الاتصال (5)</td><td class="recall-target"><b>المرسل، المستقبل، الرسالة، الوسيلة، بيئة الاتصال</b>.</td></tr>
+                            <tr><td class="k-col c-purple">معوقات الأخصائي (4)</td><td class="recall-target">توقع كلام العميل، افتراض المعاني، <b>التصنيف الفئوي</b> (يلغي الفردية)، شرود الذهن.</td></tr>
+                            <tr><td class="k-col c-cyan">الإصغاء</td><td class="recall-target">مهارة <b>معقدة ونشطة</b> (تفسير أصوات وإيماءات) لا سلبية!</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <!-- CARD 5: CH 3 TECHNOLOGY -->
+            <article class="network-card" id="c5" data-branch="5">
+                <div class="network-card-header" onclick="toggleCard(this)">
+                    <h3><i class="fas fa-laptop-code"></i> 5. الفصل الثالث: التكنولوجيا الرقمية</h3>
+                    <div class="hdr-actions">
+                        <button type="button" class="mastery-btn" data-sec="c5" onclick="toggleMastery(event,'c5')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="network-card-body">
+                    <table class="mini-table">
+                        <thead><tr><th class="k-col">المفهوم</th><th>المعلومة (الشرح والربط)</th></tr></thead>
+                        <tbody>
+                            <tr><td class="k-col c-purple">الكفاءة الرقمية</td><td class="recall-target">القدرة على استخدام <b>تقنية معينة فقط</b>.</td></tr>
+                            <tr><td class="k-col c-cyan">القراءة والكتابة الرقمية</td><td class="recall-target">أوسع: <b>الوصول للمعلومات وإدارتها ودمجها وتقييمها وإنشائها</b>.</td></tr>
+                            <tr><td class="k-col c-green">الاستشارات الإلكترونية</td><td class="recall-target">حل نزاعات الأسرة عن بُعد: مناسبة للخجل، سهولة الكتابة، حفظ الرسائل، تقليل التكلفة.</td></tr>
+                            <tr><td class="k-col c-blue">طرق الاستخدام (7)</td><td class="recall-target">وقت أقل، استشارات، صحة عن بُعد، بحث، <b>إدارة</b> (كمحرر مستندات)، توظيف، تعليم عن بُعد.</td></tr>
+                            <tr><td class="k-col c-gold">المبادئ الأخلاقية (7)</td><td class="recall-target">المركزية للعلاقات، <b>سرية السجلات</b>، استمرارية الخدمات، المشورة، مفتوحة المصدر، التعليم المستمر، الوصول المفتوح.</td></tr>
+                            <tr><td class="k-col c-pink">مفتوحة المصدر (5 مزايا)</td><td class="recall-target">جودة، موثوقية، مرونة، تكلفة أقل، و<b>إنهاء احتكار وقفل البائع</b>.</td></tr>
+                            <tr><td class="k-col c-red">أهم التحديات (4)</td><td class="recall-target"><b>الفجوة الرقمية</b>، عدم تحقق كل تغيير تعليمي متوقع، أبحاث الفعالية، والمخاطر القانونية.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <!-- CARD 6: 9 ORGANIZATIONS -->
+            <article class="network-card" id="c6" data-branch="6">
+                <div class="network-card-header" onclick="toggleCard(this)">
+                    <h3><i class="fas fa-globe"></i> 6. المنظمات الـ 9 وما قالته ⭐</h3>
+                    <div class="hdr-actions">
+                        <button type="button" class="mastery-btn" data-sec="c6" onclick="toggleMastery(event,'c6')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="network-card-body">
+                    <table class="mini-table">
+                        <thead><tr><th class="k-col">المنظمة</th><th>دورها / كلمتها المفتاحية</th></tr></thead>
+                        <tbody>
+                            <tr><td class="k-col c-blue"><span dir="ltr">UN</span></td><td class="recall-target">التكنولوجيا ضرورية لـ <b>الحد من الفقر</b>.</td></tr>
+                            <tr><td class="k-col c-green"><span dir="ltr">WHO</span></td><td class="recall-target">تحسّن الصحة بالدول النامية عبر 3 طرق: <b>تدريب، توصيل للنائية، شفافية الحوكمة</b>.</td></tr>
+                            <tr><td class="k-col c-purple"><span dir="ltr">UNESCO</span></td><td class="recall-target">سياسات قوية لتكنولوجيا المعلومات و<b>التعليم العالي</b>.</td></tr>
+                            <tr><td class="k-col c-pink"><span dir="ltr">NASW</span></td><td class="recall-target"><b>الدليل الاسترشادي الرقمي</b> وأخلاقياته ومدونة الأخلاق.</td></tr>
+                            <tr><td class="k-col c-gold"><span dir="ltr">Pew</span></td><td class="recall-target">فيسبوك <b><span dir="ltr">79%</span></b>، بنترست <span dir="ltr">31%</span>، لينكدإن <span dir="ltr">29%</span>، تويتر <span dir="ltr">24%</span>، إنستجرام <span dir="ltr">22%</span>.</td></tr>
+                            <tr><td class="k-col c-orange"><span dir="ltr">CSWE</span></td><td class="recall-target">اعتماد برامج <b>الماجستير الأونلاين (<span dir="ltr">MSW</span>)</b>.</td></tr>
+                            <tr><td class="k-col c-cyan"><span dir="ltr">ASWB</span></td><td class="recall-target">شريكة <span dir="ltr">NASW</span> في معايير التكنولوجيا.</td></tr>
+                            <tr><td class="k-col c-green">صحة المحاربين</td><td class="recall-target">مثال عملي لـ <b>استمرارية الخدمات</b> عن بُعد.</td></tr>
+                            <tr><td class="k-col c-purple"><span dir="ltr">GiveAnon</span></td><td class="recall-target">تبرع إلكتروني <b>دون كشف الهوية</b>.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <!-- CARD 7: CH 4 CRISIS MANAGEMENT -->
+            <article class="network-card" id="c7" data-branch="7">
+                <div class="network-card-header" onclick="toggleCard(this)">
+                    <h3><i class="fas fa-bolt"></i> 7. الفصل الرابع: إدارة الأزمات</h3>
+                    <div class="hdr-actions">
+                        <button type="button" class="mastery-btn" data-sec="c7" onclick="toggleMastery(event,'c7')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="network-card-body">
+                    <table class="mini-table">
+                        <thead><tr><th class="k-col">المحور</th><th>المعلومة (الشرح والربط)</th></tr></thead>
+                        <tbody>
+                            <tr><td class="k-col c-orange">الأصل اللغوي</td><td class="recall-target">عربياً: «أزم» (شدة ومأزم). يونانياً: «ليقرر». صينياً (<span dir="ltr">Wei-Ji</span>): <b>الخطر + الفرصة</b>.</td></tr>
+                            <tr><td class="k-col c-green">إدارة الأزمات</td><td class="recall-target">عملية إدارية مستمرة للتنبؤ بالأزمة ومنعها بأقل ضرر.</td></tr>
+                            <tr><td class="k-col c-red">الإدارة بالأزمات</td><td class="recall-target"><b>افتعال متعمد</b> لأزمة لمصلحة مدبّرها (كوقف مصنع لرفع الأسعار).</td></tr>
+                            <tr><td class="k-col c-blue">مراحل التطور (5)</td><td class="recall-target">1. الميلاد (يُقضى عليها مبكراً) 2. النمو 3. <b>النضج (أخطر مرحلة!)</b> 4. الانحسار 5. التلاشي.</td></tr>
+                            <tr><td class="k-col c-purple">مراحل التعامل (5)</td><td class="recall-target">1. <b>اكتشاف الإنذار المبكر</b> 2. الاستعداد 3. احتواء الخطر 4. استعادة النشاط 5. التعلم.</td></tr>
+                            <tr><td class="k-col c-gold">الأسباب والمتطلبات</td><td class="recall-target"><b>الشائعات</b> = خارجة عن الإرادة | <b>الخوف الوظيفي</b> = إداري. المتطلبات: تخطيط، <span dir="ltr">GIS</span>، تنبؤ وقائي.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <!-- CARD 8: PAGE 149 TRADITIONAL 7 METHODS -->
+            <article class="network-card" id="c8" data-branch="8">
+                <div class="network-card-header" onclick="toggleCard(this)">
+                    <h3><i class="fas fa-fire"></i> 8. ص149: الطرق التقليدية السبعة 🔥</h3>
+                    <div class="hdr-actions">
+                        <button type="button" class="mastery-btn" data-sec="c8" onclick="toggleMastery(event,'c8')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="network-card-body">
+                    <table class="mini-table">
+                        <thead><tr><th class="k-col">الطريقة</th><th>كلمة السر للحفظ الفوري</th></tr></thead>
+                        <tbody>
+                            <tr><td class="k-col c-red">1. إنكار الأزمة</td><td class="recall-target"><b>تعتيم إعلامي كامل</b> لإظهار صلابة الموقف.</td></tr>
+                            <tr><td class="k-col c-orange">2. كبت الأزمة</td><td class="recall-target"><b>تأجيل ظهورها</b> بقصد تدميرها قبل انفجارها.</td></tr>
+                            <tr><td class="k-col c-pink">3. إخماد الأزمة</td><td class="recall-target"><b>صدام علني بالغ العنف</b> دون اعتبار للقيم الإنسانية.</td></tr>
+                            <tr><td class="k-col c-gold">4. بخس الأزمة</td><td class="recall-target">الاعتراف بها مع <b>التقليل من شأنها وحجمها</b>.</td></tr>
+                            <tr><td class="k-col c-green">5. تنفيس الأزمة</td><td class="recall-target"><b>«تنفيس البركان»</b> لتخفيف الغليان والغضب.</td></tr>
+                            <tr><td class="k-col c-blue">6. تفريغ الأزمة</td><td class="recall-target">إيجاد <b>مسارات بديلة</b> أمام قوى الدفع.</td></tr>
+                            <tr><td class="k-col c-purple">7. عزل قوى الأزمة</td><td class="recall-target"><b>رصد الصناع وعزلهم</b> عن مؤيديهم.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <!-- CARD 9: CH 5 TIME MANAGEMENT -->
+            <article class="network-card" id="c9" data-branch="9">
+                <div class="network-card-header" onclick="toggleCard(this)">
+                    <h3><i class="fas fa-clock"></i> 9. الفصل الخامس: إدارة الوقت</h3>
+                    <div class="hdr-actions">
+                        <button type="button" class="mastery-btn" data-sec="c9" onclick="toggleMastery(event,'c9')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="network-card-body">
+                    <table class="mini-table">
+                        <thead><tr><th class="k-col">العنصر</th><th>المعلومة (الشرح والربط)</th></tr></thead>
+                        <tbody>
+                            <tr><td class="k-col c-gold">قاعدة <span dir="ltr">80/20</span></td><td class="recall-target"><span dir="ltr">80%</span> من العائد يحتاج <span dir="ltr">20%</span> من الوقت. الوقت <b>إدارة للذات</b> وليس سلعة!</td></tr>
+                            <tr><td class="k-col c-cyan">أنواع الوقت (4)</td><td class="recall-target"><b>الإبداعي</b> (تخطيط وتفكير) • <b>التحضيري</b> (تجهيز) • <b>الإنتاجي</b> (عادي+طارئ) • <b>العام</b> (علاقات).</td></tr>
+                            <tr><td class="k-col c-red">المربع 1 (الطوارئ)</td><td class="recall-target">مهم + عاجل — الضغط المستمر فيه لا ينتج جودة.</td></tr>
+                            <tr><td class="k-col c-green">المربع 2 (الجودة ⭐)</td><td class="recall-target">مهم + غير عاجل — <b>أهم مربع</b>! إهماله ينقلك للمربع 1.</td></tr>
+                            <tr><td class="k-col c-orange">المربع 3 (الخداع)</td><td class="recall-target">عاجل + غير مهم — شبح المربع 1 يضيع الوقت.</td></tr>
+                            <tr><td class="k-col c-purple">المربع 4 (الضياع)</td><td class="recall-target">غير مهم + غير عاجل — هروب من الواجبات وإحباط.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <!-- CARD 10: CH 6 EVALUATION -->
+            <article class="network-card" id="c10" data-branch="10">
+                <div class="network-card-header" onclick="toggleCard(this)">
+                    <h3><i class="fas fa-chart-line"></i> 10. الفصل السادس: التقويم والعمليات</h3>
+                    <div class="hdr-actions">
+                        <button type="button" class="mastery-btn" data-sec="c10" onclick="toggleMastery(event,'c10')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="network-card-body">
+                    <table class="mini-table">
+                        <thead><tr><th class="k-col">البند</th><th>المعلومة (الشرح والربط)</th></tr></thead>
+                        <tbody>
+                            <tr><td class="k-col c-blue">التقييم vs التقويم</td><td class="recall-target">التقييم = حكم فقط. <b>التقويم أشمل</b> = حكم + <b>تعديل وإصلاح الضعف</b>.</td></tr>
+                            <tr><td class="k-col c-green">العمليات (3)</td><td class="recall-target"><b>التشخيص</b> + <b>العلاج</b> + <b>الوقاية</b> (مستمرة لا تنتهي).</td></tr>
+                            <tr><td class="k-col c-gold">الخطوات السبع (7)</td><td class="recall-target">1. الأهداف 2. <b>المعايير</b> 3. الوسائل 4. الجمع 5. التحليل 6. النتائج 7. <b>مقترحات التطوير</b>.</td></tr>
+                            <tr><td class="k-col c-purple">التقويم المرحلي</td><td class="recall-target">يتم <b>أثناء سير العمل</b> وقبل نهايته.</td></tr>
+                            <tr><td class="k-col c-orange">الاعتبارات (7)</td><td class="recall-target">الشمول، التكامل، <b>التعاون</b> (لا ينفرد به فرد)، الصدق/الثبات/الموضوعية، الاقتصادية، الحوار، النقد.</td></tr>
+                            <tr><td class="k-col c-red">الجلسة الطارئة</td><td class="recall-target">تُعقد <b>بعد فشل العميل مباشرة</b> لاحتواء الإحباط.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <!-- CARD 11: CH 6 CRITERIA & TOOLS (SPAN 2 ON DESKTOP!) -->
+            <article class="network-card span-2" id="c11" data-branch="11">
+                <div class="network-card-header" onclick="toggleCard(this)">
+                    <h3><i class="fas fa-clipboard-check"></i> 11. ف6 سادساً وسابعاً: المعايير الستة ووسائل التقويم الخمس 🔥</h3>
+                    <div class="hdr-actions">
+                        <button type="button" class="mastery-btn" data-sec="c11" onclick="toggleMastery(event,'c11')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="network-card-body">
+                    <table class="mini-table">
+                        <thead><tr><th class="k-col">العنصر المُقوَّم</th><th>أبرز المحكات الإجرائية (مهمة لحل الحالات)</th></tr></thead>
+                        <tbody>
+                            <tr><td class="k-col c-pink">1. العميل (13)</td><td class="recall-target">المهارات، العلاقات، المشاركة بالقرار، <b>مظاهر سوء التكيف</b>، القدرات العقلية والجسمية، المظهر، الانتظام بالمقابلات.</td></tr>
+                            <tr><td class="k-col c-blue">2. الأخصائي (15)</td><td class="recall-target">الإطار النظري، <b>الإعداد للمقابلة</b>، لوائح المؤسسة، العلاقة المهنية، التسجيل (يكشف القصور كعدم مقابلة الأم/الأخ!).</td></tr>
+                            <tr><td class="k-col c-green">3. المؤسسة (10)</td><td class="recall-target">الإمكانات المادية والبشرية، <b>وضوح الأهداف</b>، توفير الخدمات، العلاقة بمؤسسات المجتمع.</td></tr>
+                            <tr><td class="k-col c-gold">4. عملية المساعدة (7)</td><td class="recall-target">العائد للعملاء، ملاءمة النموذج، توفر الموارد والخدمات، العلاقة المهنية، اللوائح المنظمة.</td></tr>
+                            <tr><td class="k-col c-orange">5. المشكلة (9)</td><td class="recall-target">نوعها، أثرها على الفرد، أولويات الحل، فهم العميل لها، الحلول الابتكارية.</td></tr>
+                            <tr><td class="k-col c-purple">6. خطة العلاج (5)</td><td class="recall-target">أهداف واضحة، تناسب قدرات العميل، <b>إشراك المحيطين بالتنفيذ</b>، مقاييس دورية، إتاحة الابتكار.</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="mini-sec-title">سابعاً: وسائل التقويم الخمس</div>
+                    <table class="mini-table">
+                        <tbody>
+                            <tr>
+                                <td class="k-col c-cyan">الاستبيانات + المقابلات</td>
+                                <td class="recall-target">استطلاع آراء المستفيدين + مقابلات مقننة بقوائم أسئلة مرتبة.</td>
+                            </tr>
+                            <tr>
+                                <td class="k-col c-gold">الملاحظة + الحالة الواحدة + الحاسوب</td>
+                                <td class="recall-target">رصد التغير الفعلي + تدريج 3–5 مستويات لجدوى العلاج + تحليل البيانات إلكترونياً.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <!-- CARD 12: FULL-WIDTH 3 ESSAY CASES -->
+            <article class="network-card full-span" id="c12" data-branch="13">
+                <div class="network-card-header" onclick="toggleCard(this)">
+                    <h3><i class="fas fa-pen-fancy"></i> 12. الحالات التطبيقية الثلاث للسؤال المقالي (مضمونة في الامتحان!) 🔥</h3>
+                    <div class="hdr-actions">
+                        <button type="button" class="mastery-btn" data-sec="c12" onclick="toggleMastery(event,'c12')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="network-card-body">
+                    <div class="cases-grid">
+                        <div class="case-panel c1">
+                            <h4 class="c-pink"><i class="fas fa-user-circle"></i> الحالة 1: عفاف سالم (مدرسة الأمل)</h4>
+                            <p>طالبة ذكية (16 سنة) شاحبة وتقضم أظافرها، اكتشفت أنها متبناة فصُدمت وأصبحت تسرح وتثور وتهمل واجباتها.</p>
+                            <table class="mini-table">
+                                <tbody>
+                                    <tr><td class="k-col c-pink">مذكرة / الفصل</td><td class="recall-target"><b>الاتصال:</b> رسالة مكتوبة وتغيير الوسيلة</td></tr>
+                                    <tr><td class="k-col c-blue">البطاقة والمدرسون</td><td class="recall-target"><b>المقابلة:</b> إعداد مسبق ومصادر بشرية</td></tr>
+                                    <tr><td class="k-col c-green">انفراد / بعد اليوم</td><td class="recall-target"><b>خصوصية المكان + إدارة الوقت</b></td></tr>
+                                    <tr><td class="k-col c-orange">شاحبة / قضم أظافر</td><td class="recall-target"><b>الملاحظة + اتصال غير لفظي</b></td></tr>
+                                    <tr><td class="k-col c-purple">تدوين / فقدان القيم</td><td class="recall-target"><b>التسجيل + التقييم/التقويم</b></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="case-panel c2">
+                            <h4 class="c-blue"><i class="fas fa-user-circle"></i> الحالة 2: سهى السيد (الخلفاء الثانوية)</h4>
+                            <p>متفوقة (19 سنة) حُوِّلت للعيادة النفسية لتشاجرها وتصرفاتها الذكورية (والدها ناداها «طلعت» ثم أهملها بعد ولادة أخيها).</p>
+                            <table class="mini-table">
+                                <tbody>
+                                    <tr><td class="k-col c-blue">العميلة / الأخصائية</td><td class="recall-target">ذكاء مقابل سوء تكيف • <b>القصور: لم تقابل الأم أو الأخ</b></td></tr>
+                                    <tr><td class="k-col c-green">المشكلة / الخطة</td><td class="recall-target">صراع أدوار • خطة بمشاركة الأب لتدعيم الهوية</td></tr>
+                                    <tr><td class="k-col c-orange">فترة صمت / إغماء</td><td class="recall-target"><b>معالجة الصمت + إدارة الأزمات</b></td></tr>
+                                    <tr><td class="k-col c-purple">غداً العاشرة</td><td class="recall-target"><b>إدارة الوقت + التسجيل</b></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="case-panel c3">
+                            <h4 class="c-green"><i class="fas fa-user-circle"></i> الحالة 3: سامية محمدين (شدوان بنات)</h4>
+                            <p>طالبة ذكية باقية للإعادة (16 سنة) كثيرة المشاغبة عدا حصة العربي؛ استُخدم الكمبيوتر لحفظ ملفها وإرسال تذكير لولي الأمر.</p>
+                            <table class="mini-table">
+                                <tbody>
+                                    <tr><td class="k-col c-green">المهارات (7)</td><td class="recall-target">الاتصال، الملاحظة، المقابلة، التسجيل، <b>التكنولوجيا</b>، إدارة الوقت، التقويم.</td></tr>
+                                    <tr><td class="k-col c-cyan">مصفوفة الوقت</td><td class="recall-target">خطة مبكرة في <b>المربع الثاني (القيادة والجودة)</b> لمنع الطوارئ.</td></tr>
+                                    <tr><td class="k-col c-gold">سرية السجلات</td><td class="recall-target">حماية الملف الإلكتروني بكلمة مرور وفق ميثاق الأخلاق.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- CARD 13: SIGNATURE GLOWING GOLD CHEAT CODES -->
+            <article class="network-card full-span" id="c13" data-branch="17">
+                <div class="network-card-header" onclick="toggleCard(this)">
+                    <h3><i class="fas fa-key"></i> 13. شفرات (مفاتيح) حل الامتحان في ثوانٍ معدودة 🔑</h3>
+                    <div class="hdr-actions">
+                        <button type="button" class="mastery-btn" data-sec="c13" onclick="toggleMastery(event,'c13')" title="تمت المذاكرة"><i class="fas fa-check"></i></button>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="network-card-body">
+                    <div class="cheat-grid">
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">1</span><span>طلب العميل لرأي الأخصائي</span></div><span class="cheat-output">المشورة (عكس النصيحة)</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">2</span><span>تنشيط إرادة العميل</span></div><span class="cheat-output">النموذج الوظيفي</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">3</span><span>تعارض / لعب / تبادل الأدوار</span></div><span class="cheat-output">نموذج الدور</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">4</span><span>تقدير الموقف / الوعي الذاتي</span></div><span class="cheat-output">التشخيص / الاستبصار</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">5</span><span>استخدام تقنية معينة فقط</span></div><span class="cheat-output">الكفاءة الرقمية</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">6</span><span>إدارة ودمج وتقييم المعلومات</span></div><span class="cheat-output">القراءة والكتابة الرقمية</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">7</span><span>الحد من الفقر بالتكنولوجيا</span></div><span class="cheat-output">الأمم المتحدة (UN)</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">8</span><span>3 طرق لتحسين الصحة بالدول النامية</span></div><span class="cheat-output">WHO</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">9</span><span>سياسات التعليم العالي الرقمية</span></div><span class="cheat-output">UNESCO</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">10</span><span>الدليل الاسترشادي الرقمي</span></div><span class="cheat-output">NASW</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">11</span><span>فيسبوك 79% أكثر من غيره</span></div><span class="cheat-output">Pew Research</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">12</span><span>افتعال أزمة عمداً لمصلحة مدبّرها</span></div><span class="cheat-output">الإدارة بالأزمات</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">13</span><span>تنفيس البركان لتخفيف الغليان</span></div><span class="cheat-output">تنفيس الأزمة</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">14</span><span>مسارات بديلة لقوى الدفع</span></div><span class="cheat-output">تفريغ الأزمة</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">15</span><span>تأجيل ظهورها لمحاولة تدميرها</span></div><span class="cheat-output">كبت الأزمة</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">16</span><span>تعتيم إعلامي كامل</span></div><span class="cheat-output">إنكار الأزمة</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">17</span><span>مهم وغير عاجل (الأفضل!)</span></div><span class="cheat-output">المربع 2: الجودة</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">18</span><span>عاجل وغير مهم (يضيع الوقت!)</span></div><span class="cheat-output">المربع 3: الخداع</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">19</span><span>موقف مفاجئ كإغماء الطالبة</span></div><span class="cheat-output">إدارة الأزمات</span></div>
+                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">20</span><span>بعد فشل العميل لاحتواء الإحباط</span></div><span class="cheat-output">الجلسة الطارئة</span></div>
+                    </div>
+                </div>
+            </article>
         </div>
-
-        <!-- CARD 1: CHAPTER 1 -->
-        <article class="network-card" id="sec-1" data-branch="1">
-            <div class="network-card-header" onclick="toggleCard(this)">
-                <div class="card-head-right">
-                    <span class="branch-num">1</span>
-                    <h2>الفصل الأول: الممارسة المهنية والنماذج الأربعة</h2>
-                </div>
-                <div class="card-head-left">
-                    <button type="button" class="mastery-btn" data-sec="sec-1" onclick="toggleMastery(event,'sec-1')"><i class="fas fa-check"></i><span class="mastery-txt"> تمت</span></button>
-                    <i class="fas fa-chevron-down collapse-arrow"></i>
-                </div>
-            </div>
-            <div class="network-card-body">
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>المفهوم / العنصر</th><th>الشرح والتفصيل المختصر</th><th>مفتاح الحل السريع</th></tr></thead>
-                        <tbody>
-                            <tr>
-                                <td class="col-term cell-rose">الممارسة المهنية</td>
-                                <td>مجموعة الوسائل والأساليب والمهارات القائمة على معارف التراث النظري، يطبقها أخصائيون مؤهلون لتقديم خدمات <b>وقائية وتأهيلية وعلاجية وتنموية</b> (لا تقتصر على العلاج فقط).</td>
-                                <td class="recall-target">المحك العملي لاختبار صحة الافتراضات النظرية</td>
-                            </tr>
-                            <tr>
-                                <td class="col-term cell-blue">مكونات الممارسة (4)</td>
-                                <td><b>الأهداف</b> (تعزيز الأداء الوظيفي)، <b>القيم</b> (معيار عام للسلوك)، <b>المنهج</b> (خطوات علمية)، و<b>التصديق المجتمعي</b> (الاعتراف الرسمي بالممارسة).</td>
-                                <td class="recall-target">أهداف + قيم + منهج + تصديق مجتمعي</td>
-                            </tr>
-                            <tr>
-                                <td class="col-term cell-green">مستويات الممارسة</td>
-                                <td><b>المباشر (Micro):</b> الفرد، الزوجان، الأسرة، الجماعة الصغيرة عبر العلاج والإرشاد والتعليم والمطالبة والتزويد بالمعلومات والإحالة.<br><b>غير المباشر (Macro):</b> المؤسسة وجماعاتها الإدارية وتنظيمات المجتمع.</td>
-                                <td class="recall-target">المباشر = وحدات صغرى | غير المباشر = مؤسسة ومجتمع</td>
-                            </tr>
-                            <tr>
-                                <td class="col-term cell-purple">الاتجاهات المعاصرة (3)</td>
-                                <td>1. <b>المنظور الإيكولوجي</b> (التفاعل الديناميكي بين الإنسان وبيئته).<br>2. <b>الممارسة القائمة على الواقع الإمبريقي</b>.<br>3. <b>نموذج الممارسة العامة</b>.</td>
-                                <td class="recall-target">إيكولوجي + إمبريقي + ممارسة عامة</td>
-                            </tr>
-                            <tr>
-                                <td class="col-term cell-orange">المصطلحات الحديثة</td>
-                                <td><b>الدراسة الاجتماعية النفسية</b> بدلاً من دراسة الحالة • <b>تقدير الموقف</b> بدلاً من التشخيص • <b>التدخل المهني</b> بدلاً من العلاج • <b>الزيارة الميدانية</b> بدلاً من المنزلية • <b>الوعي الذاتي</b> بدلاً من الاستبصار.</td>
-                                <td class="recall-target">تقدير الموقف = التشخيص | الوعي الذاتي = الاستبصار</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="sub-sec-title">نماذج الممارسة المهنية الأربعة في خدمة الفرد</div>
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>النموذج</th><th>فكرته الأساسية وأساليبه</th><th>مفتاح التفرقة</th></tr></thead>
-                        <tbody>
-                            <tr><td class="col-term cell-rose">سيكولوجية الذات</td><td>يهتم بالذات الشعورية ويقوم على الدراسة والتشخيص والعلاج (<b>ذاتي</b> موجه للعميل + <b>بيئي</b> مباشر وغير مباشر).</td><td class="recall-target">علاج ذاتي وبيئي</td></tr>
-                            <tr><td class="col-term cell-gold">النموذج الوظيفي</td><td>يفترض وجود <b>«قوة الإرادة» و«الإرادة المضادة»</b>. دور الأخصائي تنشيط إرادة العميل عبر الاتصال والتوحد والانفصال وليس حل المشكلة بدلاً منه.</td><td class="recall-target">تنشيط الإرادة (لا يحل بدلاً منه)</td></tr>
-                            <tr><td class="col-term cell-blue">نموذج الدور</td><td>يرى المشكلة كفشل أو تعارض في أداء الدور الاجتماعي. يستخدم <b>تحليل الدور، لعب الدور، وتبادل الأدوار</b>.</td><td class="recall-target">فشل أو تعارض الدور</td></tr>
-                            <tr><td class="col-term cell-red">التدخل في الأزمات</td><td>يتعامل مع الضغوط التي تفقد الإنسان توازنه عبر مساعدة سريعة لاستعادة التوازن وبناء أنماط تكيف جديدة.</td><td class="recall-target">مساعدة سريعة لاستعادة التوازن</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="sub-sec-title">المشورة vs النصيحة &amp; مستجدات خدمة الفرد</div>
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>المقارنة</th><th>التفصيل الدقيق</th><th>فخ الامتحان</th></tr></thead>
-                        <tbody>
-                            <tr><td class="col-term cell-green">المشورة مقابل النصيحة</td><td><b>المشورة:</b> طلب <b>العميل</b> لرأي الأخصائي.<br><b>النصيحة:</b> تطوع <b>الأخصائي</b> بإبداء رأيه دون طلب العميل.</td><td class="recall-target">احفظها: مشورة = العميل طلب | نصيحة = الأخصائي تطوع</td></tr>
-                            <tr><td class="col-term cell-purple">العمليات الدينامية</td><td>لا فصل تعسفي بين الدراسة والتشخيص والعلاج؛ فقد يبدأ <b>العلاج مبكراً</b> بالترحيب والتنفيس الوجداني. ولا يُنبش الماضي البعيد بلا مبرر (مناطق الدراسة الست).</td><td class="recall-target">التفاعل الأفقي والعلاج القصير</td></tr>
-                            <tr><td class="col-term cell-orange">أدوار الممارس العام (10)</td><td>الممكّن، التربوي، مقدم التسهيلات، المعالج، الوسيط، المطالب (المدافع)، مخطط الخدمات، المنسق، الباحث، الإداري.</td><td class="recall-target">المسؤوليات الأخلاقية = 5 مجالات</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </article>
-
-        <!-- CARD 2: CHAPTER 2 -->
-        <article class="network-card" id="sec-2" data-branch="2">
-            <div class="network-card-header" onclick="toggleCard(this)">
-                <div class="card-head-right">
-                    <span class="branch-num">2</span>
-                    <h2>الفصل الثاني: المهارة في الممارسة المهنية</h2>
-                </div>
-                <div class="card-head-left">
-                    <button type="button" class="mastery-btn" data-sec="sec-2" onclick="toggleMastery(event,'sec-2')"><i class="fas fa-check"></i><span class="mastery-txt"> تمت</span></button>
-                    <i class="fas fa-chevron-down collapse-arrow"></i>
-                </div>
-            </div>
-            <div class="network-card-body">
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>المحور</th><th>المحتوى الأساسي</th><th>كلمة مفتاحية للامتحان</th></tr></thead>
-                        <tbody>
-                            <tr><td class="col-term cell-rose">المفهوم والتمييز اللغوي</td><td>استخدام المعرفة بفاعلية ودقة؛ وهي الفارق بين الممارسة المهنية وغير المهنية.<br><b><span dir="ltr">Cute</span>:</b> الأداء الفعلي • <b><span dir="ltr">Skill</span>:</b> الأداء العقلي والأعمال الحركية المعقدة • <b><span dir="ltr">Clever</span>:</b> ماهر/حاذق.</td><td class="recall-target">موروثة جزئياً ومكتسبة بالتدريب والتكرار</td></tr>
-                            <tr><td class="col-term cell-blue">مكونات المهارة (3)</td><td><b>معرفي</b> (إدراك وعقل)، <b>سلوكي أدائي</b> (أفعال ملاحظة)، <b>وجداني انفعالي</b> (مشاعر وميول إيجابية كالبشاشة).</td><td class="recall-target">معرفي + سلوكي + وجداني</td></tr>
-                            <tr><td class="col-term cell-green">تكيفية vs وظيفية</td><td><b>التكيفية:</b> التأقلم مع البيئة التنظيمية للمؤسسة.<br><b>الوظيفية (6 مهارات):</b> الملاحظة، التسجيل، المقابلة، إدارة الوقت، الاتصال، التقييم.</td><td class="recall-target">تكيفية = مناخ المؤسسة | وظيفية = مواجهة المواقف والعملاء</td></tr>
-                            <tr><td class="col-term cell-gold">مراحل اكتساب المهارة (7)</td><td>1. الاستعداد الفطري 2. الدراسة النظرية 3. التعمق النظري (ملفات الحالات) 4. التدريب تحت إشراف 5. تثبيت الخبرة 6. الممارسة شبه المستقلة 7. <b>الاستقلال الكامل</b>.</td><td class="recall-target">احذر في المرحلة 6 من رفض الإشراف!</td></tr>
-                            <tr><td class="col-term cell-orange">الملاحظة ومعوقاتها (4)</td><td>رصد السلوك في أوضاع طبيعية (تكرار، مدة، فترات متباينة). المعوقات: <b>التحيز الثقافي، الاستجابة الخاطئة، تأثير حضور الأخصائي، اللغة المستخدمة</b>.</td><td class="recall-target">التحيز الثقافي = تفسير السلوك بقيم الأخصائي</td></tr>
-                            <tr><td class="col-term cell-purple">المقابلة وشروطها (4)</td><td>داخلية أو خارجية. يميزها عن الحديث العادي: <b>الغرض والإعداد المسبق</b>. شروطها: تحديد الموضوع، الزمن، المكان، وتنظيم الفترة ومعالجة الصمت.</td><td class="recall-target">الغرض + الإعداد المسبق</td></tr>
-                            <tr><td class="col-term cell-red">الاتصال ومعوقاته (4)</td><td>العناصر الـ 5: <b>المرسل، المستقبل، الرسالة، الوسيلة، بيئة الاتصال</b>.<br>معوقات الأخصائي: توقع كلام العميل، افتراض المعاني، التصنيف الفئوي، شرود الذهن.</td><td class="recall-target">الإصغاء مهارة نشطة معقدة لا سلبية</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </article>
-
-        <!-- CARD 3: CHAPTER 3 -->
-        <article class="network-card" id="sec-3" data-branch="3">
-            <div class="network-card-header" onclick="toggleCard(this)">
-                <div class="card-head-right">
-                    <span class="branch-num">3</span>
-                    <h2>الفصل الثالث: التكنولوجيا والخدمة الاجتماعية الرقمية</h2>
-                </div>
-                <div class="card-head-left">
-                    <button type="button" class="mastery-btn" data-sec="sec-3" onclick="toggleMastery(event,'sec-3')"><i class="fas fa-check"></i><span class="mastery-txt"> تمت</span></button>
-                    <i class="fas fa-chevron-down collapse-arrow"></i>
-                </div>
-            </div>
-            <div class="network-card-body">
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>البند</th><th>الشرح والتفصيل</th><th>مفتاح الحل</th></tr></thead>
-                        <tbody>
-                            <tr><td class="col-term cell-blue">الكفاءة vs القراءة والكتابة الرقمية</td><td><b>الكفاءة الرقمية:</b> القدرة على استخدام تقنية معينة فقط.<br><b>معرفة القراءة والكتابة الرقمية:</b> أوسع؛ تشمل الوصول للمعلومات وإدارتها ودمجها وتقييمها وإنشائها.</td><td class="recall-target">الكفاءة = أداة واحدة | القراءة والكتابة = دورة المعلومات كاملة</td></tr>
-                            <tr><td class="col-term cell-green">الاستشارات الأسرية الإلكترونية</td><td>مشورة عبر الإنترنت لحل نزاعات الأسرة دون حضور. أسباب الإقبال: مناسبة للخجل، سهولة الكتابة، حفظ الرسائل، الراحة بالمنزل، الوصول للمناطق النائية، وانخفاض التكلفة.</td><td class="recall-target">مجموعات الدعم تنتشر لعدم كشف الهوية وسهولة الوصول</td></tr>
-                            <tr><td class="col-term cell-purple">طرق استخدام التكنولوجيا (7)</td><td>1. وقت أقل وكفاءة أعلى 2. الاستشارات الإلكترونية 3. الرعاية الصحية عن بُعد 4. البحث 5. الإدارة (عمل تعاوني آمن) 6. التوظيف 7. التعليم عن بُعد.</td><td class="recall-target">محرر مستندات جوجل للحالات = استخدام إداري</td></tr>
-                            <tr><td class="col-term cell-gold">المبادئ الأخلاقية (7)</td><td>المركزية للعلاقات الإنسانية، حماية سرية السجلات وأمن المعلومات، ضمان استمرارية الخدمات، طلب المشورة من الزملاء، الدفاع عن الموارد والبرمجيات مفتوحة المصدر، التعليم المستمر، البراعة ومواكبة الأبحاث (الوصول المفتوح).</td><td class="recall-target">التهاون في أمن السجلات له عواقب قانونية وأخلاقية</td></tr>
-                            <tr><td class="col-term cell-rose">البرمجيات مفتوحة المصدر</td><td>تتميز بـ 5 مزايا: <b>جودة أفضل، موثوقية أعلى، مرونة أكبر، تكلفة أقل، وإنهاء احتكار وقفل البائع</b>.</td><td class="recall-target">إنهاء قفل البائع المفترس</td></tr>
-                            <tr><td class="col-term cell-red">التحديات والمعوقات (4)</td><td><b>الفجوة الرقمية</b> (الإنترنت)، عدم تحقيق كل التغييرات الجذرية المتوقعة في التعليم بمفردها، الحاجة لأبحاث فعالية العلاج الإلكتروني، والمخاطر القانونية والأخلاقية.</td><td class="recall-target">الفجوة الرقمية = أول تحدٍ</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </article>
-
-        <!-- CARD 4: ORGANIZATIONS (IMPORTANT!) -->
-        <article class="network-card hot-card" id="sec-4" data-branch="4">
-            <div class="network-card-header" onclick="toggleCard(this)">
-                <div class="card-head-right">
-                    <span class="branch-num">4</span>
-                    <h2>المنظمات والجهات الدولية المذكورة وما قالته ⭐</h2>
-                </div>
-                <div class="card-head-left">
-                    <button type="button" class="mastery-btn" data-sec="sec-4" onclick="toggleMastery(event,'sec-4')"><i class="fas fa-check"></i><span class="mastery-txt"> تمت</span></button>
-                    <i class="fas fa-chevron-down collapse-arrow"></i>
-                </div>
-            </div>
-            <div class="network-card-body">
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>المنظمة / الجهة</th><th>ما ورد عنها أو ما قالته في المنهج</th><th>كلمة السر للامتحان</th></tr></thead>
-                        <tbody>
-                            <tr><td class="col-term cell-blue">الأمم المتحدة (<span dir="ltr">UN</span>)</td><td>أقرت بأن تكنولوجيا المعلومات والاتصالات ضرورية لمساعدة العالم على <b>الحد من الفقر والمشكلات الاجتماعية والاقتصادية</b>.</td><td class="recall-target">الحد من الفقر</td></tr>
-                            <tr><td class="col-term cell-green">منظمة الصحة العالمية (<span dir="ltr">WHO</span>)</td><td>ترى أن التكنولوجيا تحسّن الصحة في الدول النامية عبر 3 طرق: <b>تدريب الأطباء</b>، <b>آلية توصيل للمناطق الفقيرة والنائية</b>، و<b>زيادة الشفافية وكفاءة الحوكمة</b>.</td><td class="recall-target">3 طرق لتحسين الصحة بالبلدان النامية</td></tr>
-                            <tr><td class="col-term cell-purple">اليونسكو (<span dir="ltr">UNESCO</span>)</td><td>ركزت على مساعدة الدول في وضع <b>سياسات قوية لتكنولوجيا المعلومات والاتصالات والتعليم العالي</b>.</td><td class="recall-target">سياسات التعليم العالي</td></tr>
-                            <tr><td class="col-term cell-rose">الجمعية القومية للأخصائيين (<span dir="ltr">NASW</span>)</td><td>أصدرت <b>الدليل الاسترشادي لقواعد ممارسة الخدمة الاجتماعية الرقمية وأخلاقياتها</b> على مستويات التعليم والبحث والممارسة، ومدونة الأخلاق، ومركز التوظيف الوطني.</td><td class="recall-target">الدليل الاسترشادي الرقمي</td></tr>
-                            <tr><td class="col-term cell-gold">مركز بيو للأبحاث (<span dir="ltr">Pew</span>)</td><td>نِسب استخدام البالغين: <b>فيسبوك <span dir="ltr">79%</span></b> (أكثر من ضعف الآخرين)، بنترست <span dir="ltr">31%</span>، لينكدإن <span dir="ltr">29%</span>، تويتر <span dir="ltr">24%</span>، إنستجرام <span dir="ltr">22%</span>.</td><td class="recall-target">فيسبوك = 79%</td></tr>
-                            <tr><td class="col-term cell-orange">مجلس تعليم الخدمة (<span dir="ltr">CSWE</span>)</td><td>اعتماده لبرامج <b>الماجستير عبر الإنترنت (<span dir="ltr">MSW</span>)</b> يضمن جودة التعليم لأصحاب العمل.</td><td class="recall-target">اعتماد الماجستير الأونلاين</td></tr>
-                            <tr><td class="col-term cell-blue">جمعية مجالس الخدمة (<span dir="ltr">ASWB</span>)</td><td>تشترك مع <span dir="ltr">NASW</span> في نشر الأبحاث المراجعة ومعايير ممارسة الخدمة الاجتماعية التكنولوجية.</td><td class="recall-target">شريكة NASW في المعايير</td></tr>
-                            <tr><td class="col-term cell-green">إدارة صحة المحاربين القدامى</td><td>مثال عملي لـ <b>ضمان استمرارية الخدمات</b> عبر تطبيق الصحة العقلية عن بُعد.</td><td class="recall-target">ضمان استمرارية الخدمات</td></tr>
-                            <tr><td class="col-term cell-purple">خدمة <span dir="ltr">GiveAnon</span></td><td>أداة للدعوة الإلكترونية تتيح <b>التبرع عبر الإنترنت دون كشف الهوية</b> (ضمن مبدأ الدفاع عن البرمجيات مفتوحة المصدر).</td><td class="recall-target">التبرع دون كشف الهوية</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </article>
-
-        <!-- CARD 5: CHAPTER 4 (CRISIS MANAGEMENT) -->
-        <article class="network-card" id="sec-5" data-branch="5">
-            <div class="network-card-header" onclick="toggleCard(this)">
-                <div class="card-head-right">
-                    <span class="branch-num">5</span>
-                    <h2>الفصل الرابع: مهارة إدارة الأزمات</h2>
-                </div>
-                <div class="card-head-left">
-                    <button type="button" class="mastery-btn" data-sec="sec-5" onclick="toggleMastery(event,'sec-5')"><i class="fas fa-check"></i><span class="mastery-txt"> تمت</span></button>
-                    <i class="fas fa-chevron-down collapse-arrow"></i>
-                </div>
-            </div>
-            <div class="network-card-body">
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>المحور</th><th>الشرح والتفصيل</th><th>مفتاح الامتحان</th></tr></thead>
-                        <tbody>
-                            <tr><td class="col-term cell-rose">الأصل اللغوي</td><td><b>عربياً:</b> من «أزم» (الشدة والقحط والمضيق/المأزم).<br><b>يونانياً (<span dir="ltr">Crisis</span>):</b> «ليقرر».<br><b>صينياً (<span dir="ltr">Wei-Ji</span>):</b> مقطعين = <b>الخطر + الفرصة</b>.</td><td class="recall-target">الطب الإغريقي = نقطة تحول حاسمة</td></tr>
-                            <tr><td class="col-term cell-red">إدارة الأزمات vs الإدارة بالأزمات</td><td><b>إدارة الأزمات:</b> عملية إدارية مستمرة للتنبؤ بالأزمة ومنعها واحتوائها بأقل ضرر.<br><b>الإدارة بالأزمات:</b> فعل متعمد لافتعال أزمة أو زعزعة استقرار لصالح مدبّره (كوقف مصنع لرفع الأسعار).</td><td class="recall-target">الإدارة بالأزمات = افتعال متعمد!</td></tr>
-                            <tr><td class="col-term cell-blue">السمات الست للأزمة</td><td>المفاجأة، نقص المعلومات، تصاعد الأحداث، فقدان السيطرة، حالة الذعر، وغياب الحل الجذري السريع.</td><td class="recall-target">6 سمات مفاجئة وخطرة</td></tr>
-                            <tr><td class="col-term cell-orange">مراحل تطور الأزمة (5)</td><td>1. <b>الميلاد</b> (إحساس مبهم ويمكن القضاء عليها مبكراً) 2. <b>النمو</b> 3. <b>النضج</b> (أخطر مرحلة والصدام محتوم) 4. <b>الانحسار</b> (تحتاج بُعد نظر) 5. <b>التلاشي</b>.</td><td class="recall-target">أخطر مرحلة = النضج</td></tr>
-                            <tr><td class="col-term cell-green">مراحل التعامل (5)</td><td>1. اكتشاف إشارات الإنذار المبكر 2. الاستعداد والوقاية 3. احتواء الخطر 4. استعادة النشاط 5. التعلم.</td><td class="recall-target">الأولى = الإنذار المبكر (ليس الاحتواء)</td></tr>
-                            <tr><td class="col-term cell-purple">الأسباب والمتطلبات (3)</td><td><b>بشرية (8):</b> سوء الفهم والتقدير واليأس. • <b>إدارية (7):</b> تجاهل الإنذار المبكر، الإدارة العشوائية، الخوف الوظيفي. • <b>خارجة عن الإرادة (4):</b> الكوارث، الشائعات، استعراض القوة، تضارب المصالح.<br><b>المتطلبات (3):</b> التخطيط، نظام اتصالات ومعلومات (<span dir="ltr">GIS</span>)، التنبؤ الوقائي (الإدارة السباقة).</td><td class="recall-target">الشائعات = خارجة | الخوف الوظيفي = إداري</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </article>
-
-        <!-- CARD 6: PAGE 149 TRADITIONAL CRISIS METHODS (HOT!) -->
-        <article class="network-card hot-card" id="sec-6" data-branch="6">
-            <div class="network-card-header" onclick="toggleCard(this)">
-                <div class="card-head-right">
-                    <span class="branch-num">6</span>
-                    <h2>ص 149: الطرق التقليدية السبعة لحل الأزمات 🔥 (مهم جداً)</h2>
-                </div>
-                <div class="card-head-left">
-                    <button type="button" class="mastery-btn" data-sec="sec-6" onclick="toggleMastery(event,'sec-6')"><i class="fas fa-check"></i><span class="mastery-txt"> تمت</span></button>
-                    <i class="fas fa-chevron-down collapse-arrow"></i>
-                </div>
-            </div>
-            <div class="network-card-body">
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>الطريقة</th><th>المعنى والتطبيق</th><th>مفتاح الحفظ السريع</th></tr></thead>
-                        <tbody>
-                            <tr><td class="col-term cell-red">1. إنكار الأزمة</td><td>تعتيم إعلامي كامل وإنكار حدوثها لإظهار صلابة الموقف (كإنكار الأوبئة في الأنظمة الدكتاتورية).</td><td class="recall-target">تعتيم إعلامي</td></tr>
-                            <tr><td class="col-term cell-orange">2. كبت الأزمة</td><td>تأجيل ظهور الأزمة والتعامل المباشر معها بقصد تدميرها قبل انفجارها.</td><td class="recall-target">تأجيل + تدمير</td></tr>
-                            <tr><td class="col-term cell-rose">3. إخماد الأزمة</td><td>صدام علني بالغ العنف مع قوى التيار الأزموي بغض النظر عن المشاعر والقيم الإنسانية.</td><td class="recall-target">صدام علني عنيف</td></tr>
-                            <tr><td class="col-term cell-gold">4. بخس الأزمة</td><td>الاعتراف بوجود الأزمة ولكن <b>التقليل من شأنها وحجمها ونتائجها</b>.</td><td class="recall-target">التقليل من شأنها</td></tr>
-                            <tr><td class="col-term cell-green">5. تنفيس الأزمة</td><td>تُسمى <b>«طريقة تنفيس البركان»</b>؛ تخفيف الضغوط والغليان والغضب لمنع الانفجار.</td><td class="recall-target">تنفيس البركان</td></tr>
-                            <tr><td class="col-term cell-blue">6. تفريغ الأزمة</td><td>إيجاد <b>مسارات بديلة ومتعددة</b> أمام قوى الدفع لاستيعاب جهدها وتقليل خطورتها.</td><td class="recall-target">مسارات بديلة</td></tr>
-                            <tr><td class="col-term cell-purple">7. عزل قوى الأزمة</td><td>رصد القوى الصانعة للأزمة وعزلها عن مسارها وعن مؤيديها لمنع انتشارها وتسهيل حلها.</td><td class="recall-target">رصد + عزل الصناع</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </article>
-
-        <!-- CARD 7: CHAPTER 5 (TIME MANAGEMENT) -->
-        <article class="network-card" id="sec-7" data-branch="7">
-            <div class="network-card-header" onclick="toggleCard(this)">
-                <div class="card-head-right">
-                    <span class="branch-num">7</span>
-                    <h2>الفصل الخامس: مهارة إدارة الوقت ومصفوفة الجيل الرابع</h2>
-                </div>
-                <div class="card-head-left">
-                    <button type="button" class="mastery-btn" data-sec="sec-7" onclick="toggleMastery(event,'sec-7')"><i class="fas fa-check"></i><span class="mastery-txt"> تمت</span></button>
-                    <i class="fas fa-chevron-down collapse-arrow"></i>
-                </div>
-            </div>
-            <div class="network-card-body">
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>العنصر</th><th>التفصيل الدقيق</th><th>نقطة الامتحان</th></tr></thead>
-                        <tbody>
-                            <tr><td class="col-term cell-gold">قاعدة <span dir="ltr">80/20</span> وخصائص الوقت</td><td><span dir="ltr">80%</span> من العائد يحتاج <span dir="ltr">20%</span> من الوقت (والعكس صحيح). الوقت <b>إدارة للذات</b> وليس سلعة (لا يُشترى ولا يُخزن). متساوٍ للجميع: <span dir="ltr">24</span>س يومياً / <span dir="ltr">168</span> أسبوعياً / <span dir="ltr">8766</span> سنوياً.</td><td class="recall-target">العمل الرسمي = 32% | الأكل/المنزل 4% | التنقل 4%</td></tr>
-                            <tr><td class="col-term cell-blue">أنواع الوقت (4)</td><td><b>الإبداعي</b> (التفكير والتخطيط) • <b>التحضيري</b> (تجهيز المعلومات والأدوات قبل البدء) • <b>الإنتاجي</b> (عادي مبرمج + طارئ غير مبرمج) • <b>غير المباشر/العام</b> (العلاقات والمسؤولية الاجتماعية).</td><td class="recall-target">التخطيط = إبداعي | التجهيز = تحضيري</td></tr>
-                            <tr><td class="col-term cell-green">تخطيط الوقت ولصوصه</td><td>الخطوتان الرئيسيتان: <b>تسجيل الوقت + تحليل الوقت</b>. تدرج الأهداف (5): أولية ← مرحلية ← وسطى ← تكميلية ← نهائية. لصوص الوقت (10): المتجولون للثرثرة، المكالمات الشخصية، التباطؤ لأجر إضافي، الاجتماعات غير المجدية...</td><td class="recall-target">عناصر التخطيط 5: ماذا، متى، أين، الأولويات، الزمن</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="sub-sec-title">مصفوفة إدارة الوقت (الأهمية × الطوارئ)</div>
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>المربع</th><th>الوصف</th><th>التأثير المهني</th></tr></thead>
-                        <tbody>
-                            <tr><td class="col-term cell-red">المربع 1 (الطوارئ / الإدارة)</td><td>مهم + عاجل</td><td class="recall-target">الضغط المستمر فيه لا ينتج جودة</td></tr>
-                            <tr><td class="col-term cell-green">المربع 2 (القيادة والجودة) ⭐</td><td>مهم + غير عاجل (التخطيط طويل المدى)</td><td class="recall-target">أهم مربع! إهماله ينقلك للمربع 1</td></tr>
-                            <tr><td class="col-term cell-orange">المربع 3 (الخداع)</td><td>عاجل + غير مهم</td><td class="recall-target">شبح المربع 1 يضيع الوقت دون فائدة</td></tr>
-                            <tr><td class="col-term cell-purple">المربع 4 (الضياع)</td><td>غير مهم + غير عاجل</td><td class="recall-target">هروب من الواجبات وإحباط</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </article>
-
-        <!-- CARD 8: CHAPTER 6 (EVALUATION BASICS) -->
-        <article class="network-card" id="sec-8" data-branch="8">
-            <div class="network-card-header" onclick="toggleCard(this)">
-                <div class="card-head-right">
-                    <span class="branch-num">8</span>
-                    <h2>الفصل السادس: مهارة التقويم في خدمة الفرد</h2>
-                </div>
-                <div class="card-head-left">
-                    <button type="button" class="mastery-btn" data-sec="sec-8" onclick="toggleMastery(event,'sec-8')"><i class="fas fa-check"></i><span class="mastery-txt"> تمت</span></button>
-                    <i class="fas fa-chevron-down collapse-arrow"></i>
-                </div>
-            </div>
-            <div class="network-card-body">
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>المحور</th><th>التفصيل الدقيق</th><th>مفتاح الحل</th></tr></thead>
-                        <tbody>
-                            <tr><td class="col-term cell-rose">التقييم مقابل التقويم</td><td><b>التقييم:</b> تقدير وإصدار حكم فقط (خطوة ضمن التقويم).<br><b>التقويم:</b> أشمل؛ يضيف للحكم <b>تصحيح الاعوجاج وتعديل نقاط الضعف</b> (عملية مستمرة لا تنتهي).</td><td class="recall-target">التقويم = حكم + تعديل وإصلاح</td></tr>
-                            <tr><td class="col-term cell-blue">عمليات التقويم (3)</td><td><b>التشخيص</b> (كشف القوة والضعف) • <b>العلاج</b> (حل نقاط الضعف) • <b>الوقاية</b> (منع تكرار الأخطاء مستقبلاً).</td><td class="recall-target">تشخيص + علاج + وقاية</td></tr>
-                            <tr><td class="col-term cell-green">أغراض التقويم (5)</td><td>التأكد من هدف الخطة، اختبار نظرية أو نموذج، رفع الأداء، قياس رضا العملاء، و<b>التقويم المرحلي</b> (أثناء العمل وقبل نهايته).</td><td class="recall-target">المرحلي = أثناء سير العمل</td></tr>
-                            <tr><td class="col-term cell-gold">الخطوات السبع للتقويم</td><td>1. الموضوعات والأهداف 2. <b>المحكات والمعايير القابلة للقياس</b> 3. وسائل القياس 4. جمع البيانات 5. جدولة البيانات وتحليلها 6. تحديد النتائج 7. <b>مقترحات التطوير والنمو</b>.</td><td class="recall-target">الثانية = المعايير | السابعة = مقترحات التطوير</td></tr>
-                            <tr><td class="col-term cell-purple">الاعتبارات + الطارئة</td><td>الشمول، التكامل، التعاون (لا ينفرد به فرد)، الأساس العلمي (الصدق والثبات والموضوعية)، الاقتصادية، الحوار التفاعلي، تقبل النقد البناء.<br><b>الجلسة التقويمية الطارئة:</b> بعد فشل العميل لاحتواء الإحباط وبحث أسباب الفشل.</td><td class="recall-target">الطارئة = بعد فشل العميل مباشرة</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </article>
-
-        <!-- CARD 9: CH 6 CRITERIA & TOOLS (HOT!) -->
-        <article class="network-card hot-card" id="sec-9" data-branch="9">
-            <div class="network-card-header" onclick="toggleCard(this)">
-                <div class="card-head-right">
-                    <span class="branch-num">9</span>
-                    <h2>الفصل السادس (سادساً وسابعاً): المعايير ووسائل التقويم 🔥</h2>
-                </div>
-                <div class="card-head-left">
-                    <button type="button" class="mastery-btn" data-sec="sec-9" onclick="toggleMastery(event,'sec-9')"><i class="fas fa-check"></i><span class="mastery-txt"> تمت</span></button>
-                    <i class="fas fa-chevron-down collapse-arrow"></i>
-                </div>
-            </div>
-            <div class="network-card-body">
-                <div class="case-box">
-                    <b>ما هي المحكات والمعايير الإجرائية؟</b> هي المؤشرات القابلة للقياس (مثل المواظبة، تحمل المسؤولية، الانتظام في المقابلات) التي تحوّل التقويم من انطباعات شخصية إلى قياس علمي دقيق لحل الحالات.
-                </div>
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>العنصر المُقوَّم</th><th>أبرز المحكات والمعايير الإجرائية</th><th>توظيفها في الحالات</th></tr></thead>
-                        <tbody>
-                            <tr><td class="col-term cell-rose">1. العميل (13 معياراً)</td><td>اكتساب مهارات، علاقات إيجابية، المشاركة في القرار، التعصب، <b>مظاهر سوء التكيف</b>، القدرات الجسمية والعقلية، المظهر الخارجي، أداء المسؤوليات، تقبل الأخصائي، والانتظام في المقابلات.</td><td class="recall-target">نقاط القوة (الذكاء) vs سوء التكيف (قضم الأظافر)</td></tr>
-                            <tr><td class="col-term cell-blue">2. الأخصائي (15 معياراً)</td><td>الالتزام بالإطار النظري، <b>الإعداد الجيد للمقابلة</b>، لوائح المؤسسة، أساليب العلاج، العلاقة المهنية، وضوح الغاية، التسجيل، وإدراك المهارات العلمية.</td><td class="recall-target">كشف القصور كعدم مقابلة الأم أو الأخ</td></tr>
-                            <tr><td class="col-term cell-green">3. المؤسسة (10 معايير)</td><td>الإمكانات المادية والبشرية، <b>وضوح الأهداف</b>، القدرة على توفير الخدمات، حجم المستفيدين، العلاقة بمؤسسات المجتمع، واستيعاب القضايا التنموية.</td><td class="recall-target">تعاون العيادة مع المدرسة + وضوح هدفها</td></tr>
-                            <tr><td class="col-term cell-gold">4. عملية المساعدة (7)</td><td>العائد للعملاء، ملاءمة النموذج الممارس، توفر مقدمي المساعدة والخدمات والموارد، العلاقة المهنية، واللوائح المنظمة.</td><td class="recall-target">مدى تعاون الطالبة والأب</td></tr>
-                            <tr><td class="col-term cell-orange">5. المشكلة (9 معايير)</td><td>نوعها، مدى تأثيرها على الفرد، أولويات الحل، تفاعل العميل، فهمه لمشكلته، الحلول الابتكارية، وتأثير الإجراءات والخطوات.</td><td class="recall-target">خطر الاعتذار عن الامتحان أو الانحراف</td></tr>
-                            <tr><td class="col-term cell-purple">6. خطة العلاج (5)</td><td>أهداف واضحة، تناسبها مع قدرات العميل، <b>اشتراك المحيطين في التنفيذ</b>، مقاييس دورية، وإتاحة الابتكار.</td><td class="recall-target">إشراك الأب في تعديل الدور</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="sub-sec-title">سابعاً: وسائل التقويم الخمس</div>
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>الوسيلة</th><th>وظيفتها الأساسية</th></tr></thead>
-                        <tbody>
-                            <tr><td class="col-term cell-blue">1. الاستبيانات</td><td>استطلاع آراء المستفيدين حول الخدمات المقدمة.</td></tr>
-                            <tr><td class="col-term cell-green">2. المقابلات التقويمية</td><td>أكثر تقنيناً من مقابلات التدخل، وتلتزم بقوائم أسئلة مرتبة.</td></tr>
-                            <tr><td class="col-term cell-orange">3. الملاحظة</td><td>رصد التغير الفعلي في السلوك عبر أخصائيين مدربين.</td></tr>
-                            <tr><td class="col-term cell-gold">4. تصميم الحالة الواحدة</td><td>منهج علمي يقيس جدوى استراتيجية علاجية بتدريج من 3 إلى 5 مستويات (ممتاز ← ضعيف).</td></tr>
-                            <tr><td class="col-term cell-purple">5. الحاسوب</td><td>تحليل البيانات واستخلاص النتائج بدقة وسرعة.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </article>
-
-        <!-- CARD 10: THE 3 ESSAY CASES (HOT!) -->
-        <article class="network-card hot-card" id="sec-10" data-branch="10">
-            <div class="network-card-header" onclick="toggleCard(this)">
-                <div class="card-head-right">
-                    <span class="branch-num">10</span>
-                    <h2>الحالات التطبيقية الثلاث للمقالي (مضمونة في الامتحان!) 🔥</h2>
-                </div>
-                <div class="card-head-left">
-                    <button type="button" class="mastery-btn" data-sec="sec-10" onclick="toggleMastery(event,'sec-10')"><i class="fas fa-check"></i><span class="mastery-txt"> تمت</span></button>
-                    <i class="fas fa-chevron-down collapse-arrow"></i>
-                </div>
-            </div>
-            <div class="network-card-body">
-                <div class="sub-sec-title">الحالة الأولى: الطالبة عفاف سالم (مدرسة الأمل)</div>
-                <div class="case-box">
-                    مذكرة من رائد الفصل بأن الطالبة (16 سنة، ذكية، شاحبة، تقضم أظافرها) تهمل واجباتها وتسرح وتثور لأتفه الأسباب، واكتشفت أنها متبناة (لقيطة) مما سبب لها صدمة وأرقاً وسلوكيات منحرفة. <b>الأسئلة المتوقعة:</b> استخرج المهارات المستخدمة (17 موقفاً) • جوانب قصور الأخصائي ومراحل تعلم المهارة (7) • عناصر الاتصال الـ 5 الموظفة بالحالة.
-                </div>
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>الموقف الدال من النص</th><th>المهارة والتحليل</th></tr></thead>
-                        <tbody>
-                            <tr><td>«تسلمت مذكرة من رائد الفصل» / «ذهبت إليها بالفصل»</td><td class="recall-target"><b>الاتصال:</b> رسالة مكتوبة وتغيير وسيلة الاتصال</td></tr>
-                            <tr><td>«اطلعت على البطاقة المدرسية ومقابلة المدرسين»</td><td class="recall-target"><b>المقابلة:</b> الإعداد المسبق ومصادر بشرية</td></tr>
-                            <tr><td>«التحدث على انفراد في مكتبها» / «بعد انتهاء اليوم الدراسي»</td><td class="recall-target"><b>المقابلة</b> (المكان والخصوصية) + <b>إدارة الوقت</b></td></tr>
-                            <tr><td>«رحبت بها ودعتها للجلوس» / «سألتها عن أحوالها»</td><td class="recall-target"><b>المقابلة:</b> تكوين علاقة مهنية + أداة الاستفهام</td></tr>
-                            <tr><td>«نحيفة، شاحبة، دائمة قضم أظافرها» / «هزت رأسها بحزن»</td><td class="recall-target"><b>الملاحظة</b> (المظهر والتوتر) + <b>اتصال غير لفظي</b></td></tr>
-                            <tr><td>«أهم المعلومات التي تم التوصل إليها» / «سبب الأرق فقدان القيم»</td><td class="recall-target"><b>التسجيل</b> (تدوين) + <b>التقييم/التقويم</b> (تحديد العامل المؤثر)</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="sub-sec-title">الحالة الثانية: الطالبة سهى السيد (مدرسة الخلفاء الثانوية)</div>
-                <div class="case-box">
-                    طالبة متفوقة (19 سنة) حُوِّلت للعيادة النفسية لكثرة شجارها وتصرفاتها الذكورية (والدها رباها كذكر وناداها «طلعت» ثم أهملها بعد ولادة أخيها). <b>الأسئلة المتوقعة:</b> مجالات التقويم الـ 6 وفوائده • خطوات التقويم الـ 7 (الإيجابيات والسلبيات ومقترحات التطوير) • استخراج المهارات (14 موقفاً).
-                </div>
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>المجال / الموقف</th><th>التطبيق المهني المختصر</th></tr></thead>
-                        <tbody>
-                            <tr><td>العميلة + الأخصائية</td><td class="recall-target">العميلة: ذكية متفوقة مقابل سوء تكيف (شجار، قضم أظافر). الأخصائية: نجحت بالمقابلة لكن <b>لم تقابل الأم أو الأخ</b>.</td></tr>
-                            <tr><td>المؤسسة + المساعدة + المشكلة + الخطة</td><td class="recall-target">تعاون العيادة والمدرسة، صراع أدوار (الأنثى vs الذكر)، خطة لتدعيم الهوية الأنثوية بمشاركة الأب.</td></tr>
-                            <tr><td>النتائج ومقترحات التطوير</td><td class="recall-target">الإيجابيات: تفوقها وحضور الأب. السلبيات: الضغط لتزويجها وغياب مقابلة الأم والأخ. المقترح: مقابلة الأم والأخ وتعديل اتجاهات الأب.</td></tr>
-                            <tr><td>مواقف بارزة للمهارات</td><td class="recall-target">فترة صمت ← <b>معالجة الصمت</b> | 8 أبريل ← <b>التسجيل</b> | غداً العاشرة ← <b>إدارة الوقت</b> | إغماء الطالبة ← <b>إدارة الأزمات</b>.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="sub-sec-title">الحالة الثالثة: الطالبة سامية محمدين خليل (مدرسة شدوان الثانوية بنات)</div>
-                <div class="case-box">
-                    طالبة ذكية لكنها باقية للإعادة (16 سنة، محرم بك) كثيرة المشاغبة عدا حصة اللغة العربية. استخدمت الأخصائية الكمبيوتر لحفظ ملف الحالة وإرسال تذكير إلكتروني لولي الأمر، وقارنت السلوك قبل الخطة وبعدها.
-                </div>
-                <div class="table-responsive-wrapper">
-                    <table class="comparison-table">
-                        <thead><tr><th>البعد المطلوب</th><th>الإجابة النموذجية المختصرة</th></tr></thead>
-                        <tbody>
-                            <tr><td>المهارات المستخرجة</td><td class="recall-target"><b>الاتصال</b> (مذكرة واتصال) • <b>الملاحظة</b> (إهمال ومشاغبة) • <b>المقابلة</b> (بطاقة مدرسية) • <b>التسجيل</b> (بيانات الأسرة) • <b>التكنولوجيا</b> (حفظ الملف وتذكير) • <b>إدارة الوقت</b> (موعد محدد) • <b>التقويم</b> (مقارنة قبل وبعد).</td></tr>
-                            <tr><td>توظيف مصفوفة الوقت + التكنولوجيا</td><td class="recall-target">وضع الخطة مبكراً في <b>المربع الثاني (القيادة والجودة)</b> لمنع تحولها للمربع الأول (الطوارئ)، وتأمين ملف الطالبة بكلمة مرور لتحقيق مبدأ <b>سرية السجلات</b>.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </article>
-
-        <!-- CARD 11: CHEAT CODES SIGNATURE CARD -->
-        <article class="network-card cheat-card" id="sec-11" data-branch="17">
-            <div class="network-card-header" onclick="toggleCard(this)">
-                <div class="card-head-right">
-                    <span class="branch-num"><i class="fas fa-key"></i></span>
-                    <h2>شفرات (مفاتيح) حل الامتحان في ثوانٍ معدودة 🔑</h2>
-                </div>
-                <div class="card-head-left">
-                    <button type="button" class="mastery-btn" data-sec="sec-11" onclick="toggleMastery(event,'sec-11')"><i class="fas fa-check"></i><span class="mastery-txt"> تمت</span></button>
-                    <i class="fas fa-chevron-down collapse-arrow"></i>
-                </div>
-            </div>
-            <div class="network-card-body">
-                <div class="cheat-list">
-                    <div class="cheat-item"><span>«طلب العميل لرأي الأخصائي»</span><span class="cheat-output">المشورة (عكس النصيحة!)</span></div>
-                    <div class="cheat-item"><span>«تنشيط إرادة العميل»</span><span class="cheat-output">النموذج الوظيفي</span></div>
-                    <div class="cheat-item"><span>«تعارض الأدوار / لعب وتبادل الدور»</span><span class="cheat-output">نموذج الدور</span></div>
-                    <div class="cheat-item"><span>«تقدير الموقف» / «الوعي الذاتي»</span><span class="cheat-output">التشخيص / الاستبصار</span></div>
-                    <div class="cheat-item"><span>«استخدام تقنية معينة فقط»</span><span class="cheat-output">الكفاءة الرقمية</span></div>
-                    <div class="cheat-item"><span>«إدارة ودمج وتقييم وإنشاء المعلومات»</span><span class="cheat-output">معرفة القراءة والكتابة الرقمية</span></div>
-                    <div class="cheat-item"><span>«الحد من الفقر بالتكنولوجيا»</span><span class="cheat-output">الأمم المتحدة (UN)</span></div>
-                    <div class="cheat-item"><span>«3 طرق لتحسين الصحة بالدول النامية»</span><span class="cheat-output">منظمة الصحة العالمية (WHO)</span></div>
-                    <div class="cheat-item"><span>«سياسات التعليم العالي الرقمية»</span><span class="cheat-output">اليونسكو (UNESCO)</span></div>
-                    <div class="cheat-item"><span>«الدليل الاسترشادي الرقمي والأخلاقيات»</span><span class="cheat-output">NASW</span></div>
-                    <div class="cheat-item"><span>«فيسبوك 79% أكثر من ضعف غيره»</span><span class="cheat-output">Pew Research Center</span></div>
-                    <div class="cheat-item"><span>«افتعال أزمة عمداً لمصلحة مدبّرها»</span><span class="cheat-output">الإدارة بالأزمات</span></div>
-                    <div class="cheat-item"><span>«تنفيس البركان لتخفيف الغليان»</span><span class="cheat-output">تنفيس الأزمة</span></div>
-                    <div class="cheat-item"><span>«مسارات بديلة لقوى الدفع»</span><span class="cheat-output">تفريغ الأزمة</span></div>
-                    <div class="cheat-item"><span>«تأجيل ظهورها لمحاولة تدميرها»</span><span class="cheat-output">كبت الأزمة</span></div>
-                    <div class="cheat-item"><span>«تعتيم إعلامي كامل»</span><span class="cheat-output">إنكار الأزمة</span></div>
-                    <div class="cheat-item"><span>«مهم وغير عاجل (الأفضل!)»</span><span class="cheat-output">المربع الثاني: القيادة والجودة</span></div>
-                    <div class="cheat-item"><span>«عاجل وغير مهم (يضيع الوقت!)»</span><span class="cheat-output">المربع الثالث: الخداع</span></div>
-                    <div class="cheat-item"><span>«موقف مفاجئ كإغماء الطالبة»</span><span class="cheat-output">مهارة إدارة الأزمات</span></div>
-                    <div class="cheat-item"><span>«بعد فشل العميل لاحتواء الإحباط»</span><span class="cheat-output">الجلسة التقويمية الطارئة</span></div>
-                </div>
-            </div>
-        </article>
     </main>
 
     <script>
+        const THEME_KEY = 'exam_theme';
         const MASTERY_KEY = 'bz_mastery_y4t1_individuals_practice';
-        const TOTAL_SECS = 11;
+        const TOTAL_CARDS = 13;
+        const themes = ['', 'light-mode', 'pro-mode', 'contrast-mode'];
+        let headerExpanded = true;
 
-        function loadTheme() {
-            const saved = localStorage.getItem('exam_theme') || '';
+        function setTheme(name) {
             document.body.classList.remove('light-mode', 'pro-mode', 'contrast-mode');
-            if (saved) document.body.classList.add(saved);
+            if (name) document.body.classList.add(name);
+            try { localStorage.setItem(THEME_KEY, name); } catch {}
         }
-        function toggleCapTheme() {
-            const order = ['', 'light-mode', 'pro-mode', 'contrast-mode'];
-            const cur = order.find(c => c && document.body.classList.contains(c)) || '';
-            const next = order[(order.indexOf(cur) + 1) % order.length];
-            document.body.classList.remove('light-mode', 'pro-mode', 'contrast-mode');
-            if (next) document.body.classList.add(next);
-            try { localStorage.setItem('exam_theme', next); } catch {}
+        function cycleTheme() {
+            const cur = localStorage.getItem(THEME_KEY) || '';
+            setTheme(themes[(themes.indexOf(cur) + 1) % themes.length]);
         }
 
-        function syncHeaderPadding() {
+        function syncPadding() {
             const hdr = document.getElementById('smart-header');
             const area = document.getElementById('content-area');
             if (hdr && area) area.style.paddingTop = (hdr.offsetHeight + 16) + 'px';
         }
-        function toggleHdrPanel() {
-            const p = document.getElementById('hdr-panel');
-            if (p) p.classList.toggle('collapsed');
-            syncHeaderPadding();
+        function toggleHdr(force) {
+            const col = document.getElementById('header-collapsible');
+            const icon = document.querySelector('#header-toggle-btn i');
+            headerExpanded = typeof force === 'boolean' ? force : !headerExpanded;
+            col?.classList.toggle('collapsed', !headerExpanded);
+            if (icon) icon.className = headerExpanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+            syncPadding();
+            setTimeout(syncPadding, 320);
         }
+
         function toggleCard(hdr) {
             hdr.closest('.network-card')?.classList.toggle('collapsed');
         }
@@ -1061,14 +1110,13 @@
 
         function toggleRecallMode() {
             const on = document.body.classList.toggle('recall-mode');
-            const btn = document.getElementById('recall-btn');
-            if (btn) btn.classList.toggle('active', on);
+            document.getElementById('recall-btn')?.classList.toggle('active', on);
             if (!on) document.querySelectorAll('.revealed').forEach(el => el.classList.remove('revealed'));
         }
         document.addEventListener('click', (e) => {
             if (!document.body.classList.contains('recall-mode')) return;
-            const tgt = e.target.closest('.recall-target, .cheat-output');
-            if (tgt) tgt.classList.toggle('revealed');
+            const t = e.target.closest('.recall-target, .cheat-output');
+            if (t) t.classList.toggle('revealed');
         });
 
         function getMastery() {
@@ -1083,69 +1131,70 @@
                 if (isDone) done++;
             });
             const el = document.getElementById('mastery-counter');
-            if (el) el.textContent = `حفظت ${done} / ${TOTAL_SECS}`;
+            if (el) el.textContent = `حفظت ${done} / ${TOTAL_CARDS}`;
         }
-        function toggleMastery(e, secId) {
+        function toggleMastery(e, sec) {
             e.stopPropagation();
             const m = getMastery();
-            m[secId] = !m[secId];
+            m[sec] = !m[sec];
             try { localStorage.setItem(MASTERY_KEY, JSON.stringify(m)); } catch {}
             applyMastery();
         }
 
-        function normAr(s) {
+        function norm(s) {
             return String(s || '')
                 .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
                 .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
                 .toLowerCase().trim();
         }
         function filterCapsule(val) {
-            const q = normAr(val);
+            const q = norm(val);
             document.querySelectorAll('.network-card').forEach(card => {
-                const hit = !q || normAr(card.textContent).includes(q);
+                const hit = !q || norm(card.textContent).includes(q);
                 card.classList.toggle('search-hidden', !hit);
                 if (q && hit) card.classList.remove('collapsed');
             });
         }
 
-        // Scroll progress + gentle auto-hide header on scroll down
-        let lastY = 0;
+        let lastScroll = 0;
         window.addEventListener('scroll', () => {
             const doc = document.documentElement;
             const pct = (doc.scrollTop / Math.max(1, doc.scrollHeight - doc.clientHeight)) * 100;
             const bar = document.getElementById('cap-read-progress');
             if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
 
-            const hdr = document.getElementById('smart-header');
-            const panelOpen = !document.getElementById('hdr-panel')?.classList.contains('collapsed');
-            if (hdr && !panelOpen && doc.scrollTop > 180 && doc.scrollTop > lastY + 8) {
-                hdr.classList.add('hdr-hidden');
-            } else if (hdr && (doc.scrollTop < lastY - 8 || doc.scrollTop < 120)) {
-                hdr.classList.remove('hdr-hidden');
+            const st = doc.scrollTop;
+            if (st > lastScroll && st > 160 && headerExpanded) {
+                toggleHdr(false);
             }
-            lastY = doc.scrollTop;
+            lastScroll = Math.max(0, st);
         }, { passive: true });
 
         document.querySelectorAll('.nav-pill').forEach(a => {
             a.addEventListener('click', () => {
                 const id = a.getAttribute('href')?.slice(1);
                 if (id) document.getElementById(id)?.classList.remove('collapsed');
-                if (window.innerWidth <= 900) {
-                    document.getElementById('hdr-panel')?.classList.add('collapsed');
-                    syncHeaderPadding();
-                }
+                if (window.innerWidth <= 900 && headerExpanded) toggleHdr(false);
             });
         });
 
-        loadTheme();
-        applyMastery();
-        window.addEventListener('resize', syncHeaderPadding);
-        window.addEventListener('pageshow', syncHeaderPadding);
-        window.addEventListener('load', () => {
-            syncHeaderPadding();
-            document.getElementById('loading-screen')?.classList.add('hidden');
+        function hideLoader() {
+            const loader = document.getElementById('loading-screen');
+            if (loader) {
+                loader.classList.add('hidden');
+                setTimeout(() => { loader.style.display = 'none'; }, 260);
+            }
+        }
+
+        window.addEventListener('resize', syncPadding);
+        window.addEventListener('load', () => { syncPadding(); hideLoader(); });
+        window.addEventListener('pageshow', () => { syncPadding(); hideLoader(); });
+        document.addEventListener('DOMContentLoaded', () => {
+            setTheme(localStorage.getItem(THEME_KEY) || '');
+            applyMastery();
+            syncPadding();
+            setTimeout(hideLoader, 150);
         });
-        document.addEventListener('DOMContentLoaded', syncHeaderPadding);
     </script>
 </body>
 
