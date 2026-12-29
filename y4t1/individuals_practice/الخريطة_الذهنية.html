@@ -216,32 +216,42 @@
         }
         .cap-search-input:focus { border-color: var(--primary-color, #e67e22); }
 
-        /* Clean Tonal Nav Pills (Zero shouting!) */
+        /* Clean Tonal Nav Pills (Single swipeable strip on mobile!) */
         .nav-grid-container {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.38rem;
+            gap: 0.36rem;
             justify-content: center;
+        }
+        .nav-zone-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: var(--cap-muted);
+            text-align: center;
+            margin-bottom: 0.2rem;
+            letter-spacing: 0;
         }
         .nav-pill {
             --p-color: #6366f1;
-            padding: 0.26rem 0.7rem;
+            padding: 0.26rem 0.68rem;
             border-radius: 999px;
             border: 1px solid color-mix(in srgb, var(--p-color) 32%, transparent);
             background: color-mix(in srgb, var(--p-color) 11%, transparent);
             color: var(--cap-text);
-            font-size: 0.76rem;
+            font-size: 0.75rem;
             font-weight: 700;
             text-decoration: none;
+            white-space: nowrap;
+            flex-shrink: 0;
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
+            gap: 0.34rem;
             transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
         }
         .nav-pill::before {
             content: '';
-            width: 7px;
-            height: 7px;
+            width: 6.5px;
+            height: 6.5px;
             border-radius: 50%;
             background: var(--p-color);
             flex-shrink: 0;
@@ -252,35 +262,52 @@
             background: color-mix(in srgb, var(--p-color) 20%, transparent);
         }
 
+        /* Separated Study Tools Bar */
         .header-controls-row {
-            margin-top: 0.48rem;
-            padding-top: 0.48rem;
-            border-top: 1px solid var(--cap-border);
+            margin-top: 0.5rem;
+            padding: 0.45rem 0.65rem;
+            border-radius: 12px;
+            background: var(--cap-surface-elevated);
+            border: 1px solid var(--cap-border);
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 0.5rem;
+            gap: 0.45rem;
         }
         .ctrl-group { display: flex; flex-wrap: wrap; gap: 0.38rem; align-items: center; }
+        .ctrl-divider {
+            width: 1px;
+            height: 22px;
+            background: var(--cap-border);
+            margin: 0 0.15rem;
+        }
         .ctrl-btn {
-            background: var(--cap-surface-elevated);
+            background: var(--cap-surface);
             color: var(--cap-text);
             border: 1px solid var(--cap-border);
             min-height: 36px;
-            padding: 0.28rem 0.74rem;
-            border-radius: 10px;
+            padding: 0.28rem 0.72rem;
+            border-radius: 9px;
             font-family: inherit;
-            font-size: 0.76rem;
+            font-size: 0.75rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 0.34rem;
+            white-space: nowrap;
             transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
         }
         .ctrl-btn:hover { border-color: var(--primary-color, #e67e22); color: var(--primary-color, #e67e22); }
-        .ctrl-btn.active {
+        .ctrl-btn.recall-pill {
+            border-color: rgba(139, 92, 246, 0.38);
+            background: rgba(139, 92, 246, 0.1);
+            color: #c4b5fd;
+        }
+        body.light-mode .ctrl-btn.recall-pill { color: #6d28d9; background: #f5f3ff; border-color: #c4b5fd; }
+        .ctrl-btn.active,
+        .ctrl-btn.recall-pill.active {
             background: var(--primary-color, #e67e22);
             border-color: transparent;
             color: #ffffff;
@@ -329,10 +356,10 @@
         .bento-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 1.15rem;
+            gap: 1.05rem;
             max-width: 1320px;
             margin: 0 auto;
-            align-items: start;
+            align-items: stretch;
         }
 
         /* Clean Authoritative Hero (No cluttered chips!) */
@@ -400,6 +427,9 @@
             border-radius: var(--cap-radius);
             overflow: hidden;
             box-shadow: var(--cap-shadow);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
             transition: transform 0.2s ease, border-color 0.2s ease;
         }
         .bento-card:hover { transform: translateY(-2px); }
@@ -500,7 +530,13 @@
         }
         .bento-card.collapsed .toggle-icon { transform: rotate(-90deg); }
         .bento-card.collapsed .bento-card-body { display: none; }
-        .bento-card-body { padding: 0.85rem 0.95rem 0.95rem; }
+        .bento-card-body {
+            padding: 0.85rem 0.95rem 0.95rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
 
         /* Clean Scannable Study Tables */
         .sub-label {
@@ -663,14 +699,47 @@
             .cases-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 720px) {
-            .bento-grid { grid-template-columns: 1fr; gap: 0.9rem; }
+            #smart-header { padding: 0.5rem 0.7rem; }
+            .header-top { gap: 0.45rem; }
+            .icon-btn { min-width: 36px; min-height: 36px; width: 36px; height: 36px; border-radius: 10px; }
+            .header-title-text { font-size: 0.86rem; gap: 0.35rem; }
+            .mastery-pill { font-size: 0.7rem; padding: 0.18rem 0.5rem; }
+            .mastery-word { display: none; }
+            .nav-grid-container {
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding-bottom: 3px;
+            }
+            .nav-grid-container::-webkit-scrollbar { display: none; }
+            .header-controls-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.45rem;
+                padding: 0.5rem;
+            }
+            .ctrl-group { justify-content: center; }
+            .ctrl-divider { display: none; }
+            .ctrl-btn { flex: 1 1 auto; justify-content: center; min-height: 38px; padding: 0.28rem 0.55rem; font-size: 0.74rem; }
+            .theme-pills { justify-content: center; width: 100%; }
+            .theme-dot-btn { flex: 1; height: 34px; }
+            #content-area { padding: 72px 0.65rem 48px; }
+            .bento-grid { grid-template-columns: 1fr; gap: 0.85rem; }
             .bento-card.span-2 { grid-column: span 1; }
             .cheat-grid { grid-template-columns: 1fr; }
             .cheat-item { flex-direction: column; align-items: flex-start; }
-            .cap-hero { flex-direction: column; padding: 1.35rem 1.15rem; }
+            .cap-hero { flex-direction: column; padding: 1.2rem 1rem; gap: 0.65rem; border-radius: 16px; }
+            .hero-icon-badge { width: 46px; height: 46px; font-size: 1.25rem; border-radius: 13px; }
             .hero-copy { text-align: center; }
-            .hero-copy h2 { font-size: 1.22rem; }
-            .header-title-text { font-size: 0.86rem; }
+            .hero-copy h2 { font-size: 1.12rem; }
+            .hero-copy p { font-size: 0.82rem; }
+            .bento-card-header { padding: 0.72rem 0.8rem; }
+            .bento-card-header h3 { font-size: 0.88rem; }
+            .bento-card-body { padding: 0.7rem 0.75rem; }
+            .study-table { font-size: 0.8rem; }
+            .study-table td, .study-table th { padding: 0.48rem 0.55rem; }
         }
         @media print {
             #smart-header, #loading-screen, .bg-animation, #cap-read-progress, .mastery-btn { display: none !important; }
@@ -710,11 +779,11 @@
                     <a href="../../subject.html?subject=individuals-practice&term=y4-t1" class="icon-btn" title="العودة للمادة" aria-label="العودة للمادة">
                         <i class="fas fa-arrow-right"></i>
                     </a>
-                    <h1 class="header-title-text"><i class="fas fa-bolt"></i> كبسولة الممارسة المهنية — أفراد</h1>
+                    <h1 class="header-title-text"><i class="fas fa-bolt"></i> الممارسة المهنية — أفراد</h1>
                 </div>
-                <span class="mastery-pill" id="mastery-counter">حفظت 0 / 13</span>
-                <button type="button" id="header-toggle-btn" class="icon-btn" onclick="toggleHdr()" aria-label="إخفاء أو إظهار الأدوات">
-                    <i class="fas fa-chevron-up"></i>
+                <span class="mastery-pill" id="mastery-counter"><span class="mastery-word">حفظت </span>0 / 13</span>
+                <button type="button" id="header-toggle-btn" class="icon-btn" onclick="toggleHdr()" aria-label="البحث والأدوات" title="البحث والأدوات">
+                    <i class="fas fa-sliders-h"></i>
                 </button>
             </div>
 
@@ -742,10 +811,10 @@
 
                 <div class="header-controls-row">
                     <div class="ctrl-group">
-                        <button type="button" class="ctrl-btn" onclick="expandAll()"><i class="fas fa-expand-alt"></i> توسيع الكل</button>
-                        <button type="button" class="ctrl-btn" onclick="collapseAll()"><i class="fas fa-compress-alt"></i> طي الكل</button>
-                        <button type="button" class="ctrl-btn" id="recall-btn" onclick="toggleRecallMode()"><i class="fas fa-eye-slash"></i> اختبر نفسك</button>
-                        <button type="button" class="ctrl-btn" onclick="window.print()"><i class="fas fa-print"></i> طباعة / PDF</button>
+                        <button type="button" class="ctrl-btn" id="expand-toggle-btn" onclick="toggleAllCards()"><i class="fas fa-compress-alt"></i> طي الكل</button>
+                        <button type="button" class="ctrl-btn" onclick="window.print()"><i class="fas fa-print"></i> PDF</button>
+                        <span class="ctrl-divider" aria-hidden="true"></span>
+                        <button type="button" class="ctrl-btn recall-pill" id="recall-btn" onclick="toggleRecallMode()"><i class="fas fa-eye-slash"></i> اختبر نفسك</button>
                     </div>
                     <div class="theme-pills" role="group" aria-label="اختيار المظهر">
                         <button type="button" class="theme-dot-btn" data-theme="" onclick="setTheme('')" title="داكن" aria-label="المظهر الداكن"><i class="fas fa-moon"></i></button>
@@ -1217,12 +1286,13 @@
             const area = document.getElementById('content-area');
             if (hdr && area) area.style.paddingTop = (hdr.offsetHeight + 18) + 'px';
         }
+        let allExpanded = true;
         function toggleHdr(force) {
             const col = document.getElementById('header-collapsible');
             const icon = document.querySelector('#header-toggle-btn i');
             headerExpanded = typeof force === 'boolean' ? force : !headerExpanded;
             col?.classList.toggle('collapsed', !headerExpanded);
-            if (icon) icon.className = headerExpanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+            if (icon) icon.className = headerExpanded ? 'fas fa-chevron-up' : 'fas fa-sliders-h';
             syncPadding();
             setTimeout(syncPadding, 300);
         }
@@ -1230,8 +1300,16 @@
         function toggleCard(hdr) {
             hdr.closest('.bento-card')?.classList.toggle('collapsed');
         }
-        function expandAll() { document.querySelectorAll('.bento-card').forEach(c => c.classList.remove('collapsed')); }
-        function collapseAll() { document.querySelectorAll('.bento-card').forEach(c => c.classList.add('collapsed')); }
+        function toggleAllCards() {
+            allExpanded = !allExpanded;
+            document.querySelectorAll('.bento-card').forEach(c => c.classList.toggle('collapsed', !allExpanded));
+            const btn = document.getElementById('expand-toggle-btn');
+            if (btn) {
+                btn.innerHTML = allExpanded
+                    ? '<i class="fas fa-compress-alt"></i> طي الكل'
+                    : '<i class="fas fa-expand-alt"></i> توسيع الكل';
+            }
+        }
 
         function toggleRecallMode() {
             const on = document.body.classList.toggle('recall-mode');
@@ -1256,7 +1334,7 @@
                 if (isDone) done++;
             });
             const el = document.getElementById('mastery-counter');
-            if (el) el.textContent = `حفظت ${done} / ${TOTAL_CARDS}`;
+            if (el) el.innerHTML = `<span class="mastery-word">حفظت </span>${done} / ${TOTAL_CARDS}`;
         }
         function toggleMastery(e, sec) {
             e.stopPropagation();
@@ -1317,7 +1395,11 @@
         document.addEventListener('DOMContentLoaded', () => {
             setTheme(localStorage.getItem(THEME_KEY) || '');
             applyMastery();
-            syncPadding();
+            if (window.innerWidth <= 768) {
+                toggleHdr(false);
+            } else {
+                syncPadding();
+            }
             setTimeout(hideLoader, 150);
         });
     </script>

@@ -887,7 +887,7 @@ window.showEssayAnswer = function (qId) {
 };
 
 const BZ_REPORT_WA_NUMBER = '201091913836';
-const BZ_REPORT_REASONS = ['إجابة خاطئة', 'خطأ إملائي', 'سؤال غير واضح', 'التعليل غير صحيح', 'معلومة ملغية'];
+const BZ_REPORT_REASONS = ['إجابة خاطئة', 'إملائي', 'غير واضح', 'ملغي'];
 let bzActiveReport = { qId: null, qNum: 0, qText: '' };
 
 function ensureReportModal() {
@@ -905,31 +905,23 @@ function ensureReportModal() {
             <div class="bz-report-head">
                 <div class="bz-report-title" id="bz-report-heading">
                     <span class="icon-badge"><i class="fas fa-flag"></i></span>
-                    <span>الإبلاغ عن ملاحظة في السؤال</span>
+                    <span id="bz-report-title-text">إبلاغ عن سؤال</span>
                 </div>
                 <button type="button" class="bz-report-close" id="bz-report-close-btn" aria-label="إغلاق">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
-            <div class="bz-report-qpreview">
-                <div class="bz-report-qnum" id="bz-report-qnum"></div>
-                <div id="bz-report-qtext"></div>
-            </div>
             <div class="bz-report-chips" id="bz-report-chips">
                 ${BZ_REPORT_REASONS.map(r => `<button type="button" class="bz-report-chip" data-reason="${r}">${r}</button>`).join('')}
             </div>
-            <textarea id="bz-report-note" class="bz-report-textarea" placeholder="اكتب باختصار الخطأ أو الملاحظة على هذا السؤال..."></textarea>
-            <div class="bz-report-tip">
-                <i class="fas fa-camera"></i>
-                <span>لإرفاق سكرين شوت أو صورة، اضغط «إرسال عبر واتساب» وأضف الصورة هناك.</span>
-            </div>
+            <textarea id="bz-report-note" class="bz-report-textarea" placeholder="اكتب الملاحظة باختصار..."></textarea>
             <div id="bz-report-feedback" class="bz-report-feedback"></div>
             <div class="bz-report-actions">
                 <button type="button" id="bz-report-submit-btn" class="bz-report-submit">
-                    <i class="fas fa-paper-plane"></i> إرسال للوحة الإدارة
+                    <i class="fas fa-paper-plane"></i> إرسال
                 </button>
                 <a id="bz-report-wa-btn" class="bz-report-wa" href="#" target="_blank" rel="noopener">
-                    <i class="fab fa-whatsapp"></i> إرسال عبر واتساب
+                    <i class="fab fa-whatsapp"></i> واتساب
                 </a>
             </div>
         </div>
@@ -1024,7 +1016,7 @@ function ensureReportModal() {
             feedback.className = 'bz-report-feedback show err';
         } finally {
             submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال للوحة الإدارة';
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال';
         }
     });
 
@@ -1039,8 +1031,7 @@ window.reportQuestion = function (qId) {
     bzActiveReport = { qId, qNum: idx >= 0 ? idx + 1 : qId, qText: plainText };
 
     const overlay = ensureReportModal();
-    overlay.querySelector('#bz-report-qnum').textContent = `السؤال رقم ${bzActiveReport.qNum}`;
-    overlay.querySelector('#bz-report-qtext').textContent = plainText || 'بدون نص متاح';
+    overlay.querySelector('#bz-report-title-text').textContent = `إبلاغ عن سؤال ${bzActiveReport.qNum}`;
     overlay.querySelector('#bz-report-feedback').className = 'bz-report-feedback';
     overlay.querySelectorAll('.bz-report-chip').forEach(c => c.classList.remove('selected'));
     overlay.querySelector('#bz-report-note').value = '';
