@@ -58,7 +58,7 @@ export default async function handler(req, res) {
       sql`
         SELECT setting_key, setting_value
         FROM site_settings
-        WHERE setting_key IN ('announcement', 'welcome_popup')
+        WHERE setting_key IN ('announcement', 'welcome_popup', 'exam_features')
       `.catch(() => [])
     ]);
 
@@ -86,8 +86,9 @@ export default async function handler(req, res) {
     for (const r of (settingsRows || [])) settingsMap[r.setting_key] = r.setting_value;
     const announcement = settingsMap.announcement || { enabled: false, text: '', type: 'info' };
     const welcomePopup = settingsMap.welcome_popup || { enabled: false, title: '', body: '', button_text: 'حسناً', show_once: true, confetti: false, version: '1' };
+    const examFeatures = settingsMap.exam_features || { flashcards_enabled: false };
     res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=120');
-    return res.status(200).json({ terms: payload, announcement, welcomePopup });
+    return res.status(200).json({ terms: payload, announcement, welcomePopup, examFeatures });
   } catch (err) {
     console.error('catalog error:', err?.message || err);
     return res.status(500).json({ error: 'Failed to load catalog' });

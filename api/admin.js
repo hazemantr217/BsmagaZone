@@ -878,6 +878,17 @@ export default async function handler(req, res) {
         `;
         return res.status(200).json({ ok: true, value: val });
       }
+      if (key === 'exam_features') {
+        const val = {
+          flashcards_enabled: Boolean(body?.value?.flashcards_enabled)
+        };
+        await sql`
+          INSERT INTO site_settings (setting_key, setting_value, updated_at)
+          VALUES ('exam_features', ${JSON.stringify(val)}::jsonb, now())
+          ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value, updated_at = now()
+        `;
+        return res.status(200).json({ ok: true, value: val });
+      }
       if (key === 'tg_config') {
         const val = {
           delete_service_messages: body?.value?.delete_service_messages !== false,

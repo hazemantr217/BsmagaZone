@@ -294,7 +294,7 @@ function showFeedback(qId, correct) {
 // ============================================
 // STUDY ACCELERATOR BAR (WEAK-POINT LOOP + FLASHCARDS)
 // ============================================
-function ensureStudyBar() {
+async function ensureStudyBar() {
     if (document.getElementById('bz-study-bar')) return;
     const container = document.getElementById('questions-container');
     if (!container || !container.parentElement) return;
@@ -302,15 +302,29 @@ function ensureStudyBar() {
     const bar = document.createElement('div');
     bar.id = 'bz-study-bar';
     bar.className = 'bz-study-bar';
+    bar.style.gridTemplateColumns = '1fr';
     bar.innerHTML = `
-        <button type="button" class="bz-study-btn bz-btn-flashcards" onclick="window.openFlashcards()">
-            <i class="fas fa-bolt"></i> بطاقات مراجعة سريعة
-        </button>
         <button type="button" class="bz-study-btn bz-btn-mistakes" id="bz-mistakes-btn" onclick="window.toggleMistakesMode()" disabled>
             <i class="fas fa-redo-alt"></i> ذاكر غلطاتك فقط (0)
         </button>
     `;
     container.parentElement.insertBefore(bar, container);
+
+    // Flashcards disabled by default; only shown when enabled from Admin Dashboard
+    try {
+        const res = await fetch('/api/catalog');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.examFeatures?.flashcards_enabled === true) {
+            const fcBtn = document.createElement('button');
+            fcBtn.type = 'button';
+            fcBtn.className = 'bz-study-btn bz-btn-flashcards';
+            fcBtn.onclick = () => window.openFlashcards();
+            fcBtn.innerHTML = '<i class="fas fa-bolt"></i> بطاقات مراجعة سريعة';
+            bar.insertBefore(fcBtn, bar.firstChild);
+            bar.style.gridTemplateColumns = '';
+        }
+    } catch {}
 }
 
 window.toggleMistakesMode = function () {

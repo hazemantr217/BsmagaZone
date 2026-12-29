@@ -1551,6 +1551,15 @@
                     </div>
 
                     <div class="panel">
+                        <div class="panel-head"><h3><i class="fas fa-bolt"></i> إعدادات وضع الامتحان</h3></div>
+                        <label class="toggle-row" style="margin-bottom:0.85rem;">
+                            <input type="checkbox" id="set-flashcards-enabled">
+                            تفعيل زر «بطاقات مراجعة سريعة» داخل جميع الامتحانات
+                        </label>
+                        <button type="button" class="btn btn-primary" onclick="saveExamFeatures(this)"><i class="fas fa-save"></i> حفظ إعدادات الامتحان</button>
+                    </div>
+
+                    <div class="panel">
                         <div class="panel-head">
                             <h3><i class="fas fa-user-shield"></i> تغيير اسم المستخدم وكلمة المرور</h3>
                             <span class="pill pill-red" id="weak-pass-pill" style="display:none;">يُفضّل تغيير كلمة المرور الابتدائية الآن</span>
@@ -2332,6 +2341,10 @@
                 document.getElementById('set-wp-once').checked = wp.show_once !== false;
                 document.getElementById('set-wp-confetti').checked = Boolean(wp.confetti);
                 updatePopupPreview();
+
+                const ef = d.settings?.exam_features || { flashcards_enabled: false };
+                const fcEl = document.getElementById('set-flashcards-enabled');
+                if (fcEl) fcEl.checked = Boolean(ef.flashcards_enabled);
             } catch (err) {
                 document.getElementById('overview-kpis').innerHTML = errorBoxHtml(err.message, 'loadOverview()');
                 document.getElementById('ai-chart').innerHTML = '';
@@ -3212,6 +3225,19 @@
                 });
                 toast('✅ تم حفظ شريط الإعلان');
             } catch (err) { toast('⚠️ ' + err.message, true); }
+            finally { setBusy(btn, false); }
+        }
+
+        async function saveExamFeatures(btn) {
+            setBusy(btn, true, 'جاري الحفظ...');
+            try {
+                const enabled = Boolean(document.getElementById('set-flashcards-enabled')?.checked);
+                await api('save_settings', {
+                    method: 'POST',
+                    body: { key: 'exam_features', value: { flashcards_enabled: enabled } }
+                });
+                toast(enabled ? 'تم تفعيل بطاقات المراجعة السريعة' : 'تم إيقاف بطاقات المراجعة السريعة على كل الامتحانات', 'ok');
+            } catch (err) { toast(err.message, 'err'); }
             finally { setBusy(btn, false); }
         }
 
