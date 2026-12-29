@@ -238,20 +238,20 @@
             position: absolute;
             top: calc(100% + 8px);
             left: 0;
-            width: 248px;
+            width: 330px;
             max-width: calc(100vw - 20px);
             background: var(--cap-surface);
             border: 1px solid var(--cap-border);
             border-radius: 14px;
-            padding: 0.68rem;
+            padding: 0.75rem;
             box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
             z-index: 1500;
             display: flex;
             flex-direction: column;
-            gap: 0.48rem;
+            gap: 0.5rem;
             opacity: 0;
-            transform: translateY(-6px) scale(0.97);
-            transform-origin: top left;
+            transform: translateY(-6px) scale(0.98);
+            transform-origin: top center;
             pointer-events: none;
             transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -883,54 +883,55 @@
             color: var(--cap-muted);
         }
 
-        /* Compact Gold Cheat Codes Grid (Half the height, 2x faster scan!) */
-        .cheat-grid {
+        /* Compact 2-Column Paired Table for Cheat Codes (1-10 | 11-20) */
+        .cheat-tables-pair {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 0.42rem;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.65rem;
         }
-        .cheat-item {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 0.28rem;
-            padding: 0.46rem 0.6rem;
-            border-radius: 9px;
-            background: rgba(234, 179, 8, 0.05);
-            border: 1px solid rgba(234, 179, 8, 0.22);
-            font-size: 0.75rem;
-            line-height: 1.45;
+        .cheat-mini-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+            line-height: 1.5;
+            border: 1px solid rgba(234, 179, 8, 0.28);
+            border-radius: 10px;
+            overflow: hidden;
         }
-        body.light-mode .cheat-item { background: #fefce8; border-color: rgba(202, 138, 4, 0.25); }
-        .cheat-left { display: flex; align-items: flex-start; gap: 0.38rem; font-weight: 600; color: var(--cap-text); }
-        .cheat-num {
-            min-width: 19px;
-            height: 19px;
-            border-radius: 6px;
-            background: rgba(234, 179, 8, 0.2);
+        .cheat-mini-tbl td {
+            padding: 0.36rem 0.55rem;
+            border-bottom: 1px solid var(--cap-border);
+            vertical-align: middle;
+        }
+        .cheat-mini-tbl tr:last-child td { border-bottom: none; }
+        .cheat-mini-tbl tr:nth-child(even) td { background: var(--cap-row-alt); }
+        .cheat-mini-tbl .c-idx {
+            width: 26px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.7rem;
+            color: #eab308;
+        }
+        .cheat-mini-tbl .c-ans {
+            width: 36%;
+            font-weight: 800;
             color: #facc15;
-            font-size: 0.66rem;
-            font-weight: 800;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            margin-top: 2px;
+            text-align: left;
+            white-space: nowrap;
         }
-        body.light-mode .cheat-num { background: #fef08a; color: #854d0e; }
-        .cheat-output {
-            background: rgba(234, 179, 8, 0.14);
-            color: #fde047;
-            border: 1px solid rgba(234, 179, 8, 0.34);
-            font-weight: 800;
-            padding: 0.12rem 0.48rem;
-            border-radius: 6px;
-            font-size: 0.72rem;
-            align-self: flex-start;
-            white-space: normal;
+        body.light-mode .cheat-mini-tbl .c-ans { color: #a16207; }
+        @media (max-width: 720px) {
+            .cheat-tables-pair { grid-template-columns: 1fr; gap: 0.45rem; }
+            .cheat-mini-tbl .c-ans { white-space: normal; }
+            .settings-popover {
+                position: fixed;
+                top: 56px;
+                left: 10px;
+                right: 10px;
+                width: auto;
+                max-width: none;
+            }
         }
-        body.light-mode .cheat-output { color: #854d0e; background: #fef08a; border-color: #eab308; }
 
         /* Active Recall Blur-to-Reveal */
         body.recall-mode .recall-target,
@@ -1482,7 +1483,7 @@
             </article>
 
             <!-- CARD: ORIGINAL INTERACTIVE ESSAY TRAINER -->
-            <article class="bento-card full-span" id="c-essay-trainer" data-c="teal">
+            <article class="bento-card full-span" id="c-essay-trainer" data-c="indigo">
                 <div class="bento-card-header" onclick="toggleCard(this)">
                     <div class="head-title-group">
                         <span class="card-icon-chip"><i class="fas fa-graduation-cap"></i></span>
@@ -1605,39 +1606,47 @@
                 </div>
             </article>
 
-            <!-- CARD 13: SIGNATURE GLOWING GOLD CHEAT CODES -->
+            <!-- CARD 14: COMPACT PAIRED GOLD CHEAT CODES -->
             <article class="bento-card full-span cheat-signature" id="c13" data-c="gold">
                 <div class="bento-card-header" onclick="toggleCard(this)">
                     <div class="head-title-group">
                         <span class="card-icon-chip"><i class="fas fa-key"></i></span>
-                        <h3>14. شفرات (مفاتيح) حل الامتحان في ثوانٍ معدودة</h3>
+                        <h3>14. شفرات (مفاتيح) حل الامتحان في ثوانٍ</h3>
                     </div>
                     <div class="hdr-actions">
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     </div>
                 </div>
                 <div class="bento-card-body">
-                    <div class="cheat-grid">
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">1</span><span>طلب العميل لرأي الأخصائي</span></div><span class="cheat-output">المشورة (عكس النصيحة)</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">2</span><span>تنشيط إرادة العميل</span></div><span class="cheat-output">النموذج الوظيفي</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">3</span><span>تعارض / لعب / تبادل الأدوار</span></div><span class="cheat-output">نموذج الدور</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">4</span><span>تقدير الموقف / الوعي الذاتي</span></div><span class="cheat-output">التشخيص / الاستبصار</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">5</span><span>استخدام تقنية معينة فقط</span></div><span class="cheat-output">الكفاءة الرقمية</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">6</span><span>إدارة ودمج وتقييم المعلومات</span></div><span class="cheat-output">القراءة والكتابة الرقمية</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">7</span><span>الحد من الفقر بالتكنولوجيا</span></div><span class="cheat-output">الأمم المتحدة (UN)</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">8</span><span>3 طرق لتحسين الصحة بالدول النامية</span></div><span class="cheat-output">WHO</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">9</span><span>سياسات التعليم العالي الرقمية</span></div><span class="cheat-output">UNESCO</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">10</span><span>الدليل الاسترشادي الرقمي</span></div><span class="cheat-output">NASW</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">11</span><span>فيسبوك 79% أكثر من غيره</span></div><span class="cheat-output">Pew Research</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">12</span><span>افتعال أزمة عمداً لمصلحة مدبّرها</span></div><span class="cheat-output">الإدارة بالأزمات</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">13</span><span>تنفيس البركان لتخفيف الغليان</span></div><span class="cheat-output">تنفيس الأزمة</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">14</span><span>مسارات بديلة لقوى الدفع</span></div><span class="cheat-output">تفريغ الأزمة</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">15</span><span>تأجيل ظهورها لمحاولة تدميرها</span></div><span class="cheat-output">كبت الأزمة</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">16</span><span>تعتيم إعلامي كامل</span></div><span class="cheat-output">إنكار الأزمة</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">17</span><span>مهم وغير عاجل (الأفضل)</span></div><span class="cheat-output">المربع 2: الجودة</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">18</span><span>عاجل وغير مهم (يضيع الوقت)</span></div><span class="cheat-output">المربع 3: الخداع</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">19</span><span>موقف مفاجئ كإغماء الطالبة</span></div><span class="cheat-output">إدارة الأزمات</span></div>
-                        <div class="cheat-item"><div class="cheat-left"><span class="cheat-num">20</span><span>بعد فشل العميل لاحتواء الإحباط</span></div><span class="cheat-output">الجلسة الطارئة</span></div>
+                    <div class="cheat-tables-pair">
+                        <table class="cheat-mini-tbl">
+                            <tbody>
+                                <tr><td class="c-idx">1</td><td>طلب العميل لرأي الأخصائي</td><td class="c-ans cheat-output">المشورة</td></tr>
+                                <tr><td class="c-idx">2</td><td>تنشيط إرادة العميل</td><td class="c-ans cheat-output">النموذج الوظيفي</td></tr>
+                                <tr><td class="c-idx">3</td><td>تعارض / لعب / تبادل الأدوار</td><td class="c-ans cheat-output">نموذج الدور</td></tr>
+                                <tr><td class="c-idx">4</td><td>تقدير الموقف / الوعي الذاتي</td><td class="c-ans cheat-output">التشخيص / الاستبصار</td></tr>
+                                <tr><td class="c-idx">5</td><td>استخدام تقنية معينة فقط</td><td class="c-ans cheat-output">الكفاءة الرقمية</td></tr>
+                                <tr><td class="c-idx">6</td><td>إدارة ودمج وتقييم المعلومات</td><td class="c-ans cheat-output">القراءة الرقمية</td></tr>
+                                <tr><td class="c-idx">7</td><td>الحد من الفقر بالتكنولوجيا</td><td class="c-ans cheat-output">UN</td></tr>
+                                <tr><td class="c-idx">8</td><td>3 طرق لتحسين الصحة بالدول النامية</td><td class="c-ans cheat-output">WHO</td></tr>
+                                <tr><td class="c-idx">9</td><td>سياسات التعليم العالي الرقمية</td><td class="c-ans cheat-output">UNESCO</td></tr>
+                                <tr><td class="c-idx">10</td><td>الدليل الاسترشادي الرقمي</td><td class="c-ans cheat-output">NASW</td></tr>
+                            </tbody>
+                        </table>
+                        <table class="cheat-mini-tbl">
+                            <tbody>
+                                <tr><td class="c-idx">11</td><td>فيسبوك 79% أكثر من غيره</td><td class="c-ans cheat-output">Pew Research</td></tr>
+                                <tr><td class="c-idx">12</td><td>افتعال أزمة عمداً لمصلحة مدبّرها</td><td class="c-ans cheat-output">الإدارة بالأزمات</td></tr>
+                                <tr><td class="c-idx">13</td><td>تنفيس البركان لتخفيف الغليان</td><td class="c-ans cheat-output">تنفيس الأزمة</td></tr>
+                                <tr><td class="c-idx">14</td><td>مسارات بديلة لقوى الدفع</td><td class="c-ans cheat-output">تفريغ الأزمة</td></tr>
+                                <tr><td class="c-idx">15</td><td>تأجيل ظهورها لتدميرها</td><td class="c-ans cheat-output">كبت الأزمة</td></tr>
+                                <tr><td class="c-idx">16</td><td>تعتيم إعلامي كامل</td><td class="c-ans cheat-output">إنكار الأزمة</td></tr>
+                                <tr><td class="c-idx">17</td><td>مهم وغير عاجل (الأفضل)</td><td class="c-ans cheat-output">المربع 2: الجودة</td></tr>
+                                <tr><td class="c-idx">18</td><td>عاجل وغير مهم (يضيع الوقت)</td><td class="c-ans cheat-output">المربع 3: الخداع</td></tr>
+                                <tr><td class="c-idx">19</td><td>موقف مفاجئ كإغماء الطالبة</td><td class="c-ans cheat-output">إدارة الأزمات</td></tr>
+                                <tr><td class="c-idx">20</td><td>بعد فشل العميل لاحتواء الإحباط</td><td class="c-ans cheat-output">الجلسة الطارئة</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </article>
@@ -1733,35 +1742,71 @@
             const btn = document.getElementById('png-export-btn');
             const grid = document.querySelector('.bento-grid');
             if (!grid || !btn) return;
-            const prevHtml = btn.innerHTML;
+            const prevHtml = '<i class="fas fa-download"></i> PNG';
             const wasRecall = document.body.classList.contains('recall-mode');
             const collapsedCards = [...document.querySelectorAll('.bento-card.collapsed')];
+            const isLight = document.body.classList.contains('light-mode');
+            const isPro = document.body.classList.contains('pro-mode');
+            const isContrast = document.body.classList.contains('contrast-mode');
+            const bgHex = isLight ? '#f4f7fb' : isPro ? '#0f2027' : isContrast ? '#000000' : '#0f1115';
+            const hdrHex = isLight ? '#eef2ff' : isPro ? '#162f38' : isContrast ? '#1a1a1a' : '#1b1f29';
+
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحضير...';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري...';
+            toggleHdr(false);
             try {
                 await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
                 document.body.classList.remove('recall-mode');
                 collapsedCards.forEach(c => c.classList.remove('collapsed'));
-                const bgColor = getComputedStyle(document.body).backgroundColor || '#0f1115';
+
                 const canvas = await window.html2canvas(grid, {
-                    scale: 2,
+                    scale: window.innerWidth <= 720 ? 1.5 : 2,
                     useCORS: true,
-                    backgroundColor: bgColor,
-                    logging: false
+                    backgroundColor: bgHex,
+                    logging: false,
+                    onclone: (doc) => {
+                        doc.querySelectorAll('.bento-card').forEach(card => {
+                            card.style.overflow = 'hidden';
+                            card.style.animation = 'none';
+                            card.style.boxShadow = 'none';
+                        });
+                        doc.querySelectorAll('.bento-card-header').forEach(h => {
+                            h.style.position = 'static';
+                            h.style.backdropFilter = 'none';
+                            h.style.webkitBackdropFilter = 'none';
+                            h.style.background = hdrHex;
+                        });
+                        doc.querySelectorAll('.bento-card-body').forEach(b => {
+                            b.style.display = 'block';
+                        });
+                        doc.querySelectorAll('details').forEach(d => { d.open = false; });
+                    }
                 });
-                const link = document.createElement('a');
-                link.download = 'كبسولة-الممارسة-المهنية-أفراد.png';
-                link.href = canvas.toDataURL('image/png');
-                link.click();
+
+                await new Promise((resolve, reject) => {
+                    canvas.toBlob((blob) => {
+                        if (!blob) return reject(new Error('empty blob'));
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.download = 'bsmagazone-individuals-capsule.png';
+                        link.href = url;
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        setTimeout(() => URL.revokeObjectURL(url), 4000);
+                        resolve();
+                    }, 'image/png');
+                });
             } catch (err) {
-                btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> تعذر التحميل';
-                setTimeout(() => { btn.innerHTML = prevHtml; btn.disabled = false; }, 2200);
+                console.error('PNG export failed:', err);
+                btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> جرب PDF';
+                setTimeout(() => { btn.innerHTML = prevHtml; btn.disabled = false; }, 2400);
                 return;
             } finally {
                 if (wasRecall) document.body.classList.add('recall-mode');
                 collapsedCards.forEach(c => c.classList.add('collapsed'));
             }
-            btn.innerHTML = '<i class="fas fa-check"></i> تم التحميل!';
+            btn.innerHTML = '<i class="fas fa-check"></i> تم!';
             setTimeout(() => { btn.innerHTML = prevHtml; btn.disabled = false; }, 1800);
         }
 
