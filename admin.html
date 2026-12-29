@@ -39,19 +39,54 @@
 
         body.light-mode {
             color-scheme: light;
-            --bg: #fafafa;
+            --bg: #f0f4f8;
             --surface: #ffffff;
-            --surface-2: #f4f4f5;
-            --surface-3: #e4e4e7;
-            --border: #e4e4e7;
-            --input-border: #d4d4d8;
-            --text: #09090b;
+            --surface-2: #f4f6f9;
+            --surface-3: #e2e8f0;
+            --border: rgba(15, 23, 42, 0.1);
+            --input-border: rgba(15, 23, 42, 0.18);
+            --text: #1a202c;
             --muted: #52525b;
-            --accent: #c2410c;
+            --accent: #e67e22;
+            --accent-strong: #f39c12;
+            --accent-strong-2: #e67e22;
             --success-text: #15803d;
             --danger-text: #b91c1c;
             --info-text: #1d4ed8;
             --gold-text: #a16207;
+        }
+
+        body.pro-mode {
+            color-scheme: dark;
+            --bg: #0f2027;
+            --surface: rgba(15, 32, 39, 0.96);
+            --surface-2: #17303a;
+            --surface-3: #203a43;
+            --border: rgba(255, 255, 255, 0.12);
+            --input-border: rgba(255, 255, 255, 0.22);
+            --text: #ecf0f1;
+            --muted: #9eb3bc;
+            --accent: #e67e22;
+            --accent-strong: #e67e22;
+            --accent-strong-2: #ff9f43;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            background-attachment: fixed;
+        }
+
+        body.contrast-mode {
+            color-scheme: dark;
+            --bg: #000000;
+            --surface: #111111;
+            --surface-2: #1a1a1a;
+            --surface-3: #262626;
+            --border: #444444;
+            --input-border: #666666;
+            --text: #ffffff;
+            --muted: #d4d4d8;
+            --accent: #f1c40f;
+            --accent-strong: #f1c40f;
+            --accent-strong-2: #f39c12;
+            --gold-text: #fde047;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1276,7 +1311,7 @@
                 <div class="sidebar-footer">
                     <a href="index.html" target="_blank" rel="noopener" class="btn btn-sm" title="الصفحة الرئيسية"><i class="fas fa-home"></i><span class="sf-full"> الصفحة الرئيسية</span></a>
                     <div class="sf-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:0.35rem;">
-                        <button type="button" class="btn btn-sm" onclick="toggleTheme()" title="تبديل المظهر" aria-label="تبديل المظهر"><i class="fas fa-adjust"></i><span class="sf-full"> المظهر</span></button>
+                        <button type="button" class="btn btn-sm" onclick="toggleTheme()" title="تبديل المظهر" aria-label="تبديل المظهر"><i class="fas fa-adjust"></i><span class="sf-full theme-lbl-dyn"> المظهر</span></button>
                         <button type="button" class="btn btn-sm btn-danger" onclick="logout()" title="تسجيل الخروج" aria-label="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i><span class="sf-full"> خروج</span></button>
                     </div>
                 </div>
@@ -1912,9 +1947,25 @@
             </div>`;
         }
 
+        const BZ_THEMES = ['', 'light-mode', 'pro-mode', 'contrast-mode'];
+        const BZ_THEME_LABELS = { '': 'داكن', 'light-mode': 'فاتح', 'pro-mode': 'Pro', 'contrast-mode': 'تباين' };
+
+        function applySiteTheme(name) {
+            const safe = BZ_THEMES.includes(name) ? name : '';
+            document.body.classList.remove('light-mode', 'pro-mode', 'contrast-mode');
+            if (safe) document.body.classList.add(safe);
+            try { localStorage.setItem('exam_theme', safe); } catch {}
+            document.querySelectorAll('.theme-lbl-dyn').forEach(el => {
+                el.textContent = ` ${BZ_THEME_LABELS[safe]}`;
+            });
+        }
+
         function toggleTheme() {
-            document.body.classList.toggle('light-mode');
-            localStorage.setItem('exam_theme', document.body.classList.contains('light-mode') ? 'light-mode' : '');
+            const cur = localStorage.getItem('exam_theme') || '';
+            const idx = BZ_THEMES.indexOf(cur);
+            const next = BZ_THEMES[(idx + 1) % BZ_THEMES.length];
+            applySiteTheme(next);
+            toast(`تم التبديل إلى المظهر: ${BZ_THEME_LABELS[next]}`, 'ok');
         }
 
         function togglePass(inputId, btn) {
@@ -4176,7 +4227,7 @@
         });
 
         document.addEventListener('DOMContentLoaded', async () => {
-            if (localStorage.getItem('exam_theme') === 'light-mode') document.body.classList.add('light-mode');
+            applySiteTheme(localStorage.getItem('exam_theme') || '');
             try {
                 if (localStorage.getItem('bz_sidebar_collapsed') === '1') {
                     document.getElementById('admin-shell')?.classList.add('collapsed');
