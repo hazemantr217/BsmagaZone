@@ -479,6 +479,114 @@
         .bento-card[data-c="gold"]    { --card-accent: #eab308; }
 
         /* Signature Cheat Codes Card (The ONLY glowing card for clear hierarchy!) */
+        /* Interactive Essay Trainer Components */
+        .trainer-steps {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.65rem;
+            margin-bottom: 0.85rem;
+        }
+        .trainer-step {
+            padding: 0.72rem 0.75rem;
+            border-radius: 12px;
+            border: 1px solid var(--cap-border);
+            background: var(--cap-surface-elevated);
+            font-size: 0.79rem;
+            line-height: 1.58;
+        }
+        .trainer-step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            background: color-mix(in srgb, var(--card-accent) 20%, transparent);
+            color: var(--card-accent);
+            font-weight: 800;
+            font-size: 0.76rem;
+            margin-bottom: 0.35rem;
+        }
+        .trainer-step strong { display: block; font-size: 0.82rem; margin-bottom: 0.2rem; color: var(--cap-text); }
+        .trainer-practice-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.8rem;
+            margin-bottom: 0.85rem;
+        }
+        .practice-box {
+            border: 1px solid var(--cap-border);
+            border-radius: 13px;
+            padding: 0.85rem;
+            background: var(--cap-surface-elevated);
+            font-size: 0.81rem;
+            line-height: 1.65;
+        }
+        .practice-box h4 {
+            margin: 0 0 0.38rem;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--card-accent);
+        }
+        body.light-mode .practice-box h4 { filter: brightness(0.75); }
+        .practice-req {
+            margin: 0.45rem 0 0.55rem;
+            padding: 0.45rem 0.65rem;
+            border-radius: 9px;
+            background: rgba(230, 126, 34, 0.09);
+            border-right: 3px solid var(--primary-color, #e67e22);
+            font-weight: 700;
+            font-size: 0.79rem;
+        }
+        .practice-ans {
+            border: 1px solid var(--cap-border);
+            border-radius: 10px;
+            background: var(--cap-surface);
+            overflow: hidden;
+        }
+        .practice-ans summary {
+            padding: 0.48rem 0.72rem;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 0.79rem;
+            color: #10b981;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .practice-ans summary::-webkit-details-marker { display: none; }
+        .practice-ans[open] summary { border-bottom: 1px solid var(--cap-border); }
+        .practice-ans ul {
+            margin: 0;
+            padding: 0.6rem 1.25rem 0.65rem 0.75rem;
+            font-size: 0.79rem;
+            line-height: 1.66;
+        }
+        .pitfall-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.6rem;
+        }
+        .pitfall-item {
+            padding: 0.68rem 0.78rem;
+            border-radius: 11px;
+            border: 1px solid rgba(244, 63, 94, 0.28);
+            background: rgba(244, 63, 94, 0.06);
+            font-size: 0.78rem;
+            line-height: 1.58;
+        }
+        body.light-mode .pitfall-item { background: #fff1f2; border-color: #fecdd3; }
+        .pitfall-item strong { display: block; color: #fb7185; margin-bottom: 0.2rem; font-size: 0.8rem; }
+        body.light-mode .pitfall-item strong { color: #be123c; }
+        @media (max-width: 1120px) {
+            .trainer-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .pitfall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 720px) {
+            .trainer-steps, .trainer-practice-grid, .pitfall-grid { grid-template-columns: 1fr; }
+        }
+
         .bento-card.cheat-signature {
             border: 1.5px solid rgba(234, 179, 8, 0.72);
             border-top: 3px solid #eab308;
@@ -838,7 +946,8 @@
                         <a class="nav-pill" style="--p-color:#6366f1;" href="#c10">10. التقويم</a>
                         <a class="nav-pill" style="--p-color:#eab308;" href="#c11">11. معايير ف6</a>
                         <a class="nav-pill" style="--p-color:#f43f5e;" href="#c12">12. الحالات</a>
-                        <a class="nav-pill" style="--p-color:#eab308;" href="#c13">13. شفرات الحل</a>
+                        <a class="nav-pill" style="--p-color:#14b8a6;" href="#c-essay-trainer">13. مدرّب المقالي</a>
+                        <a class="nav-pill" style="--p-color:#eab308;" href="#c13">14. شفرات الحل</a>
                     </div>
                 </div>
 
@@ -1250,12 +1359,136 @@
                 </div>
             </article>
 
+            <!-- CARD: ORIGINAL INTERACTIVE ESSAY TRAINER -->
+            <article class="bento-card full-span" id="c-essay-trainer" data-c="teal">
+                <div class="bento-card-header" onclick="toggleCard(this)">
+                    <div class="head-title-group">
+                        <span class="card-icon-chip"><i class="fas fa-graduation-cap"></i></span>
+                        <h3>13. مدرّب المقالي التفاعلي — كيف تحل أي حالة في الامتحان بنفسك</h3>
+                    </div>
+                    <div class="hdr-actions">
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="bento-card-body">
+                    <div class="sub-label">أولاً: خطة الـ 5 خطوات لحل أي حالة دون نسيان</div>
+                    <div class="trainer-steps">
+                        <div class="trainer-step"><span class="trainer-step-num">1</span><strong>اقرأ المطلوب أولاً</strong>اعرف المطلوب (مهارات، اتصال، تقويم، خطوات) قبل قراءة نص الحالة.</div>
+                        <div class="trainer-step"><span class="trainer-step-num">2</span><strong>قسّم النص لمواقف</strong>ضع شرطة بعد كل فعل أو وصف مهم واكتب فوقه الكلمة المفتاحية (ملاحظة/مقابلة/وقت...).</div>
+                        <div class="trainer-step"><span class="trainer-step-num">3</span><strong>ارصد الثغرات المفقودة</strong>اسأل: من لم يُقابل؟ هل وُضعت خطة متابعة؟ هل فهم العميل دور المؤسسة؟</div>
+                        <div class="trainer-step"><span class="trainer-step-num">4</span><strong>نظّم إجابتك في نقاط</strong>اربط دائماً: العبارة من النص + اسم المهارة أو المعيار + التحليل في سطر واحد.</div>
+                        <div class="trainer-step"><span class="trainer-step-num">5</span><strong>راجع قائمة الأمان</strong>تأكد من مطابقة العدد المطلوب (6 مجالات، 7 خطوات، 5 عناصر اتصال) مع الربط بالحالة.</div>
+                    </div>
+
+                    <div class="sub-label">ثانياً: أشهر 12 إشارة متكررة داخل نص الحالة</div>
+                    <table class="study-table">
+                        <thead><tr><th class="k-col">الإشارة داخل النص</th><th>المهارة / المفهوم / المعيار المطلوب</th></tr></thead>
+                        <tbody>
+                            <tr><td class="k-col">مذكرة أو خطاب تحويل مكتوب</td><td class="recall-target"><b>الاتصال:</b> رسالة مكتوبة رسمية من مرسل إلى مستقبل.</td></tr>
+                            <tr><td class="k-col">الاطلاع على البطاقة المدرسية أو الملف</td><td class="recall-target"><b>المقابلة:</b> إعداد مسبق وجمع بيانات أولية (وليس تسجيلاً!).</td></tr>
+                            <tr><td class="k-col">وصف المظهر (شحوب، نحافة، قضم أظافر)</td><td class="recall-target"><b>الملاحظة:</b> رصد المظهر والسلوك في وضعه الطبيعي (مهارات إدراكية).</td></tr>
+                            <tr><td class="k-col">ترحيب والحديث على انفراد في هدوء</td><td class="recall-target"><b>المقابلة:</b> قواعد البداية، الخصوصية، وتكوين علاقة مهنية آمنة.</td></tr>
+                            <tr><td class="k-col">أسئلة محددة أو تعليق أو كسر الصمت</td><td class="recall-target"><b>المقابلة:</b> توظيف أدواتها (الاستفهام، التعليقات، معالجة الصمت).</td></tr>
+                            <tr><td class="k-col">إطراق الرأس، إيماءة صامتة، دموع</td><td class="recall-target"><b>الاتصال غير الكلامي:</b> رسائل انفعالية لحظية ردّاً على الحوار.</td></tr>
+                            <tr><td class="k-col">رفض الاستدعاء فذهب إليه الأخصائي</td><td class="recall-target"><b>الاتصال:</b> مرونة المرسل في تغيير وسيلة الاتصال.</td></tr>
+                            <tr><td class="k-col">بعد اليوم الدراسي / الساعة 10 صباحاً</td><td class="recall-target"><b>إدارة الوقت:</b> تجنب مضيعات الوقت وعدم تعطيل العميل.</td></tr>
+                            <tr><td class="k-col">تدوين الوقائع أو إعداد ملخص للحالة</td><td class="recall-target"><b>التسجيل:</b> توثيق الحقائق والخطوات في سجل الحالة.</td></tr>
+                            <tr><td class="k-col">تحديد السبب الحقيقي واقتراح التعديل</td><td class="recall-target"><b>التقويم:</b> الجمع بين الحكم والتعديل والإصلاح (مهارات عقلية).</td></tr>
+                            <tr><td class="k-col">حدث مفاجئ (إغماء، انهيار، حريق)</td><td class="recall-target"><b>إدارة الأزمات:</b> قرار سريع لاحتواء الموقف وتقليل الضرر.</td></tr>
+                            <tr><td class="k-col">عدم مقابلة أحد أفراد الأسرة / غموض الهدف</td><td class="recall-target"><b>معايير التقويم:</b> يُكتب كجانب قصور في الأخصائي/المؤسسة ومقترح تطوير.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="sub-label">ثالثاً: 4 تدريبات مقالي تفاعلية (فكّر ثم اضغط لعرض نقاط الحل)</div>
+                    <div class="trainer-practice-grid">
+                        <div class="practice-box">
+                            <h4>التدريب 1: المهارات وعناصر الاتصال</h4>
+                            <p>أرسل معلم مذكرة عن طالب كثير الشرود ويثور سريعاً. راجع الأخصائي سجله، ثم رفض الطالب الاستدعاء فتوجه إليه بعد اليوم الدراسي وتحدث معه على انفراد. لاحظ شحوب وجهه وارتجاف يديه؛ أطرق الطالب باكياً فطمأنه الأخصائي ودوّن اللقاء وحدد لقاءً في العاشرة صباحاً الأسبوع المقبل.</p>
+                            <div class="practice-req">المطلوب: استخرج 5 مهارات + عناصر الاتصال الخمسة.</div>
+                            <details class="practice-ans">
+                                <summary><i class="fas fa-eye"></i> اعرض نقاط الإجابة النموذجية</summary>
+                                <ul>
+                                    <li><b>المقابلة:</b> مراجعة السجل (إعداد)، الانفراد والأسئلة والطمأنة.</li>
+                                    <li><b>الاتصال:</b> مذكرة المعلم (مكتوب)، التوجه للطالب (تغيير الوسيلة)، الإطراق والدموع (غير لفظي).</li>
+                                    <li><b>الملاحظة:</b> الشرود والغضب وشحوب الوجه وارتجاف اليدين.</li>
+                                    <li><b>التسجيل:</b> تدوين ملخص اللقاء في الملف.</li>
+                                    <li><b>إدارة الوقت:</b> بعد اليوم الدراسي + تحديد العاشرة صباحاً الأسبوع المقبل.</li>
+                                    <li><b>عناصر الاتصال (5):</b> مرسل، مستقبل، رسالة، وسيلة (مكتوبة/حوار/غير لفظي)، بيئة (مكتب خاص بعد اليوم الدراسي).</li>
+                                </ul>
+                            </details>
+                        </div>
+
+                        <div class="practice-box">
+                            <h4>التدريب 2: مجالات التقويم الستة وفوائده</h4>
+                            <p>حُوّلت طالبة متفوقة لوحدة نفسية مدرسية لكثرة شجارها وتصرفاتها الخشنة، وكانت تخشاها لظنها أنها للحالات العقلية فقط. اكتشفت الأخصائية أن والدها عاملها كذكر ثم أهملها بعد ولادة أخيها ويريد تزويجها وإيقاف تعليمها؛ أقنعت الأخصائية الأب بأهمية شهادتها، لكنها لم تقابل الأم أو الشقيق.</p>
+                            <div class="practice-req">المطلوب: طبّق مجالات التقويم الستة وفوائده الثلاث.</div>
+                            <details class="practice-ans">
+                                <summary><i class="fas fa-eye"></i> اعرض نقاط الإجابة النموذجية</summary>
+                                <ul>
+                                    <li><b>العميل:</b> قوة (تفوق وذكاء) مقابل ضعف (شجار وقضم أظافر وسوء تكيف).</li>
+                                    <li><b>الأخصائية:</b> إيجابي (تهيئة وإقناع الأب) وقصور (عدم مقابلة الأم والشقيق).</li>
+                                    <li><b>المؤسسة:</b> إيجابي (تعاون المدرسة والوحدة) وسلبي (غموض أهداف الوحدة مسبقاً).</li>
+                                    <li><b>عملية المساعدة:</b> نجاح العلاقة المهنية في كسب تعاون الطالبة والأب.</li>
+                                    <li><b>المشكلة:</b> صراع أدوار أثر على التوافق المدرسي.</li>
+                                    <li><b>خطة العلاج:</b> تعديل الأدوار بمشاركة الأسرة ومتابعة دورية.</li>
+                                    <li><b>الفوائد (3):</b> للأخصائية (تلافي القصور)، للمؤسسة (تصحيح صورتها)، للمستفيد (استمرار التفوق).</li>
+                                </ul>
+                            </details>
+                        </div>
+
+                        <div class="practice-box">
+                            <h4>التدريب 3: خطوات التقويم السبع</h4>
+                            <p>تدرس أخصائية حالة طالبة متكررة الرسوب رغم ذكائها. اكتفت بمقابلة الطالبة والمعلمات والاطلاع على البطاقة المدرسية، فتبيّن تمييز الأسرة لشقيقتها الكبرى وتهديد الأب بتحويل مسارها، ولم تقابل الأخصائية الوالدين حتى الآن.</p>
+                            <div class="practice-req">المطلوب: اذكر الخطوات السبع لتقويم دراسة هذه الحالة.</div>
+                            <details class="practice-ans">
+                                <summary><i class="fas fa-eye"></i> اعرض نقاط الإجابة النموذجية</summary>
+                                <ul>
+                                    <li><b>1. الهدف:</b> التأكد من كفاية ودقة بيانات الدراسة.</li>
+                                    <li><b>2. المعايير:</b> كفاية المعلومات وتعدد مصادرها وانتظام التفاعل.</li>
+                                    <li><b>3. الوسائل:</b> تدريج من 3 إلى 5 مستويات (ضعيف ← ممتاز).</li>
+                                    <li><b>4. جمع البيانات:</b> الملاحظة والمقابلة التقويمية ومراجعة السجلات.</li>
+                                    <li><b>5. التفريغ والتحليل:</b> جداول تكرارية لبيان الاكتمال والترابط.</li>
+                                    <li><b>6. النتائج:</b> إيجابية (تعدد المصادر المدرسية) وسلبية (غياب مقابلة الوالدين).</li>
+                                    <li><b>7. المقترحات:</b> مقابلة الأب والأم والشقيقة ووضع خطة أسرية.</li>
+                                </ul>
+                            </details>
+                        </div>
+
+                        <div class="practice-box">
+                            <h4>التدريب 4: المهارات الأساسية الثلاث والقصور</h4>
+                            <p>تعاني طالبة من أرق وتدخين وكذب بعد اكتشافها سراً أسرياً صادماً. استقبلتها الأخصائية بترحيب ولاحظت قضم أظافرها، وربطت الأرق بفقدان الأمان وحاولت طمأنتها، لكنها لم تتواصل مع الوالدين أو المعلم الوحيد الذي تثق به ولم تضع خطة لعلاج التدخين.</p>
+                            <div class="practice-req">المطلوب: صنّف الأداء (إدراكية/عقلية/تأثيرية) وحدد القصور وعلاجه.</div>
+                            <details class="practice-ans">
+                                <summary><i class="fas fa-eye"></i> اعرض نقاط الإجابة النموذجية</summary>
+                                <ul>
+                                    <li><b>إدراكية:</b> ملاحظة التوتر وقضم الأظافر وفهم المشاعر الخفية.</li>
+                                    <li><b>عقلية:</b> ربط الأعراض (أرق وانحراف) بالسبب الجذري (صدمة وفقدان قيم).</li>
+                                    <li><b>تأثيرية:</b> الترحيب وتكوين الثقة ودعم تقدير الطالبة لذاتها.</li>
+                                    <li><b>القصور:</b> إغفال الوالدين والمعلم الموثوق وغياب خطة لعلاج التدخين والكذب.</li>
+                                    <li><b>العلاج:</b> التدرج في <b>مراحل تعلم المهارة السبع</b> مع الالتزام بالإشراف حتى المرحلة السادسة.</li>
+                                </ul>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="sub-label">رابعاً: 6 أخطاء شائعة تضيع درجات المقالي — تجنبها!</div>
+                    <div class="pitfall-grid">
+                        <div class="pitfall-item"><strong>1. التعريف النظري بلا ربط</strong>لا تكتفِ بالتعريف؛ ألحق كل عنصر بجملة حقيقية من نص الحالة.</div>
+                        <div class="pitfall-item"><strong>2. خلط الملاحظة بالاتصال</strong>المظهر الدائم أو قضم الأظافر = <b>ملاحظة</b>؛ الإطراق والدموع رداً على سؤال = <b>اتصال غير كلامي</b>.</div>
+                        <div class="pitfall-item"><strong>3. قراءة الملف ليست تسجيلاً</strong>الاطلاع على الملف قبل اللقاء = <b>مهارة المقابلة</b>؛ التدوين والكتابة = <b>مهارة التسجيل</b>.</div>
+                        <div class="pitfall-item"><strong>4. التقييم بدون تقويم</strong>لا تتوقف عند رصد العيب؛ أضف التعديل أو المقترح العلاجي.</div>
+                        <div class="pitfall-item"><strong>5. السرد الإنشائي المتصل</strong>استخدم نقاطاً مرقمة أو جداول مختصرة ليسهل على المصحح رصد الدرجات.</div>
+                        <div class="pitfall-item"><strong>6. تجاهل «غير المذكور»</strong>أكبر قصور في الحالات غالباً هو عدم مقابلة باقي أفراد الأسرة أو غياب خطة المتابعة.</div>
+                    </div>
+                </div>
+            </article>
+
             <!-- CARD 13: SIGNATURE GLOWING GOLD CHEAT CODES -->
             <article class="bento-card full-span cheat-signature" id="c13" data-c="gold">
                 <div class="bento-card-header" onclick="toggleCard(this)">
                     <div class="head-title-group">
                         <span class="card-icon-chip"><i class="fas fa-key"></i></span>
-                        <h3>13. شفرات (مفاتيح) حل الامتحان في ثوانٍ معدودة</h3>
+                        <h3>14. شفرات (مفاتيح) حل الامتحان في ثوانٍ معدودة</h3>
                     </div>
                     <div class="hdr-actions">
                         <i class="fas fa-chevron-down toggle-icon"></i>
