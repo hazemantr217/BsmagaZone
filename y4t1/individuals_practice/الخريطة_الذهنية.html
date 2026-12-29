@@ -172,36 +172,62 @@
             color: var(--primary-color, #e67e22);
         }
 
-        .header-collapsible {
-            overflow: hidden;
-            max-height: 520px;
-            opacity: 1;
-            transition: max-height 0.28s ease, opacity 0.2s ease;
+        /* Always-Visible Search & Chapters Strip */
+        .hdr-always-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 0.38rem;
+            padding-top: 0.32rem;
+            border-top: 1px solid var(--cap-border);
         }
-        .header-collapsible.collapsed { max-height: 0; opacity: 0; }
-
-        .cap-search-wrap { max-width: 520px; margin: 0.15rem auto 0.5rem; position: relative; }
+        .cap-search-wrap {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            position: relative;
+        }
         .cap-search-wrap i {
             position: absolute;
-            right: 14px;
+            right: 12px;
             top: 50%;
             transform: translateY(-50%);
             color: var(--cap-muted);
-            font-size: 0.84rem;
+            font-size: 0.8rem;
         }
         .cap-search-input {
             width: 100%;
-            min-height: 40px;
-            border-radius: 12px;
+            min-height: 36px;
+            border-radius: 10px;
             border: 1px solid var(--cap-border);
             background: var(--cap-surface-elevated);
             color: var(--cap-text);
             font-family: inherit;
-            font-size: 0.86rem;
-            padding: 0.45rem 2.3rem 0.45rem 0.9rem;
+            font-size: 0.82rem;
+            padding: 0.35rem 2.1rem 0.35rem 0.75rem;
             outline: none;
         }
         .cap-search-input:focus { border-color: var(--primary-color, #e67e22); }
+
+        /* Smooth Lightweight GPU-Friendly Settings Drawer (Zero lag on weak phones!) */
+        .header-collapsible {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+            will-change: grid-template-rows, opacity;
+        }
+        .header-collapsible.open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+        .header-collapsible-inner {
+            overflow: hidden;
+        }
+        .export-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.38rem;
+        }
 
         /* Clean Tonal Nav Pills (Single swipeable strip on mobile!) */
         .nav-grid-container {
@@ -532,53 +558,59 @@
         .practice-req {
             margin: 0.45rem 0 0.55rem;
             padding: 0.45rem 0.65rem;
-            border-radius: 9px;
-            background: rgba(230, 126, 34, 0.09);
-            border-right: 3px solid var(--primary-color, #e67e22);
+            border-radius: 8px;
+            background: var(--cap-surface);
+            border: 1px solid var(--cap-border);
+            border-right: 3px solid var(--card-accent);
             font-weight: 700;
-            font-size: 0.79rem;
+            font-size: 0.78rem;
+            color: var(--cap-text);
         }
         .practice-ans {
             border: 1px solid var(--cap-border);
-            border-radius: 10px;
+            border-radius: 9px;
             background: var(--cap-surface);
             overflow: hidden;
         }
         .practice-ans summary {
-            padding: 0.48rem 0.72rem;
+            padding: 0.45rem 0.7rem;
             cursor: pointer;
-            font-weight: 800;
-            font-size: 0.79rem;
-            color: #10b981;
+            font-weight: 700;
+            font-size: 0.78rem;
+            color: var(--cap-text);
             list-style: none;
             display: flex;
             align-items: center;
             gap: 0.4rem;
+            transition: background 0.15s ease;
         }
+        .practice-ans summary:hover { background: var(--cap-surface-elevated); }
+        .practice-ans summary i { color: var(--card-accent); }
         .practice-ans summary::-webkit-details-marker { display: none; }
         .practice-ans[open] summary { border-bottom: 1px solid var(--cap-border); }
         .practice-ans ul {
             margin: 0;
-            padding: 0.6rem 1.25rem 0.65rem 0.75rem;
-            font-size: 0.79rem;
-            line-height: 1.66;
+            padding: 0.55rem 1.2rem 0.6rem 0.7rem;
+            font-size: 0.78rem;
+            line-height: 1.65;
+            color: var(--cap-text);
         }
         .pitfall-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 0.6rem;
+            gap: 0.55rem;
         }
         .pitfall-item {
-            padding: 0.68rem 0.78rem;
-            border-radius: 11px;
-            border: 1px solid rgba(244, 63, 94, 0.28);
-            background: rgba(244, 63, 94, 0.06);
-            font-size: 0.78rem;
-            line-height: 1.58;
+            padding: 0.62rem 0.72rem;
+            border-radius: 10px;
+            border: 1px solid var(--cap-border);
+            border-right: 3px solid #f59e0b;
+            background: var(--cap-surface-elevated);
+            font-size: 0.77rem;
+            line-height: 1.56;
+            color: var(--cap-muted);
         }
-        body.light-mode .pitfall-item { background: #fff1f2; border-color: #fecdd3; }
-        .pitfall-item strong { display: block; color: #fb7185; margin-bottom: 0.2rem; font-size: 0.8rem; }
-        body.light-mode .pitfall-item strong { color: #be123c; }
+        .pitfall-item strong { display: block; color: var(--cap-text); margin-bottom: 0.18rem; font-size: 0.79rem; }
         @media (max-width: 1120px) {
             .trainer-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .pitfall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -768,49 +800,52 @@
             color: var(--cap-muted);
         }
 
-        /* Gold Cheat Codes Grid */
+        /* Compact Gold Cheat Codes Grid (Half the height, 2x faster scan!) */
         .cheat-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.6rem;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.42rem;
         }
         .cheat-item {
             display: flex;
-            align-items: center;
+            flex-direction: column;
+            align-items: flex-start;
             justify-content: space-between;
-            gap: 0.65rem;
-            padding: 0.62rem 0.85rem;
-            border-radius: 11px;
-            background: rgba(234, 179, 8, 0.06);
-            border: 1px solid rgba(234, 179, 8, 0.24);
-            font-size: 0.83rem;
+            gap: 0.28rem;
+            padding: 0.46rem 0.6rem;
+            border-radius: 9px;
+            background: rgba(234, 179, 8, 0.05);
+            border: 1px solid rgba(234, 179, 8, 0.22);
+            font-size: 0.75rem;
+            line-height: 1.45;
         }
-        body.light-mode .cheat-item { background: #fefce8; border-color: rgba(202, 138, 4, 0.28); }
-        .cheat-left { display: flex; align-items: center; gap: 0.55rem; font-weight: 600; }
+        body.light-mode .cheat-item { background: #fefce8; border-color: rgba(202, 138, 4, 0.25); }
+        .cheat-left { display: flex; align-items: flex-start; gap: 0.38rem; font-weight: 600; color: var(--cap-text); }
         .cheat-num {
-            width: 24px;
-            height: 24px;
-            border-radius: 8px;
+            min-width: 19px;
+            height: 19px;
+            border-radius: 6px;
             background: rgba(234, 179, 8, 0.2);
             color: #facc15;
-            font-size: 0.74rem;
+            font-size: 0.66rem;
             font-weight: 800;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            margin-top: 2px;
         }
         body.light-mode .cheat-num { background: #fef08a; color: #854d0e; }
         .cheat-output {
-            background: rgba(234, 179, 8, 0.16);
+            background: rgba(234, 179, 8, 0.14);
             color: #fde047;
-            border: 1px solid rgba(234, 179, 8, 0.38);
+            border: 1px solid rgba(234, 179, 8, 0.34);
             font-weight: 800;
-            padding: 0.2rem 0.62rem;
-            border-radius: 999px;
-            font-size: 0.76rem;
-            white-space: nowrap;
-            flex-shrink: 0;
+            padding: 0.12rem 0.48rem;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            align-self: flex-start;
+            white-space: normal;
         }
         body.light-mode .cheat-output { color: #854d0e; background: #fef08a; border-color: #eab308; }
 
@@ -834,6 +869,7 @@
             .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .bento-card.span-2 { grid-column: span 2; }
             .cases-grid { grid-template-columns: 1fr; }
+            .cheat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 720px) {
             #smart-header { padding: 0.5rem 0.7rem; }
@@ -924,49 +960,49 @@
                 </button>
             </div>
 
-            <div id="header-collapsible" class="header-collapsible">
+            <!-- Always-visible Search + Chapters Strip -->
+            <div class="hdr-always-bar">
                 <div class="cap-search-wrap">
                     <i class="fas fa-search"></i>
-                    <input type="search" class="cap-search-input" placeholder="ابحث في الكبسولة (مثال: الأزمة، المشورة، NASW، عفاف، المعايير)..." oninput="filterCapsule(this.value)">
+                    <input type="search" class="cap-search-input" placeholder="ابحث في الكبسولة (الأزمة، المشورة، NASW، عفاف، المعايير)..." oninput="filterCapsule(this.value)">
                 </div>
-
-                <!-- Zone 1: Chapters Strip -->
-                <div class="panel-zone">
-                    <div class="panel-zone-title"><i class="fas fa-layer-group"></i> الكبسولات والفصول</div>
-                    <div class="nav-grid-container">
-                        <a class="nav-pill" style="--p-color:#10b981;" href="#c1">1. الممارسة</a>
-                        <a class="nav-pill" style="--p-color:#f43f5e;" href="#c2">2. النماذج</a>
-                        <a class="nav-pill" style="--p-color:#06b6d4;" href="#c3">3. المهارة</a>
-                        <a class="nav-pill" style="--p-color:#f59e0b;" href="#c4">4. المقابلة والاتصال</a>
-                        <a class="nav-pill" style="--p-color:#8b5cf6;" href="#c5">5. التكنولوجيا</a>
-                        <a class="nav-pill" style="--p-color:#0ea5e9;" href="#c6">6. المنظمات</a>
-                        <a class="nav-pill" style="--p-color:#f97316;" href="#c7">7. إدارة الأزمات</a>
-                        <a class="nav-pill" style="--p-color:#ec4899;" href="#c8">8. ص149</a>
-                        <a class="nav-pill" style="--p-color:#14b8a6;" href="#c9">9. إدارة الوقت</a>
-                        <a class="nav-pill" style="--p-color:#6366f1;" href="#c10">10. التقويم</a>
-                        <a class="nav-pill" style="--p-color:#eab308;" href="#c11">11. معايير ف6</a>
-                        <a class="nav-pill" style="--p-color:#f43f5e;" href="#c12">12. الحالات</a>
-                        <a class="nav-pill" style="--p-color:#14b8a6;" href="#c-essay-trainer">13. مدرّب المقالي</a>
-                        <a class="nav-pill" style="--p-color:#eab308;" href="#c13">14. شفرات الحل</a>
-                    </div>
+                <div class="nav-grid-container">
+                    <a class="nav-pill" style="--p-color:#10b981;" href="#c1">1. الممارسة</a>
+                    <a class="nav-pill" style="--p-color:#f43f5e;" href="#c2">2. النماذج</a>
+                    <a class="nav-pill" style="--p-color:#06b6d4;" href="#c3">3. المهارة</a>
+                    <a class="nav-pill" style="--p-color:#f59e0b;" href="#c4">4. المقابلة والاتصال</a>
+                    <a class="nav-pill" style="--p-color:#8b5cf6;" href="#c5">5. التكنولوجيا</a>
+                    <a class="nav-pill" style="--p-color:#0ea5e9;" href="#c6">6. المنظمات</a>
+                    <a class="nav-pill" style="--p-color:#f97316;" href="#c7">7. إدارة الأزمات</a>
+                    <a class="nav-pill" style="--p-color:#ec4899;" href="#c8">8. ص149</a>
+                    <a class="nav-pill" style="--p-color:#14b8a6;" href="#c9">9. إدارة الوقت</a>
+                    <a class="nav-pill" style="--p-color:#6366f1;" href="#c10">10. التقويم</a>
+                    <a class="nav-pill" style="--p-color:#eab308;" href="#c11">11. معايير ف6</a>
+                    <a class="nav-pill" style="--p-color:#f43f5e;" href="#c12">12. الحالات</a>
+                    <a class="nav-pill" style="--p-color:#14b8a6;" href="#c-essay-trainer">13. مدرّب المقالي</a>
+                    <a class="nav-pill" style="--p-color:#eab308;" href="#c13">14. شفرات الحل</a>
                 </div>
+            </div>
 
-                <!-- Zone 2: Isolated Settings & Export -->
-                <div class="panel-zone">
-                    <div class="panel-zone-title"><i class="fas fa-cog"></i> الإعدادات والتحميل والمظهر</div>
-                    <div class="header-controls-row">
-                        <div class="ctrl-group">
-                            <button type="button" class="ctrl-btn" id="expand-toggle-btn" onclick="toggleAllCards()"><i class="fas fa-compress-alt"></i> طي الكل</button>
-                            <button type="button" class="ctrl-btn recall-pill" id="recall-btn" onclick="toggleRecallMode()"><i class="fas fa-eye-slash"></i> اختبر نفسك</button>
-                            <span class="ctrl-divider" aria-hidden="true"></span>
-                            <button type="button" class="ctrl-btn" id="png-export-btn" onclick="downloadCapsulePng()"><i class="fas fa-image"></i> تحميل PNG</button>
-                            <button type="button" class="ctrl-btn" onclick="window.print()"><i class="fas fa-print"></i> PDF</button>
-                        </div>
-                        <div class="theme-pills" role="group" aria-label="اختيار المظهر">
-                            <button type="button" class="theme-dot-btn" data-theme="" onclick="setTheme('')" title="داكن" aria-label="المظهر الداكن"><i class="fas fa-moon"></i></button>
-                            <button type="button" class="theme-dot-btn" data-theme="light-mode" onclick="setTheme('light-mode')" title="فاتح" aria-label="المظهر الفاتح"><i class="fas fa-sun"></i></button>
-                            <button type="button" class="theme-dot-btn" data-theme="pro-mode" onclick="setTheme('pro-mode')" title="Pro" aria-label="المظهر الاحترافي"><i class="fas fa-gem"></i></button>
-                            <button type="button" class="theme-dot-btn" data-theme="contrast-mode" onclick="setTheme('contrast-mode')" title="تباين عالي" aria-label="مظهر التباين العالي"><i class="fas fa-adjust"></i></button>
+            <!-- Smooth Collapsible Settings Drawer ONLY -->
+            <div id="header-collapsible" class="header-collapsible">
+                <div class="header-collapsible-inner">
+                    <div class="panel-zone">
+                        <div class="header-controls-row">
+                            <div class="ctrl-group">
+                                <button type="button" class="ctrl-btn" id="expand-toggle-btn" onclick="toggleAllCards()"><i class="fas fa-compress-alt"></i> طي الكل</button>
+                                <button type="button" class="ctrl-btn recall-pill" id="recall-btn" onclick="toggleRecallMode()"><i class="fas fa-eye-slash"></i> اختبر نفسك</button>
+                            </div>
+                            <div class="export-pair">
+                                <button type="button" class="ctrl-btn" id="png-export-btn" onclick="downloadCapsulePng()"><i class="fas fa-download"></i> PNG</button>
+                                <button type="button" class="ctrl-btn" onclick="window.print()"><i class="fas fa-download"></i> PDF</button>
+                            </div>
+                            <div class="theme-pills" role="group" aria-label="اختيار المظهر">
+                                <button type="button" class="theme-dot-btn" data-theme="" onclick="setTheme('')" title="داكن" aria-label="المظهر الداكن"><i class="fas fa-moon"></i></button>
+                                <button type="button" class="theme-dot-btn" data-theme="light-mode" onclick="setTheme('light-mode')" title="فاتح" aria-label="المظهر الفاتح"><i class="fas fa-sun"></i></button>
+                                <button type="button" class="theme-dot-btn" data-theme="pro-mode" onclick="setTheme('pro-mode')" title="Pro" aria-label="المظهر الاحترافي"><i class="fas fa-gem"></i></button>
+                                <button type="button" class="theme-dot-btn" data-theme="contrast-mode" onclick="setTheme('contrast-mode')" title="تباين عالي" aria-label="مظهر التباين العالي"><i class="fas fa-adjust"></i></button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1527,8 +1563,7 @@
         const MASTERY_KEY = 'bz_mastery_y4t1_individuals_practice';
         const TOTAL_CARDS = 13;
         const themes = ['', 'light-mode', 'pro-mode', 'contrast-mode'];
-        let headerExpanded = true;
-
+        
         function setTheme(name) {
             const safe = themes.includes(name) ? name : '';
             document.body.classList.remove('light-mode', 'pro-mode', 'contrast-mode');
@@ -1544,16 +1579,17 @@
             const area = document.getElementById('content-area');
             if (hdr && area) area.style.paddingTop = (hdr.offsetHeight + 18) + 'px';
         }
+        let headerExpanded = false;
         let allExpanded = true;
         function toggleHdr(force) {
             const col = document.getElementById('header-collapsible');
             const btn = document.getElementById('header-toggle-btn');
             headerExpanded = typeof force === 'boolean' ? force : !headerExpanded;
-            col?.classList.toggle('collapsed', !headerExpanded);
+            col?.classList.toggle('open', headerExpanded);
             btn?.classList.toggle('open', headerExpanded);
             btn?.setAttribute('aria-expanded', String(headerExpanded));
             syncPadding();
-            setTimeout(syncPadding, 300);
+            setTimeout(syncPadding, 240);
         }
 
         function loadScriptOnce(src) {
