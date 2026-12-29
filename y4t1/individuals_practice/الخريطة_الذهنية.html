@@ -1842,62 +1842,88 @@
             if (!grid || !btn) return;
             const prevHtml = '<i class="fas fa-file-pdf"></i> تحميل PDF';
             const wasRecall = document.body.classList.contains('recall-mode');
-            const collapsedCards = [...document.querySelectorAll('.bento-card.collapsed')];
+            const cards = [...document.querySelectorAll('.bento-card')];
+            const collapsedCards = cards.filter(c => c.classList.contains('collapsed'));
             const isLight = document.body.classList.contains('light-mode');
             const isPro = document.body.classList.contains('pro-mode');
             const isContrast = document.body.classList.contains('contrast-mode');
             const bgHex = isLight ? '#f4f7fb' : isPro ? '#0f2027' : isContrast ? '#000000' : '#0f1115';
 
-            // Add temporary branded banner at top of captured area so shared PDFs show BsmagaZone!
+            // Capture each block separately so we NEVER hit the browser 16,384px canvas limit!
             const brandBar = document.createElement('div');
-            brandBar.style.cssText = 'grid-column:1 / -1;text-align:center;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#e67e22,#f59e0b);color:#1a1200;font-weight:800;font-size:15px;line-height:1.6;margin-bottom:6px;';
+            brandBar.style.cssText = 'grid-column:1 / -1;text-align:center;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#e67e22,#f59e0b);color:#1a1200;font-weight:800;font-size:15px;line-height:1.6;margin:0;';
             brandBar.textContent = 'بصمجة زون (BsmagaZone) — مادة الممارسة المهنية لطريقة العمل مع الأفراد | الفرقة الرابعة — الترم الأول';
             grid.insertBefore(brandBar, grid.firstChild);
 
             const hdrs = [...document.querySelectorAll('.bento-card-header')];
             const prevPos = hdrs.map(h => h.style.position);
+            const prevH = cards.map(c => c.style.height);
+
+            const captureItems = [
+                brandBar,
+                document.querySelector('.cap-hero'),
+                ...cards
+            ].filter(Boolean);
 
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري تجهيز الـ PDF...';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> تجهيز المكتبة...';
             toggleHdr(false);
+
             try {
                 await Promise.all([
                     loadScriptOnce('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js', 'htmlToImage'),
                     loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'jspdf')
                 ]);
                 if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
                 document.body.classList.remove('recall-mode');
                 collapsedCards.forEach(c => c.classList.remove('collapsed'));
                 hdrs.forEach(h => { h.style.position = 'static'; });
-
-                const w = Math.ceil(grid.getBoundingClientRect().width);
-                const h = Math.ceil(grid.scrollHeight);
-                const imgData = await window.htmlToImage.toPng(grid, {
-                    width: w,
-                    height: h,
-                    backgroundColor: bgHex,
-                    pixelRatio: window.innerWidth <= 720 ? 1.5 : 2,
-                    style: { margin: '0', maxWidth: 'none' },
-                    cacheBust: false,
-                    filter: (node) => node.tagName !== 'SCRIPT'
-                });
+                cards.forEach(c => { c.style.height = 'auto'; });
 
                 const { jsPDF } = window.jspdf;
-                // Single seamless continuous PDF page — zero ugly cuts across cards!
-                const pdfW = 210; // A4 width in mm
-                const margin = 4;
-                const imgW = pdfW - margin * 2;
-                const imgH = (h * imgW) / w;
-                const pdfH = Math.ceil(imgH + margin * 2);
+                const pdfW = 210; // A4 width (mm)
+                const margin = 5;
+                const gapMm = 4;
+                const contentW = pdfW - margin * 2;
+                const rendered = [];
+                let totalH = margin;
+
+                for (let i = 0; i < captureItems.length; i++) {
+                    const el = captureItems[i];
+                    btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> جاري ${i + 1} / ${captureItems.length}`;
+                    const elW = Math.max(1, Math.ceil(el.getBoundingClientRect().width));
+                    const elH = Math.max(1, Math.ceil(el.scrollHeight));
+                    const imgData = await window.htmlToImage.toPng(el, {
+                        width: elW,
+                        height: elH,
+                        backgroundColor: bgHex,
+                        pixelRatio: elH > 2200 ? 1.25 : 1.75,
+                        style: { margin: '0', height: 'auto', maxWidth: 'none' },
+                        cacheBust: false,
+                        filter: (node) => node.tagName !== 'SCRIPT'
+                    });
+                    const drawH = (elH * contentW) / elW;
+                    rendered.push({ imgData, drawH });
+                    totalH += drawH + gapMm;
+                }
+                totalH += margin;
+
+                // Build single continuous PDF — ZERO truncation, ZERO split cards!
                 const pdf = new jsPDF({
                     orientation: 'p',
                     unit: 'mm',
-                    format: [pdfW, pdfH],
+                    format: [pdfW, Math.ceil(totalH)],
                     compress: true
                 });
                 pdf.setFillColor(bgHex);
-                pdf.rect(0, 0, pdfW, pdfH, 'F');
-                pdf.addImage(imgData, 'PNG', margin, margin, imgW, imgH, undefined, 'FAST');
+                pdf.rect(0, 0, pdfW, Math.ceil(totalH), 'F');
+
+                let y = margin;
+                for (const r of rendered) {
+                    pdf.addImage(r.imgData, 'PNG', margin, y, contentW, r.drawH, undefined, 'FAST');
+                    y += r.drawH + gapMm;
+                }
                 pdf.save('بصمجة-زون-الأفراد-الفرقة-الرابعة.pdf');
             } catch (err) {
                 console.error('PDF export failed:', err);
@@ -1908,11 +1934,12 @@
             } finally {
                 brandBar.remove();
                 hdrs.forEach((h, i) => { h.style.position = prevPos[i] || ''; });
+                cards.forEach((c, i) => { c.style.height = prevH[i] || ''; });
                 if (wasRecall) document.body.classList.add('recall-mode');
                 collapsedCards.forEach(c => c.classList.add('collapsed'));
             }
-            btn.innerHTML = '<i class="fas fa-check"></i> تم تحميل PDF!';
-            setTimeout(() => { btn.innerHTML = prevHtml; btn.disabled = false; }, 1800);
+            btn.innerHTML = '<i class="fas fa-check"></i> تم تحميل PDF كامل!';
+            setTimeout(() => { btn.innerHTML = prevHtml; btn.disabled = false; }, 2200);
         }
 
         function toggleCard(hdr) {
