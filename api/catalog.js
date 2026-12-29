@@ -13,7 +13,7 @@ export default async function handler(req, res) {
 
   try {
     const sql = neon(dbUrl);
-    const [terms, subjects, settingsRows] = await Promise.all([
+    const [terms, subjects, examsRows, settingsRows] = await Promise.all([
       sql`
         SELECT id, slug, year_number, term_number, title_ar, short_label_ar, is_archived, is_default, sort_order
         FROM academic_terms
@@ -39,16 +39,42 @@ export default async function handler(req, res) {
         ORDER BY s.sort_order ASC, s.id ASC
       `,
       sql`
+        SELECT
+          e.id,
+          e.subject_id,
+          e.exam_number,
+          e.title_ar,
+          e.duration_seconds,
+          COUNT(q.id)::int AS question_count,
+          COUNT(q.id) FILTER (WHERE q.question_type = 'tf')::int AS tf_count,
+          COUNT(q.id) FILTER (WHERE q.question_type = 'mcq')::int AS mcq_count,
+          COUNT(q.id) FILTER (WHERE q.question_type = 'essay')::int AS essay_count
+        FROM exams e
+        LEFT JOIN questions q ON q.exam_id = e.id
+        WHERE e.is_published = true
+        GROUP BY e.id
+        ORDER BY e.exam_number ASC, e.id ASC
+      `,
+      sql`
         SELECT setting_key, setting_value
         FROM site_settings
         WHERE setting_key IN ('announcement', 'welcome_popup')
       `.catch(() => [])
     ]);
 
+    const examsBySubject = new Map();
+    for (const ex of examsRows) {
+      if (!examsBySubject.has(ex.subject_id)) examsBySubject.set(ex.subject_id, []);
+      examsBySubject.get(ex.subject_id).push(ex);
+    }
+
     const byTerm = new Map();
     for (const s of subjects) {
       if (!byTerm.has(s.term_id)) byTerm.set(s.term_id, []);
-      byTerm.get(s.term_id).push(s);
+      byTerm.get(s.term_id).push({
+        ...s,
+        exams: examsBySubject.get(s.id) || []
+      });
     }
 
     const payload = terms.map((t) => ({

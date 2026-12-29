@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختر الامتحان — بصمجة زون</title>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N4C1HT27G2"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-N4C1HT27G2');
+    </script>
+    <link rel="icon" type="image/svg+xml" href="shared/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link rel="stylesheet" href="shared/styles.css?v=4">
+    <style>
+        .brand-home-link {
+            color: inherit;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            transition: opacity 0.15s ease;
+        }
+        .brand-home-link:hover { opacity: 0.85; }
+        .hub-top-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .hub-top-actions .back-to-home { margin-bottom: 0; }
+        .exam-selection {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+        .hub-item-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+            padding: 1.2rem 1.35rem;
+            border-radius: 18px;
+            background: var(--glass-bg, rgba(255, 255, 255, 0.05));
+            border: 1.5px solid var(--border-color, rgba(255, 255, 255, 0.14));
+            text-decoration: none;
+            color: var(--text-color, #f8fafc);
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        }
+        .hub-item-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary-color, #f97316);
+        }
+        .hub-item-card.capsule-card {
+            border-color: rgba(234, 179, 8, 0.55);
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.12), rgba(255, 255, 255, 0.04));
+        }
+        .hub-item-card.coming-soon {
+            opacity: 0.65;
+            cursor: default;
+        }
+        .hub-item-card.coming-soon:hover { transform: none; border-color: var(--border-color, rgba(255, 255, 255, 0.14)); }
+        .hub-item-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(249, 115, 22, 0.16);
+            color: #fb923c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+        .hub-item-card.capsule-card .hub-item-icon {
+            background: rgba(234, 179, 8, 0.2);
+            color: #facc15;
+        }
+        .hub-item-body { flex: 1; min-width: 0; text-align: right; }
+        .hub-item-title { font-size: 1.08rem; font-weight: 800; margin-bottom: 0.2rem; }
+        .hub-item-meta { font-size: 0.84rem; opacity: 0.82; line-height: 1.5; }
+        .hub-item-arrow { font-size: 1rem; opacity: 0.7; flex-shrink: 0; }
+        .hub-theme-btn {
+            min-width: 42px;
+            min-height: 42px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color, rgba(255, 255, 255, 0.18));
+            background: var(--glass-bg, rgba(255, 255, 255, 0.06));
+            color: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        body.light-mode .hub-item-card {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: rgba(15, 23, 42, 0.12);
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+        }
+        body.light-mode .hub-item-card.capsule-card {
+            background: linear-gradient(135deg, #fefce8, #ffffff);
+            border-color: rgba(202, 138, 4, 0.45);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loading-screen">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <h2>جاري تحميل المادة...</h2>
+            <p>تجهيز الكبسولة والامتحانات</p>
+        </div>
+    </div>
+
+    <div class="bg-animation">
+        <div class="shape circle shape-1"></div>
+        <div class="shape square shape-2"></div>
+        <div class="shape circle shape-3"></div>
+        <div class="shape square shape-4"></div>
+    </div>
+
+    <div id="landing-page" style="display:flex;">
+        <div class="landing-container" style="max-width:760px;width:100%;">
+            <div class="hub-top-actions">
+                <a href="index.html" class="back-to-home"><i class="fas fa-arrow-right"></i> العودة للرئيسية</a>
+                <button type="button" class="hub-theme-btn" onclick="toggleHubTheme()" aria-label="تبديل المظهر" title="تبديل المظهر">
+                    <i class="fas fa-adjust"></i>
+                </button>
+            </div>
+
+            <div class="landing-header" style="margin-bottom:1.5rem;">
+                <h2 style="font-size:1.05rem;font-weight:700;opacity:0.88;margin-bottom:0.45rem;">
+                    <a href="index.html" class="brand-home-link" title="العودة للصفحة الرئيسية">
+                        <i class="fas fa-graduation-cap"></i> منصة الامتحانات
+                    </a>
+                </h2>
+                <h1 id="sub-title" style="font-size:1.65rem;">جاري التحميل...</h1>
+                <p id="sub-term" class="subtitle"></p>
+            </div>
+
+            <div id="hub-items" class="exam-selection"></div>
+
+            <footer style="text-align:center;margin-top:2.2rem;opacity:0.75;font-size:0.84rem;">
+                Created by Hazem Anter
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        function esc(v) {
+            return String(v ?? '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function toggleHubTheme() {
+            document.body.classList.toggle('light-mode');
+            try { localStorage.setItem('exam_theme', document.body.classList.contains('light-mode') ? 'light-mode' : ''); } catch {}
+        }
+        function safeUrl(u) {
+            const s = String(u || '').trim();
+            if (!s) return '';
+            if (/^https?:\/\//i.test(s)) return s;
+            if (/^(javascript|data|vbscript):/i.test(s)) return '';
+            return s;
+        }
+        if (localStorage.getItem('exam_theme') === 'light-mode') {
+            document.body.classList.add('light-mode');
+        }
+
+        (async () => {
+            const params = new URLSearchParams(window.location.search);
+            const termSlug = params.get('term') || '';
+            const subSlug = params.get('subject') || '';
+            const box = document.getElementById('hub-items');
+            try {
+                const res = await fetch('/api/catalog');
+                if (!res.ok) throw new Error('تعذر تحميل بيانات المادة.');
+                const data = await res.json();
+                let foundTerm = null;
+                let foundSub = null;
+                for (const t of (data.terms || [])) {
+                    if (termSlug && t.slug !== termSlug) continue;
+                    const s = (t.subjects || []).find(x => x.slug === subSlug);
+                    if (s) { foundTerm = t; foundSub = s; break; }
+                }
+                if (!foundSub) {
+                    document.getElementById('sub-title').textContent = 'المادة غير موجودة';
+                    box.innerHTML = `<div class="hub-item-card coming-soon"><div class="hub-item-body">لم يتم العثور على هذه المادة — <a href="index.html" style="color:#fb923c;font-weight:700;">العودة للرئيسية</a></div></div>`;
+                    return;
+                }
+
+                document.title = `${foundSub.title_ar} | بصمجة زون`;
+                document.getElementById('sub-title').textContent = foundSub.title_ar;
+                document.getElementById('sub-term').textContent = foundTerm.title_ar;
+
+                const cards = [];
+                const capUrl = safeUrl(foundSub.capsule_url);
+                if (capUrl) {
+                    cards.push(`
+                        <a href="${esc(capUrl)}" class="hub-item-card capsule-card">
+                            <div class="hub-item-icon"><i class="fas fa-sitemap"></i></div>
+                            <div class="hub-item-body">
+                                <div class="hub-item-title">كبسولة المراجعة</div>
+                                <div class="hub-item-meta">الخريطة الذهنية الشاملة ليلة الامتحان</div>
+                            </div>
+                            <i class="fas fa-chevron-left hub-item-arrow"></i>
+                        </a>
+                    `);
+                } else {
+                    cards.push(`
+                        <div class="hub-item-card capsule-card coming-soon" aria-disabled="true">
+                            <div class="hub-item-icon"><i class="fas fa-sitemap"></i></div>
+                            <div class="hub-item-body">
+                                <div class="hub-item-title">كبسولة المراجعة</div>
+                                <div class="hub-item-meta">قريباً — جاري تجهيز الكبسولة</div>
+                            </div>
+                        </div>
+                    `);
+                }
+
+                const exams = Array.isArray(foundSub.exams) ? foundSub.exams : [];
+                if (!exams.length) {
+                    cards.push(`
+                        <div class="hub-item-card coming-soon">
+                            <div class="hub-item-icon"><i class="fas fa-file-alt"></i></div>
+                            <div class="hub-item-body">
+                                <div class="hub-item-title">الامتحانات</div>
+                                <div class="hub-item-meta">لا توجد امتحانات منشورة حالياً.</div>
+                            </div>
+                        </div>
+                    `);
+                } else {
+                    exams.forEach((ex, idx) => {
+                        const mins = Math.round((Number(ex.duration_seconds) || 7200) / 60);
+                        const parts = [];
+                        if (ex.question_count) parts.push(`${ex.question_count} سؤال`);
+                        if (ex.tf_count) parts.push(`صح/خطأ (${ex.tf_count})`);
+                        if (ex.mcq_count) parts.push(`اختياري (${ex.mcq_count})`);
+                        if (ex.essay_count) parts.push(`مقالي (${ex.essay_count})`);
+                        parts.push(`${mins} دقيقة`);
+                        cards.push(`
+                            <a href="exam.html?examId=${encodeURIComponent(ex.id)}" class="hub-item-card">
+                                <div class="hub-item-icon"><i class="fas fa-file-alt"></i></div>
+                                <div class="hub-item-body">
+                                    <div class="hub-item-title">${esc(ex.title_ar || `الامتحان ${idx + 1}`)}</div>
+                                    <div class="hub-item-meta">${esc(parts.join(' · '))}</div>
+                                </div>
+                                <i class="fas fa-chevron-left hub-item-arrow"></i>
+                            </a>
+                        `);
+                    });
+                }
+
+                box.innerHTML = cards.join('');
+            } catch (err) {
+                document.getElementById('sub-title').textContent = 'حدث خطأ';
+                box.innerHTML = `<div class="hub-item-card coming-soon"><div class="hub-item-body">${esc(err.message)}</div></div>`;
+            } finally {
+                document.getElementById('loading-screen')?.classList.add('hidden');
+            }
+        })();
+    </script>
+</body>
+
+</html>
