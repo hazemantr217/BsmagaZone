@@ -199,6 +199,12 @@
             flex-shrink: 0;
             margin-right: 0.25rem;
         }
+        .cap-search-input::-webkit-search-cancel-button,
+        .cap-search-input::-webkit-search-decoration {
+            -webkit-appearance: none;
+            appearance: none;
+            display: none;
+        }
         .cap-search-input {
             flex: 1;
             min-width: 0;
@@ -1855,6 +1861,7 @@
                 const blob = await window.htmlToImage.toBlob(grid, {
                     backgroundColor: bgHex,
                     pixelRatio: window.innerWidth <= 720 ? 1.5 : 2,
+                    skipFonts: true,
                     cacheBust: true,
                     filter: (node) => node.tagName !== 'SCRIPT'
                 });
