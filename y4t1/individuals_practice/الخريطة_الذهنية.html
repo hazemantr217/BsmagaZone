@@ -728,28 +728,34 @@
             .trainer-steps, .trainer-practice-grid, .pitfall-grid { grid-template-columns: 1fr; }
         }
 
-        /* Signature Gold Cheat Codes Card (Distinct luxury gold vs regular yellow trainer!) */
+        /* Signature Luxury Gold Cheat Codes Card (True Gold Frame & Header!) */
         .bento-card.cheat-signature {
-            border: 1.8px solid rgba(255, 215, 0, 0.78);
+            border: 2px solid #f5b700;
             border-top: 4px solid #ffd700;
-            box-shadow: 0 0 24px rgba(255, 215, 0, 0.22);
+            box-shadow: 0 0 26px rgba(255, 215, 0, 0.28);
             animation: goldGlow 2.8s ease-in-out infinite alternate;
         }
         @keyframes goldGlow {
-            0%   { box-shadow: 0 0 10px rgba(245, 158, 11, 0.14); }
-            100% { box-shadow: 0 0 28px rgba(255, 215, 0, 0.38); }
+            0%   { box-shadow: 0 0 10px rgba(245, 183, 0, 0.18); }
+            100% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.46); }
         }
-        .bento-card.cheat-signature .bento-card-header {
-            background: linear-gradient(135deg, rgba(255, 215, 0, 0.22), rgba(217, 119, 6, 0.16), #1a1d24);
-        }
-        body.light-mode .bento-card.cheat-signature .bento-card-header {
-            background: linear-gradient(135deg, #fef3c7, #fffbeb);
-        }
-        body.pro-mode .bento-card.cheat-signature .bento-card-header {
-            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(15, 32, 39, 0.96));
-        }
+        .bento-card.cheat-signature .bento-card-header,
+        body.light-mode .bento-card.cheat-signature .bento-card-header,
+        body.pro-mode .bento-card.cheat-signature .bento-card-header,
         body.contrast-mode .bento-card.cheat-signature .bento-card-header {
-            background: #1a1600;
+            background: linear-gradient(135deg, #d97706 0%, #f59e0b 45%, #ffd700 100%);
+            border-bottom: 1.5px solid #d97706;
+        }
+        .bento-card.cheat-signature .bento-card-header h3 {
+            color: #1f1300 !important;
+            font-weight: 800;
+        }
+        .bento-card.cheat-signature .bento-card-header .card-icon-chip {
+            background: rgba(31, 19, 0, 0.14);
+            color: #1f1300;
+        }
+        .bento-card.cheat-signature .bento-card-header .toggle-icon {
+            color: #1f1300;
         }
 
         /* Sticky Chapter Header so user always sees which capsule they're in */
@@ -1168,7 +1174,7 @@
                     <a class="nav-pill" style="--p-color:#ec4899;" href="#c8">8. ص149</a>
                     <a class="nav-pill" style="--p-color:#14b8a6;" href="#c9">9. الوقت</a>
                     <a class="nav-pill" style="--p-color:#6366f1;" href="#c10">10. التقويم</a>
-                    <a class="nav-pill" style="--p-color:#eab308;" href="#c11">11. معايير ف6</a>
+                    <a class="nav-pill" style="--p-color:#06b6d4;" href="#c11">11. معايير ف6</a>
                     <a class="nav-pill" style="--p-color:#f43f5e;" href="#c12">12. الحالات</a>
                     <a class="nav-pill" style="--p-color:#facc15;" href="#c-essay-trainer">13. تدريبات مقالي</a>
                     <a class="nav-pill" style="--p-color:#f59e0b;" href="#c13">14. شفرات الحل</a>
@@ -1477,7 +1483,7 @@
             </article>
 
             <!-- CARD 11: CH 6 CRITERIA & TOOLS (SPAN 2) -->
-            <article class="bento-card span-2" id="c11" data-c="gold">
+            <article class="bento-card span-2" id="c11" data-c="cyan">
                 <div class="bento-card-header" onclick="toggleCard(this)">
                     <div class="head-title-group">
                         <span class="card-icon-chip"><i class="fas fa-clipboard-check"></i></span>
@@ -1809,11 +1815,12 @@
             });
         }
 
-        function loadScriptOnce(src) {
+        function loadScriptOnce(src, checkGlobal) {
             return new Promise((resolve, reject) => {
-                if (window.html2canvas) return resolve();
+                if (checkGlobal && window[checkGlobal]) return resolve();
                 const s = document.createElement('script');
                 s.src = src;
+                s.crossOrigin = 'anonymous';
                 s.onload = () => resolve();
                 s.onerror = () => reject(new Error('فشل تحميل أداة الصورة'));
                 document.head.appendChild(s);
@@ -1831,60 +1838,42 @@
             const isPro = document.body.classList.contains('pro-mode');
             const isContrast = document.body.classList.contains('contrast-mode');
             const bgHex = isLight ? '#f4f7fb' : isPro ? '#0f2027' : isContrast ? '#000000' : '#0f1115';
-            const hdrHex = isLight ? '#eef2ff' : isPro ? '#162f38' : isContrast ? '#1a1a1a' : '#1b1f29';
+
+            // Temporarily neutralize sticky headers so SVG foreignObject renders cleanly
+            const hdrs = [...document.querySelectorAll('.bento-card-header')];
+            const prevPos = hdrs.map(h => h.style.position);
 
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري...';
             toggleHdr(false);
             try {
-                await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+                await loadScriptOnce('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js', 'htmlToImage');
                 document.body.classList.remove('recall-mode');
                 collapsedCards.forEach(c => c.classList.remove('collapsed'));
+                hdrs.forEach(h => { h.style.position = 'static'; });
 
-                const canvas = await window.html2canvas(grid, {
-                    scale: window.innerWidth <= 720 ? 1.5 : 2,
-                    useCORS: true,
+                const blob = await window.htmlToImage.toBlob(grid, {
                     backgroundColor: bgHex,
-                    logging: false,
-                    onclone: (doc) => {
-                        doc.querySelectorAll('.bento-card').forEach(card => {
-                            card.style.overflow = 'hidden';
-                            card.style.animation = 'none';
-                            card.style.boxShadow = 'none';
-                        });
-                        doc.querySelectorAll('.bento-card-header').forEach(h => {
-                            h.style.position = 'static';
-                            h.style.backdropFilter = 'none';
-                            h.style.webkitBackdropFilter = 'none';
-                            h.style.background = hdrHex;
-                        });
-                        doc.querySelectorAll('.bento-card-body').forEach(b => {
-                            b.style.display = 'block';
-                        });
-                        doc.querySelectorAll('details').forEach(d => { d.open = false; });
-                    }
+                    pixelRatio: window.innerWidth <= 720 ? 1.5 : 2,
+                    cacheBust: true,
+                    filter: (node) => node.tagName !== 'SCRIPT'
                 });
-
-                await new Promise((resolve, reject) => {
-                    canvas.toBlob((blob) => {
-                        if (!blob) return reject(new Error('empty blob'));
-                        const url = URL.createObjectURL(blob);
-                        const link = document.createElement('a');
-                        link.download = 'bsmagazone-individuals-capsule.png';
-                        link.href = url;
-                        document.body.appendChild(link);
-                        link.click();
-                        link.remove();
-                        setTimeout(() => URL.revokeObjectURL(url), 4000);
-                        resolve();
-                    }, 'image/png');
-                });
+                if (!blob) throw new Error('empty blob');
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.download = 'bsmagazone-individuals-capsule.png';
+                link.href = url;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
             } catch (err) {
                 console.error('PNG export failed:', err);
                 btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> جرب PDF';
                 setTimeout(() => { btn.innerHTML = prevHtml; btn.disabled = false; }, 2400);
                 return;
             } finally {
+                hdrs.forEach((h, i) => { h.style.position = prevPos[i] || ''; });
                 if (wasRecall) document.body.classList.add('recall-mode');
                 collapsedCards.forEach(c => c.classList.add('collapsed'));
             }
