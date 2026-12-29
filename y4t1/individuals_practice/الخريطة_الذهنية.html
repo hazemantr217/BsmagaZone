@@ -523,14 +523,16 @@
             z-index: 1;
             padding: 200px 1rem 64px;
         }
+        /* Balanced 2-Column Desktop Brick Grid (Clean, Zero Stretched Holes!) */
         .bento-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 1.05rem;
-            max-width: 1320px;
+            max-width: 1240px;
             margin: 0 auto;
             align-items: stretch;
         }
+        .bento-card.span-2 { grid-column: 1 / -1; }
 
         /* Clean Authoritative Hero (No cluttered chips!) */
         .cap-hero {
@@ -603,7 +605,8 @@
             transition: border-color 0.2s ease;
         }
         .bento-card:hover { transform: translateY(-2px); }
-        .bento-card.span-2 { grid-column: span 2; }
+        /* Keep single-column span-2 as full-width clean layout */
+        .bento-card.span-2 { grid-column: 1 / -1; }
         .bento-card.full-span { grid-column: 1 / -1; }
 
         /* Per-Chapter Joyful Accent Colors */
@@ -1037,7 +1040,8 @@
         /* Responsive */
         @media (max-width: 1120px) {
             .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .bento-card.span-2 { grid-column: span 2; }
+            /* Keep single-column span-2 as full-width clean layout */
+        .bento-card.span-2 { grid-column: 1 / -1; }
             .cases-grid { grid-template-columns: 1fr; }
             .cheat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
@@ -1299,8 +1303,8 @@
                 </div>
             </article>
 
-            <!-- CARD 4: OBSERVATION, INTERVIEW, COMM (SPAN 2) -->
-            <article class="bento-card span-2" id="c4" data-c="amber">
+            <!-- CARD 4: OBSERVATION, INTERVIEW, COMM -->
+            <article class="bento-card" id="c4" data-c="amber">
                 <div class="bento-card-header" onclick="toggleCard(this)">
                     <div class="head-title-group">
                         <span class="card-icon-chip"><i class="fas fa-comments"></i></span>
@@ -1353,8 +1357,8 @@
                 </div>
             </article>
 
-            <!-- CARD 6: 9 ORGANIZATIONS (SPAN 2) -->
-            <article class="bento-card span-2" id="c6" data-c="sky">
+            <!-- CARD 6: 9 ORGANIZATIONS -->
+            <article class="bento-card" id="c6" data-c="sky">
                 <div class="bento-card-header" onclick="toggleCard(this)">
                     <div class="head-title-group">
                         <span class="card-icon-chip"><i class="fas fa-globe"></i></span>
@@ -1408,8 +1412,8 @@
                 </div>
             </article>
 
-            <!-- CARD 8: PAGE 149 TRADITIONAL 7 METHODS (SPAN 2) -->
-            <article class="bento-card span-2" id="c8" data-c="pink">
+            <!-- CARD 8: PAGE 149 TRADITIONAL 7 METHODS -->
+            <article class="bento-card" id="c8" data-c="pink">
                 <div class="bento-card-header" onclick="toggleCard(this)">
                     <div class="head-title-group">
                         <span class="card-icon-chip"><i class="fas fa-fire"></i></span>
@@ -1879,25 +1883,21 @@
                 });
 
                 const { jsPDF } = window.jspdf;
-                const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
-                const pageW = pdf.internal.pageSize.getWidth();
-                const pageH = pdf.internal.pageSize.getHeight();
-                const margin = 6;
-                const imgW = pageW - margin * 2;
+                // Single seamless continuous PDF page — zero ugly cuts across cards!
+                const pdfW = 210; // A4 width in mm
+                const margin = 4;
+                const imgW = pdfW - margin * 2;
                 const imgH = (h * imgW) / w;
-
-                let heightLeft = imgH;
-                let posY = margin;
-                pdf.addImage(imgData, 'PNG', margin, posY, imgW, imgH, undefined, 'FAST');
-                heightLeft -= (pageH - margin * 2);
-
-                while (heightLeft > 0) {
-                    pdf.addPage();
-                    posY = margin - (imgH - heightLeft);
-                    pdf.addImage(imgData, 'PNG', margin, posY, imgW, imgH, undefined, 'FAST');
-                    heightLeft -= (pageH - margin * 2);
-                }
-
+                const pdfH = Math.ceil(imgH + margin * 2);
+                const pdf = new jsPDF({
+                    orientation: 'p',
+                    unit: 'mm',
+                    format: [pdfW, pdfH],
+                    compress: true
+                });
+                pdf.setFillColor(bgHex);
+                pdf.rect(0, 0, pdfW, pdfH, 'F');
+                pdf.addImage(imgData, 'PNG', margin, margin, imgW, imgH, undefined, 'FAST');
                 pdf.save('بصمجة-زون-الأفراد-الفرقة-الرابعة.pdf');
             } catch (err) {
                 console.error('PDF export failed:', err);
