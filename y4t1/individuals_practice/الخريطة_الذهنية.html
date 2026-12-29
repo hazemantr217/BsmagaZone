@@ -683,15 +683,16 @@
             .trainer-steps, .trainer-practice-grid, .pitfall-grid { grid-template-columns: 1fr; }
         }
 
+        /* Signature Violet Cheat Codes Card (Distinct from Gold Essay Trainer) */
         .bento-card.cheat-signature {
-            border: 1.5px solid rgba(234, 179, 8, 0.72);
-            border-top: 3px solid #eab308;
-            box-shadow: 0 0 24px rgba(234, 179, 8, 0.18);
-            animation: goldGlow 2.8s ease-in-out infinite alternate;
+            border: 1.5px solid rgba(139, 92, 246, 0.65);
+            border-top: 3px solid #8b5cf6;
+            box-shadow: 0 0 22px rgba(139, 92, 246, 0.16);
+            animation: violetGlow 2.8s ease-in-out infinite alternate;
         }
-        @keyframes goldGlow {
-            0%   { box-shadow: 0 0 10px rgba(234, 179, 8, 0.12); }
-            100% { box-shadow: 0 0 28px rgba(234, 179, 8, 0.34); }
+        @keyframes violetGlow {
+            0%   { box-shadow: 0 0 8px rgba(139, 92, 246, 0.12); }
+            100% { box-shadow: 0 0 24px rgba(139, 92, 246, 0.3); }
         }
 
         /* Sticky Chapter Header so user always sees which capsule they're in */
@@ -883,46 +884,58 @@
             color: var(--cap-muted);
         }
 
-        /* Compact 2-Column Paired Table for Cheat Codes (1-10 | 11-20) */
+        /* Compact 2-Column Paired Table for Cheat Codes (Concept Right -> Definition Left) */
         .cheat-tables-pair {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 0.65rem;
+            gap: 0.75rem;
         }
         .cheat-mini-tbl {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.78rem;
-            line-height: 1.5;
-            border: 1px solid rgba(234, 179, 8, 0.28);
+            font-size: 0.79rem;
+            line-height: 1.55;
+            border: 1px solid rgba(139, 92, 246, 0.28);
             border-radius: 10px;
             overflow: hidden;
         }
+        .cheat-mini-tbl th {
+            background: rgba(139, 92, 246, 0.13);
+            color: var(--cap-text);
+            font-weight: 800;
+            font-size: 0.73rem;
+            padding: 0.42rem 0.55rem;
+            text-align: right;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.25);
+        }
+        .cheat-mini-tbl th.c-idx-th { text-align: center; width: 28px; }
         .cheat-mini-tbl td {
-            padding: 0.36rem 0.55rem;
+            padding: 0.42rem 0.58rem;
             border-bottom: 1px solid var(--cap-border);
             vertical-align: middle;
         }
         .cheat-mini-tbl tr:last-child td { border-bottom: none; }
         .cheat-mini-tbl tr:nth-child(even) td { background: var(--cap-row-alt); }
         .cheat-mini-tbl .c-idx {
-            width: 26px;
+            width: 28px;
             text-align: center;
             font-weight: 800;
-            font-size: 0.7rem;
-            color: #eab308;
+            font-size: 0.71rem;
+            color: #a78bfa;
         }
-        .cheat-mini-tbl .c-ans {
-            width: 36%;
+        .cheat-mini-tbl .c-term {
+            width: 34%;
             font-weight: 800;
-            color: #facc15;
-            text-align: left;
+            color: #c4b5fd;
+            border-left: 1px solid var(--cap-border);
             white-space: nowrap;
         }
-        body.light-mode .cheat-mini-tbl .c-ans { color: #a16207; }
+        body.light-mode .cheat-mini-tbl .c-idx { color: #6d28d9; }
+        body.light-mode .cheat-mini-tbl .c-term { color: #5b21b6; }
+        body.light-mode .cheat-mini-tbl th { background: #f5f3ff; }
         @media (max-width: 720px) {
-            .cheat-tables-pair { grid-template-columns: 1fr; gap: 0.45rem; }
-            .cheat-mini-tbl .c-ans { white-space: normal; }
+            .cheat-tables-pair { grid-template-columns: 1fr; gap: 0.55rem; }
+            .cheat-mini-tbl .c-term { white-space: normal; width: 38%; }
             .settings-popover {
                 position: fixed;
                 top: 56px;
@@ -1090,8 +1103,8 @@
                     <a class="nav-pill" style="--p-color:#6366f1;" href="#c10">10. التقويم</a>
                     <a class="nav-pill" style="--p-color:#eab308;" href="#c11">11. معايير ف6</a>
                     <a class="nav-pill" style="--p-color:#f43f5e;" href="#c12">12. الحالات</a>
-                    <a class="nav-pill" style="--p-color:#14b8a6;" href="#c-essay-trainer">13. مدرّب المقالي</a>
-                    <a class="nav-pill" style="--p-color:#eab308;" href="#c13">14. شفرات الحل</a>
+                    <a class="nav-pill" style="--p-color:#eab308;" href="#c-essay-trainer">13. مدرّب المقالي</a>
+                    <a class="nav-pill" style="--p-color:#8b5cf6;" href="#c13">14. شفرات الحل</a>
                 </div>
             </div>
         </div>
@@ -1483,7 +1496,7 @@
             </article>
 
             <!-- CARD: ORIGINAL INTERACTIVE ESSAY TRAINER -->
-            <article class="bento-card full-span" id="c-essay-trainer" data-c="indigo">
+            <article class="bento-card full-span" id="c-essay-trainer" data-c="gold">
                 <div class="bento-card-header" onclick="toggleCard(this)">
                     <div class="head-title-group">
                         <span class="card-icon-chip"><i class="fas fa-graduation-cap"></i></span>
@@ -1606,8 +1619,8 @@
                 </div>
             </article>
 
-            <!-- CARD 14: COMPACT PAIRED GOLD CHEAT CODES -->
-            <article class="bento-card full-span cheat-signature" id="c13" data-c="gold">
+            <!-- CARD 14: COMPACT PAIRED VIOLET CHEAT CODES (CONCEPT RIGHT | DEFINITION LEFT) -->
+            <article class="bento-card full-span cheat-signature" id="c13" data-c="violet">
                 <div class="bento-card-header" onclick="toggleCard(this)">
                     <div class="head-title-group">
                         <span class="card-icon-chip"><i class="fas fa-key"></i></span>
@@ -1620,31 +1633,33 @@
                 <div class="bento-card-body">
                     <div class="cheat-tables-pair">
                         <table class="cheat-mini-tbl">
+                            <thead><tr><th class="c-idx-th">#</th><th>المفهوم</th><th>الإشارة / التعريف في السؤال</th></tr></thead>
                             <tbody>
-                                <tr><td class="c-idx">1</td><td>طلب العميل لرأي الأخصائي</td><td class="c-ans cheat-output">المشورة</td></tr>
-                                <tr><td class="c-idx">2</td><td>تنشيط إرادة العميل</td><td class="c-ans cheat-output">النموذج الوظيفي</td></tr>
-                                <tr><td class="c-idx">3</td><td>تعارض / لعب / تبادل الأدوار</td><td class="c-ans cheat-output">نموذج الدور</td></tr>
-                                <tr><td class="c-idx">4</td><td>تقدير الموقف / الوعي الذاتي</td><td class="c-ans cheat-output">التشخيص / الاستبصار</td></tr>
-                                <tr><td class="c-idx">5</td><td>استخدام تقنية معينة فقط</td><td class="c-ans cheat-output">الكفاءة الرقمية</td></tr>
-                                <tr><td class="c-idx">6</td><td>إدارة ودمج وتقييم المعلومات</td><td class="c-ans cheat-output">القراءة الرقمية</td></tr>
-                                <tr><td class="c-idx">7</td><td>الحد من الفقر بالتكنولوجيا</td><td class="c-ans cheat-output">UN</td></tr>
-                                <tr><td class="c-idx">8</td><td>3 طرق لتحسين الصحة بالدول النامية</td><td class="c-ans cheat-output">WHO</td></tr>
-                                <tr><td class="c-idx">9</td><td>سياسات التعليم العالي الرقمية</td><td class="c-ans cheat-output">UNESCO</td></tr>
-                                <tr><td class="c-idx">10</td><td>الدليل الاسترشادي الرقمي</td><td class="c-ans cheat-output">NASW</td></tr>
+                                <tr><td class="c-idx">1</td><td class="c-term">المشورة</td><td class="recall-target">طلب العميل لرأي الأخصائي</td></tr>
+                                <tr><td class="c-idx">2</td><td class="c-term">النموذج الوظيفي</td><td class="recall-target">تنشيط إرادة العميل</td></tr>
+                                <tr><td class="c-idx">3</td><td class="c-term">نموذج الدور</td><td class="recall-target">تعارض / لعب / تبادل الأدوار</td></tr>
+                                <tr><td class="c-idx">4</td><td class="c-term">التشخيص / الاستبصار</td><td class="recall-target">تقدير الموقف / الوعي الذاتي</td></tr>
+                                <tr><td class="c-idx">5</td><td class="c-term">الكفاءة الرقمية</td><td class="recall-target">استخدام تقنية معينة فقط</td></tr>
+                                <tr><td class="c-idx">6</td><td class="c-term">القراءة الرقمية</td><td class="recall-target">إدارة ودمج وتقييم المعلومات</td></tr>
+                                <tr><td class="c-idx">7</td><td class="c-term" dir="ltr">UN</td><td class="recall-target">الحد من الفقر بالتكنولوجيا</td></tr>
+                                <tr><td class="c-idx">8</td><td class="c-term" dir="ltr">WHO</td><td class="recall-target">3 طرق لتحسين الصحة بالدول النامية</td></tr>
+                                <tr><td class="c-idx">9</td><td class="c-term" dir="ltr">UNESCO</td><td class="recall-target">سياسات التعليم العالي الرقمية</td></tr>
+                                <tr><td class="c-idx">10</td><td class="c-term" dir="ltr">NASW</td><td class="recall-target">الدليل الاسترشادي الرقمي</td></tr>
                             </tbody>
                         </table>
                         <table class="cheat-mini-tbl">
+                            <thead><tr><th class="c-idx-th">#</th><th>المفهوم</th><th>الإشارة / التعريف في السؤال</th></tr></thead>
                             <tbody>
-                                <tr><td class="c-idx">11</td><td>فيسبوك 79% أكثر من غيره</td><td class="c-ans cheat-output">Pew Research</td></tr>
-                                <tr><td class="c-idx">12</td><td>افتعال أزمة عمداً لمصلحة مدبّرها</td><td class="c-ans cheat-output">الإدارة بالأزمات</td></tr>
-                                <tr><td class="c-idx">13</td><td>تنفيس البركان لتخفيف الغليان</td><td class="c-ans cheat-output">تنفيس الأزمة</td></tr>
-                                <tr><td class="c-idx">14</td><td>مسارات بديلة لقوى الدفع</td><td class="c-ans cheat-output">تفريغ الأزمة</td></tr>
-                                <tr><td class="c-idx">15</td><td>تأجيل ظهورها لتدميرها</td><td class="c-ans cheat-output">كبت الأزمة</td></tr>
-                                <tr><td class="c-idx">16</td><td>تعتيم إعلامي كامل</td><td class="c-ans cheat-output">إنكار الأزمة</td></tr>
-                                <tr><td class="c-idx">17</td><td>مهم وغير عاجل (الأفضل)</td><td class="c-ans cheat-output">المربع 2: الجودة</td></tr>
-                                <tr><td class="c-idx">18</td><td>عاجل وغير مهم (يضيع الوقت)</td><td class="c-ans cheat-output">المربع 3: الخداع</td></tr>
-                                <tr><td class="c-idx">19</td><td>موقف مفاجئ كإغماء الطالبة</td><td class="c-ans cheat-output">إدارة الأزمات</td></tr>
-                                <tr><td class="c-idx">20</td><td>بعد فشل العميل لاحتواء الإحباط</td><td class="c-ans cheat-output">الجلسة الطارئة</td></tr>
+                                <tr><td class="c-idx">11</td><td class="c-term" dir="ltr">Pew Research</td><td class="recall-target">فيسبوك 79% أكثر من غيره</td></tr>
+                                <tr><td class="c-idx">12</td><td class="c-term">الإدارة بالأزمات</td><td class="recall-target">افتعال أزمة عمداً لمصلحة مدبّرها</td></tr>
+                                <tr><td class="c-idx">13</td><td class="c-term">تنفيس الأزمة</td><td class="recall-target">تنفيس البركان لتخفيف الغليان</td></tr>
+                                <tr><td class="c-idx">14</td><td class="c-term">تفريغ الأزمة</td><td class="recall-target">مسارات بديلة لقوى الدفع</td></tr>
+                                <tr><td class="c-idx">15</td><td class="c-term">كبت الأزمة</td><td class="recall-target">تأجيل ظهورها لتدميرها</td></tr>
+                                <tr><td class="c-idx">16</td><td class="c-term">إنكار الأزمة</td><td class="recall-target">تعتيم إعلامي كامل</td></tr>
+                                <tr><td class="c-idx">17</td><td class="c-term">المربع 2: الجودة</td><td class="recall-target">مهم وغير عاجل (الأفضل)</td></tr>
+                                <tr><td class="c-idx">18</td><td class="c-term">المربع 3: الخداع</td><td class="recall-target">عاجل وغير مهم (يضيع الوقت)</td></tr>
+                                <tr><td class="c-idx">19</td><td class="c-term">إدارة الأزمات</td><td class="recall-target">موقف مفاجئ كإغماء الطالبة</td></tr>
+                                <tr><td class="c-idx">20</td><td class="c-term">الجلسة الطارئة</td><td class="recall-target">بعد فشل العميل لاحتواء الإحباط</td></tr>
                             </tbody>
                         </table>
                     </div>
