@@ -479,6 +479,7 @@
         .subject-icon {
             width: 64px;
             height: 64px;
+            flex-shrink: 0;
             border-radius: 16px;
             display: flex;
             align-items: center;
@@ -555,11 +556,13 @@
         }
 
         .subject-card.has-exam-footer {
-            padding: 16px 20px 0;
+            padding: 24px 20px 0;
+            height: 100%;
+            align-self: stretch;
         }
 
         .subject-card.has-exam-footer .subject-stats {
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
 
         /* Dedicated Exam Date Footer Band (Completely Separate from Stats/Capsule) */
@@ -1669,15 +1672,8 @@
                     const tag = isSoon ? 'div' : 'a';
                     const href = tag === 'a' ? `href="${escHub(url)}"` : 'aria-disabled="true"';
                     const examDateRaw = String(s.exam_date_label || '').trim();
-                    const hasTopBar = Boolean(examDateRaw) || isSoon;
                     const cardClasses = `subject-card ${escHub(s.theme_class || 'theme-orange')}${isSoon ? ' is-coming-soon' : ''}${examDateRaw ? ' has-exam-footer' : ''}`;
                     const countText = s.exam_summary_ar || `${s.exam_count || 0} امتحانات`;
-                    const statusHtml = isSoon
-                        ? `<span class="card-status-pill"><i class="fas fa-clock" aria-hidden="true"></i><span>قريباً</span></span>`
-                        : (examDateRaw ? `<span class="card-status-pill"><i class="fas fa-check-circle" aria-hidden="true"></i><span>متاحة الآن</span></span>` : '');
-                    const topBarHtml = hasTopBar
-                        ? `<div class="card-top-bar">${statusHtml}</div>`
-                        : '';
                     const statsHtml = isSoon
                         ? `<div class="subject-stat"><span>سيتم إتاحتها قريباً</span></div>`
                         : `<div class="subject-stat"><i class="fas fa-file-alt stat-icon" aria-hidden="true"></i><span>${escHub(countText)}</span></div>${s.capsule_url ? '<div class="subject-stat"><i class="fas fa-sitemap stat-icon" aria-hidden="true"></i><span>كبسولة المراجعة</span></div>' : ''}`;
@@ -1686,7 +1682,6 @@
                         : '';
                     return `
                         <${tag} ${href} class="${cardClasses}">
-                            ${topBarHtml}
                             <div class="subject-icon"><i class="${escHub(s.icon_class || 'fas fa-book')}" aria-hidden="true"></i></div>
                             <div class="subject-name">${escHub(s.title_ar)}</div>
                             <div class="subject-stats">
