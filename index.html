@@ -574,11 +574,16 @@
             background: rgba(230, 126, 34, 0.1);
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
             gap: 8px;
             flex-wrap: wrap;
             position: relative;
             z-index: 2;
+        }
+
+        .card-exam-footer > i {
+            font-size: 0.8rem;
+            color: #f39c12;
         }
 
         .card-exam-footer-label {
@@ -591,13 +596,13 @@
             white-space: nowrap;
         }
 
-        .card-exam-footer-label i {
+        .card-exam-footer i {
             font-size: 0.76rem;
             color: #f39c12;
         }
 
         .card-exam-footer-date {
-            font-size: 0.8rem;
+            font-size: 0.84rem;
             font-weight: 800;
             color: #fde68a;
             white-space: nowrap;
@@ -614,7 +619,7 @@
             background: rgba(241, 196, 15, 0.11);
         }
 
-        .subject-card.theme-gold .card-exam-footer-label i {
+        .subject-card.theme-gold .card-exam-footer i {
             color: #f1c40f;
         }
 
@@ -643,7 +648,7 @@
             color: #7c2d12;
         }
 
-        body.light-mode .card-exam-footer-label i {
+        body.light-mode .card-exam-footer i {
             color: #c2410c;
         }
 
@@ -660,7 +665,7 @@
             color: #78350f;
         }
 
-        body.light-mode .subject-card.theme-gold .card-exam-footer-label i {
+        body.light-mode .subject-card.theme-gold .card-exam-footer i {
             color: #b45309;
         }
 
@@ -727,7 +732,7 @@
             color: rgba(203, 213, 225, 0.72);
         }
 
-        .subject-card.is-coming-soon .card-exam-footer-label i {
+        .subject-card.is-coming-soon .card-exam-footer i {
             color: rgba(148, 163, 184, 0.85);
         }
 
@@ -777,7 +782,7 @@
             color: #475569;
         }
 
-        body.light-mode .subject-card.is-coming-soon .card-exam-footer-label i {
+        body.light-mode .subject-card.is-coming-soon .card-exam-footer i {
             color: #475569;
         }
 
@@ -1680,7 +1685,7 @@
                         ? `<div class="subject-stat"><span>سيتم إتاحتها قريباً</span></div>`
                         : `<div class="subject-stat"><i class="fas fa-file-alt stat-icon" aria-hidden="true"></i><span>${escHub(countText)}</span></div>${s.capsule_url ? '<div class="subject-stat"><i class="fas fa-sitemap stat-icon" aria-hidden="true"></i><span>كبسولة المراجعة</span></div>' : ''}`;
                     const examFooterHtml = examDateRaw
-                        ? `<div class="card-exam-footer"><span class="card-exam-footer-label"><i class="fas fa-calendar-check" aria-hidden="true"></i><span>موعد الامتحان الفعلي</span></span><strong class="card-exam-footer-date">${formatExamDateLabel(examDateRaw)}</strong></div>`
+                        ? `<div class="card-exam-footer" title="موعد الامتحان"><i class="fas fa-calendar-check" aria-hidden="true"></i><strong class="card-exam-footer-date">${formatExamDateLabel(examDateRaw)}</strong></div>`
                         : '';
                     return `
                         <${tag} ${href} class="${cardClasses}">
