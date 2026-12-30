@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS subjects (
   hub_url TEXT,
   capsule_url TEXT,
   exam_summary_ar TEXT,
+  exam_date_label TEXT,
   is_coming_soon BOOLEAN NOT NULL DEFAULT false,
   sort_order INT NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),

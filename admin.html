@@ -2559,7 +2559,7 @@
                         </div>`;
                         return `<tr>
                             <td>
-                                <i class="${esc(s.icon_class)}" style="margin-left:.4rem;color:${meta.color};"></i><strong>${esc(s.title_ar)}</strong> ${s.is_coming_soon ? '<span class="pill pill-blue">قريباً</span>' : ''}
+                                <i class="${esc(s.icon_class)}" style="margin-left:.4rem;color:${meta.color};"></i><strong>${esc(s.title_ar)}</strong> ${s.is_coming_soon ? '<span class="pill pill-blue">قريباً</span>' : ''} ${s.exam_date_label ? `<span class="pill" style="margin-right:.25rem;font-size:.7rem;">📅 ${esc(s.exam_date_label)}</span>` : ''}
                                 <span class="mob-sub-meta"><span>${esc(s.term_title_ar)} · ${esc(s.exam_count)} امتحان</span>${frameMenu('m')}</span>
                             </td>
                             <td class="col-sub-term">${esc(s.term_title_ar)}</td>
@@ -2594,6 +2594,7 @@
                         capsule_url: s.capsule_url || '',
                         hub_url: s.hub_url || '',
                         exam_summary_ar: s.exam_summary_ar || '',
+                        exam_date_label: s.exam_date_label || '',
                         sort_order: s.sort_order ?? 1,
                         is_coming_soon: Boolean(s.is_coming_soon)
                     }
@@ -2644,7 +2645,10 @@
                         <div class="field"><label for="sb-cap">رابط الكبسولة المستقلة</label><input id="sb-cap" name="capsule_url" class="input" dir="ltr" value="${esc(s?.capsule_url || '')}" placeholder="term1/elderly_care/الخريطة_الذهنية.html"></div>
                         <div class="field"><label for="sb-hub">رابط صفحة المادة (اختياري)</label><input id="sb-hub" name="hub_url" class="input" dir="ltr" value="${esc(s?.hub_url || '')}" placeholder="exam.html?examId=..."></div>
                     </div>
-                    <div class="field"><label for="sb-sum">ملخص قصير</label><input id="sb-sum" name="exam_summary_ar" class="input" value="${esc(s?.exam_summary_ar || '')}" placeholder="مثال: 3 امتحانات"></div>
+                    <div class="grid-2">
+                        <div class="field"><label for="sb-sum">ملخص قصير</label><input id="sb-sum" name="exam_summary_ar" class="input" value="${esc(s?.exam_summary_ar || '')}" placeholder="مثال: 3 امتحانات"></div>
+                        <div class="field"><label for="sb-exam-date">موعد الامتحان (اختياري)</label><input id="sb-exam-date" name="exam_date_label" class="input" value="${esc(s?.exam_date_label || '')}" placeholder="مثال: الأحد 3/1/2027"></div>
+                    </div>
                     <label class="toggle-row"><input type="checkbox" name="is_coming_soon" ${s?.is_coming_soon ? 'checked' : ''}> إظهار شارة «قريباً»</label>
                     <button type="submit" class="btn btn-primary" style="width:100%;" id="sb-submit"><i class="fas fa-save"></i> حفظ المادة</button>
                 </form>
@@ -2673,6 +2677,7 @@
                         capsule_url: fd.get('capsule_url'),
                         hub_url: fd.get('hub_url'),
                         exam_summary_ar: fd.get('exam_summary_ar'),
+                        exam_date_label: fd.get('exam_date_label'),
                         sort_order: Number(fd.get('sort_order')),
                         is_coming_soon: fd.get('is_coming_soon') === 'on'
                     }

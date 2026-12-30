@@ -30,6 +30,7 @@ export default async function handler(req, res) {
           s.hub_url,
           s.capsule_url,
           s.exam_summary_ar,
+          s.exam_date_label,
           s.is_coming_soon,
           s.sort_order,
           COUNT(e.id)::int AS exam_count

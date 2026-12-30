@@ -509,6 +509,7 @@ export default async function handler(req, res) {
       const hubUrl = sanitizeUrl(body?.hub_url);
       const capsuleUrl = sanitizeUrl(body?.capsule_url);
       const summary = String(body?.exam_summary_ar || '').trim().slice(0, 80) || null;
+      const examDateLabel = String(body?.exam_date_label || '').trim().slice(0, 80) || null;
       const isComingSoon = Boolean(body?.is_coming_soon);
       const sortOrder = Number.isFinite(Number(body?.sort_order)) ? Number(body.sort_order) : 1;
 
@@ -521,7 +522,8 @@ export default async function handler(req, res) {
           UPDATE subjects
           SET term_id = ${termId}, slug = ${slug}, title_ar = ${title}, icon_class = ${iconClass},
               theme_class = ${themeClass}, hub_url = ${hubUrl}, capsule_url = ${capsuleUrl},
-              exam_summary_ar = ${summary}, is_coming_soon = ${isComingSoon}, sort_order = ${sortOrder}
+              exam_summary_ar = ${summary}, exam_date_label = ${examDateLabel},
+              is_coming_soon = ${isComingSoon}, sort_order = ${sortOrder}
           WHERE id = ${id}
           RETURNING *
         `;
@@ -529,8 +531,8 @@ export default async function handler(req, res) {
         return res.status(200).json({ subject: rows[0] });
       }
       const rows = await sql`
-        INSERT INTO subjects (term_id, slug, title_ar, icon_class, theme_class, hub_url, capsule_url, exam_summary_ar, is_coming_soon, sort_order)
-        VALUES (${termId}, ${slug}, ${title}, ${iconClass}, ${themeClass}, ${hubUrl}, ${capsuleUrl}, ${summary}, ${isComingSoon}, ${sortOrder})
+        INSERT INTO subjects (term_id, slug, title_ar, icon_class, theme_class, hub_url, capsule_url, exam_summary_ar, exam_date_label, is_coming_soon, sort_order)
+        VALUES (${termId}, ${slug}, ${title}, ${iconClass}, ${themeClass}, ${hubUrl}, ${capsuleUrl}, ${summary}, ${examDateLabel}, ${isComingSoon}, ${sortOrder})
         RETURNING *
       `;
       return res.status(200).json({ subject: rows[0] });

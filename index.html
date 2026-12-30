@@ -521,6 +521,293 @@
             font-size: 0.75rem;
         }
 
+        /* Dedicated Card Top Bar (Status Pill) */
+        .card-top-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            line-height: 1.3;
+            white-space: nowrap;
+            color: #f39c12;
+            background: rgba(230, 126, 34, 0.14);
+            border: 1px solid rgba(230, 126, 34, 0.35);
+        }
+
+        .subject-card.theme-gold .card-status-pill {
+            color: #f1c40f;
+            background: rgba(241, 196, 15, 0.14);
+            border-color: rgba(241, 196, 15, 0.4);
+        }
+
+        .subject-card.has-exam-footer {
+            padding: 16px 20px 0;
+        }
+
+        .subject-card.has-exam-footer .subject-stats {
+            margin-bottom: 16px;
+        }
+
+        /* Dedicated Exam Date Footer Band (Completely Separate from Stats/Capsule) */
+        .card-exam-footer {
+            width: calc(100% + 40px);
+            margin: auto -20px 0;
+            padding: 11px 16px;
+            border-top: 1px solid rgba(230, 126, 34, 0.28);
+            background: rgba(230, 126, 34, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-exam-footer-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: rgba(248, 250, 252, 0.8);
+            white-space: nowrap;
+        }
+
+        .card-exam-footer-label i {
+            font-size: 0.76rem;
+            color: #f39c12;
+        }
+
+        .card-exam-footer-date {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #fde68a;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .card-exam-footer-date bdi {
+            font-variant-numeric: tabular-nums;
+            font-weight: 800;
+        }
+
+        .subject-card.theme-gold .card-exam-footer {
+            border-top-color: rgba(241, 196, 15, 0.32);
+            background: rgba(241, 196, 15, 0.11);
+        }
+
+        .subject-card.theme-gold .card-exam-footer-label i {
+            color: #f1c40f;
+        }
+
+        .subject-card.theme-gold .card-exam-footer-date {
+            color: #fef08a;
+        }
+
+        body.light-mode .card-status-pill {
+            color: #c2410c;
+            background: rgba(230, 126, 34, 0.1);
+            border-color: rgba(230, 126, 34, 0.3);
+        }
+
+        body.light-mode .subject-card.theme-gold .card-status-pill {
+            color: #92400e;
+            background: rgba(214, 158, 46, 0.18);
+            border-color: rgba(214, 158, 46, 0.45);
+        }
+
+        body.light-mode .card-exam-footer {
+            border-top-color: rgba(230, 126, 34, 0.25);
+            background: rgba(230, 126, 34, 0.08);
+        }
+
+        body.light-mode .card-exam-footer-label {
+            color: #7c2d12;
+        }
+
+        body.light-mode .card-exam-footer-label i {
+            color: #c2410c;
+        }
+
+        body.light-mode .card-exam-footer-date {
+            color: #9a3412;
+        }
+
+        body.light-mode .subject-card.theme-gold .card-exam-footer {
+            border-top-color: rgba(214, 158, 46, 0.38);
+            background: rgba(214, 158, 46, 0.14);
+        }
+
+        body.light-mode .subject-card.theme-gold .card-exam-footer-label {
+            color: #78350f;
+        }
+
+        body.light-mode .subject-card.theme-gold .card-exam-footer-label i {
+            color: #b45309;
+        }
+
+        body.light-mode .subject-card.theme-gold .card-exam-footer-date {
+            color: #713f12;
+        }
+
+        /* Muted Coming-Soon Card State */
+        .subject-card.is-coming-soon {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1.5px dashed rgba(148, 163, 184, 0.32);
+            box-shadow: none;
+            cursor: default;
+            animation: scaleIn 0.4s ease-out backwards;
+        }
+
+        .subject-card.is-coming-soon::before {
+            background: rgba(148, 163, 184, 0.28);
+            height: 3px;
+            animation: none;
+        }
+
+        .subject-card.is-coming-soon::after {
+            display: none;
+        }
+
+        .subject-card.is-coming-soon:hover,
+        .subject-card.is-coming-soon:hover::before {
+            transform: none;
+            box-shadow: none;
+            border-color: rgba(148, 163, 184, 0.32);
+            height: 3px;
+        }
+
+        .subject-card.is-coming-soon .subject-icon {
+            color: rgba(148, 163, 184, 0.65);
+            background: rgba(148, 163, 184, 0.08);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        .subject-card.is-coming-soon:hover .subject-icon {
+            transform: none;
+        }
+
+        .subject-card.is-coming-soon .subject-name {
+            color: rgba(226, 232, 240, 0.58);
+            font-weight: 700;
+        }
+
+        .subject-card.is-coming-soon .card-status-pill {
+            color: rgba(203, 213, 225, 0.72);
+            background: rgba(148, 163, 184, 0.1);
+            border-color: rgba(148, 163, 184, 0.22);
+        }
+
+        .subject-card.is-coming-soon .card-exam-footer {
+            border-top-color: rgba(148, 163, 184, 0.22);
+            background: rgba(148, 163, 184, 0.07);
+        }
+
+        .subject-card.is-coming-soon .card-exam-footer-label {
+            color: rgba(203, 213, 225, 0.72);
+        }
+
+        .subject-card.is-coming-soon .card-exam-footer-label i {
+            color: rgba(148, 163, 184, 0.85);
+        }
+
+        .subject-card.is-coming-soon .card-exam-footer-date {
+            color: rgba(226, 232, 240, 0.88);
+        }
+
+        .subject-card.is-coming-soon .subject-stat,
+        .subject-card.is-coming-soon .subject-stat span,
+        .subject-card.is-coming-soon .subject-stats .stat-icon {
+            color: rgba(148, 163, 184, 0.68);
+            opacity: 1;
+        }
+
+        body.light-mode .subject-card.is-coming-soon {
+            background: #f8fafc;
+            border: 1.5px dashed rgba(100, 116, 139, 0.35);
+            box-shadow: none;
+        }
+
+        body.light-mode .subject-card.is-coming-soon::before {
+            background: rgba(148, 163, 184, 0.35);
+        }
+
+        body.light-mode .subject-card.is-coming-soon .subject-icon {
+            color: #94a3b8;
+            background: rgba(148, 163, 184, 0.14);
+            border-color: rgba(148, 163, 184, 0.2);
+        }
+
+        body.light-mode .subject-card.is-coming-soon .subject-name {
+            color: #64748b;
+        }
+
+        body.light-mode .subject-card.is-coming-soon .card-status-pill {
+            color: #475569;
+            background: rgba(148, 163, 184, 0.14);
+            border-color: rgba(100, 116, 139, 0.24);
+        }
+
+        body.light-mode .subject-card.is-coming-soon .card-exam-footer {
+            border-top-color: rgba(100, 116, 139, 0.22);
+            background: rgba(148, 163, 184, 0.11);
+        }
+
+        body.light-mode .subject-card.is-coming-soon .card-exam-footer-label {
+            color: #475569;
+        }
+
+        body.light-mode .subject-card.is-coming-soon .card-exam-footer-label i {
+            color: #475569;
+        }
+
+        body.light-mode .subject-card.is-coming-soon .card-exam-footer-date {
+            color: #1e293b;
+        }
+
+        body.light-mode .subject-card.is-coming-soon .subject-stat,
+        body.light-mode .subject-card.is-coming-soon .subject-stat span,
+        body.light-mode .subject-card.is-coming-soon .subject-stats .stat-icon {
+            color: #64748b;
+        }
+
+        body.contrast-mode .subject-card.is-coming-soon {
+            background: #0d0d0d;
+            border-color: #555555;
+        }
+
+        body.contrast-mode .card-exam-footer,
+        body.contrast-mode .card-status-pill {
+            color: #ffffff;
+            background: #1a1a1a;
+            border-color: #f1c40f;
+        }
+
+        body.contrast-mode .card-exam-footer-label,
+        body.contrast-mode .card-exam-footer-date {
+            color: #ffffff;
+        }
+
+        body.contrast-mode .subject-card.is-coming-soon .card-exam-footer,
+        body.contrast-mode .subject-card.is-coming-soon .card-status-pill {
+            border-color: #888888;
+        }
+
         /* Card Arrow */
         .card-arrow {
             position: absolute;
@@ -1360,6 +1647,10 @@
             bar.textContent = ann.text;
         }
 
+        function formatExamDateLabel(raw) {
+            return escHub(raw).replace(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, (m) => `<bdi dir="ltr">${m}</bdi>`);
+        }
+
         // Dynamic loader for Year 4 Term 1 + site announcement (stays quiet with clean fallback when empty/offline)
         async function hydrateYear4FromApi() {
             try {
@@ -1374,17 +1665,34 @@
                 if (!container) return;
                 container.innerHTML = termObj.subjects.map((s) => {
                     const url = safeHubUrl(s.hub_url || s.capsule_url);
-                    const tag = s.is_coming_soon || !url ? 'div' : 'a';
-                    const href = tag === 'a' ? `href="${escHub(url)}"` : 'aria-disabled="true" style="opacity:0.72;cursor:default;"';
-                    const countText = s.is_coming_soon ? 'قريباً' : (s.exam_summary_ar || `${s.exam_count || 0} امتحانات`);
+                    const isSoon = Boolean(s.is_coming_soon) || !url;
+                    const tag = isSoon ? 'div' : 'a';
+                    const href = tag === 'a' ? `href="${escHub(url)}"` : 'aria-disabled="true"';
+                    const examDateRaw = String(s.exam_date_label || '').trim();
+                    const hasTopBar = Boolean(examDateRaw) || isSoon;
+                    const cardClasses = `subject-card ${escHub(s.theme_class || 'theme-orange')}${isSoon ? ' is-coming-soon' : ''}${examDateRaw ? ' has-exam-footer' : ''}`;
+                    const countText = s.exam_summary_ar || `${s.exam_count || 0} امتحانات`;
+                    const statusHtml = isSoon
+                        ? `<span class="card-status-pill"><i class="fas fa-clock" aria-hidden="true"></i><span>قريباً</span></span>`
+                        : (examDateRaw ? `<span class="card-status-pill"><i class="fas fa-check-circle" aria-hidden="true"></i><span>متاحة الآن</span></span>` : '');
+                    const topBarHtml = hasTopBar
+                        ? `<div class="card-top-bar">${statusHtml}</div>`
+                        : '';
+                    const statsHtml = isSoon
+                        ? `<div class="subject-stat"><span>سيتم إتاحتها قريباً</span></div>`
+                        : `<div class="subject-stat"><i class="fas fa-file-alt stat-icon" aria-hidden="true"></i><span>${escHub(countText)}</span></div>${s.capsule_url ? '<div class="subject-stat"><i class="fas fa-sitemap stat-icon" aria-hidden="true"></i><span>كبسولة المراجعة</span></div>' : ''}`;
+                    const examFooterHtml = examDateRaw
+                        ? `<div class="card-exam-footer"><span class="card-exam-footer-label"><i class="fas fa-calendar-check" aria-hidden="true"></i><span>موعد الامتحان الفعلي</span></span><strong class="card-exam-footer-date">${formatExamDateLabel(examDateRaw)}</strong></div>`
+                        : '';
                     return `
-                        <${tag} ${href} class="subject-card ${escHub(s.theme_class || 'theme-orange')}">
-                            <div class="subject-icon"><i class="${escHub(s.icon_class || 'fas fa-book')}"></i></div>
+                        <${tag} ${href} class="${cardClasses}">
+                            ${topBarHtml}
+                            <div class="subject-icon"><i class="${escHub(s.icon_class || 'fas fa-book')}" aria-hidden="true"></i></div>
                             <div class="subject-name">${escHub(s.title_ar)}</div>
                             <div class="subject-stats">
-                                <div class="subject-stat"><i class="fas fa-file-alt stat-icon"></i><span>${escHub(countText)}</span></div>
-                                ${s.capsule_url ? '<div class="subject-stat"><i class="fas fa-sitemap stat-icon"></i><span>كبسولة المراجعة</span></div>' : ''}
+                                ${statsHtml}
                             </div>
+                            ${examFooterHtml}
                         </${tag}>
                     `;
                 }).join('');
