@@ -1049,10 +1049,16 @@
                 box-shadow: -16px 0 44px rgba(0, 0, 0, 0.55);
                 padding: 0.95rem 0.8rem max(1rem, env(safe-area-inset-bottom));
                 transform: translateX(100%);
-                transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+                visibility: hidden;
+                pointer-events: none;
+                transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s ease;
                 overflow-y: auto;
             }
-            .admin-shell.mob-nav-open .sidebar { transform: translateX(0); }
+            .admin-shell.mob-nav-open .sidebar {
+                transform: translateX(0);
+                visibility: visible;
+                pointer-events: auto;
+            }
             .collapse-btn { display: none; }
             .drawer-close-btn {
                 display: inline-flex; align-items: center; justify-content: center;
@@ -1063,7 +1069,8 @@
             .nav-item { min-height: 46px; font-size: 0.92rem; }
             .sidebar-footer .btn { min-height: 42px; }
 
-            .main-col { padding: 0 0.85rem 2.25rem; }
+            .main-col { padding: 0 0.85rem 2.25rem; min-width: 0; max-width: 100%; overflow-x: clip; }
+            .panel, .tab-pane, #ga-body, #missed-list, #top-exams-list { min-width: 0; max-width: 100%; }
             .topbar {
                 flex-wrap: nowrap;
                 padding: 0.55rem 0.85rem;
@@ -1093,6 +1100,24 @@
             .grid-2, .grid-3 { grid-template-columns: 1fr; }
         }
 
+        .q-open-link {
+            color: inherit;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: flex-start;
+            gap: 0.35rem;
+            line-height: 1.5;
+            transition: color 0.15s ease;
+        }
+        .q-open-link:hover { color: var(--accent-strong); text-decoration: underline; }
+        .q-open-link i { font-size: 0.72rem; margin-top: 0.38rem; color: var(--accent-strong); flex-shrink: 0; }
+        .btn-open-q {
+            color: var(--accent-strong);
+            border-color: rgba(249, 115, 22, 0.38);
+            background: rgba(249, 115, 22, 0.08);
+        }
+        .btn-open-q:hover { background: rgba(249, 115, 22, 0.16); color: var(--accent-strong); }
+
         @media (max-width: 768px) {
             .input, select.input, textarea.input { font-size: 16px; }
             .login-card { padding: 1.5rem 1.25rem; }
@@ -1119,10 +1144,42 @@
             .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; margin-bottom: 0.8rem; }
             .kpi-grid .kpi-quiet:last-child:nth-child(odd) { grid-column: 1 / -1; }
             .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; margin-bottom: 0.75rem; }
-            .kpi-quiet { padding: 0.7rem 0.8rem; }
-            .kpi-quiet-val { font-size: 1.28rem; margin-top: 0.15rem; }
+            .kpi-quiet { padding: 0.7rem 0.8rem; min-width: 0; }
+            .kpi-quiet-val { font-size: 1.28rem; margin-top: 0.15rem; word-break: break-word; }
             .kpi-quiet-lbl { font-size: 0.73rem; }
             .kpi-quiet-sub { font-size: 0.69rem; }
+
+            /* Keep GA panel header, chips, and refresh button strictly inside mobile viewport */
+            .panel-head { margin-bottom: 0.7rem; flex-wrap: wrap; gap: 0.5rem; }
+            .panel-head > div { max-width: 100%; }
+            #ga-panel .panel-head { align-items: stretch; }
+            #ga-panel .panel-head > div {
+                width: 100%;
+                justify-content: space-between;
+            }
+            #ga-range-chips { flex-wrap: nowrap; }
+
+            /* Stacked mobile cards for Reports & Most-Missed tables (zero horizontal overflow) */
+            .reports-tbl, .missed-tbl { min-width: 0 !important; display: block; width: 100%; }
+            .reports-tbl thead, .missed-tbl thead { display: none; }
+            .reports-tbl tbody, .missed-tbl tbody { display: flex; flex-direction: column; gap: 0.65rem; }
+            .reports-tbl tr, .missed-tbl tr {
+                display: flex; flex-direction: column; gap: 0.42rem;
+                background: var(--surface-2); border: 1px solid var(--border);
+                border-radius: 12px; padding: 0.78rem 0.85rem;
+            }
+            .reports-tbl td, .missed-tbl td {
+                display: block; padding: 0 !important; border: none !important;
+                text-align: right; white-space: normal !important; word-break: break-word;
+            }
+            .reports-tbl td.rep-acts {
+                display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.25rem;
+                padding-top: 0.5rem !important; border-top: 1px solid var(--border) !important;
+            }
+            .reports-tbl td.rep-acts .btn-sm { flex: 1 1 auto; justify-content: center; }
+            .reports-tbl td.rep-meta, .missed-tbl td.miss-meta {
+                font-size: 0.75rem; color: var(--muted);
+            }
 
             /* Single-line swipeable channel chips */
             .ch-strip {
@@ -1140,7 +1197,6 @@
             #tg-qr-mode { min-height: 40px; font-size: 0.82rem; padding: 0.36rem 0.55rem; }
             .kebab-btn { width: 40px; height: 40px; }
             .panel { padding: 0.9rem; margin-bottom: 0.8rem; }
-            .panel-head { margin-bottom: 0.7rem; }
 
             /* Popovers & kebab menus turn into sleek bottom sheets (never clip!) */
             .pop-menu.open {
@@ -2316,8 +2372,15 @@
 
                 const mm = d.mostMissed || [];
                 document.getElementById('missed-list').innerHTML = mm.length
-                    ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>الامتحان</th><th>السؤال</th><th>مرات الخطأ</th></tr></thead><tbody>` +
-                      mm.map(x => `<tr><td dir="auto" title="${esc(x.exam_slug)}">${esc(String(x.exam_slug || '').replace(/\.html$/i, ''))}</td><td>${esc(x.question_text)}</td><td><span class="pill pill-red">${esc(x.wrong_count)} / ${esc(x.total_count)}</span></td></tr>`).join('') +
+                    ? `<div class="table-wrap"><table class="data-table missed-tbl"><thead><tr><th>الامتحان</th><th>السؤال</th><th>مرات الخطأ</th></tr></thead><tbody>` +
+                      mm.map(x => {
+                          const qUrl = buildQuestionUrl(x.exam_slug, x.question_external_id);
+                          const qLabel = esc(x.question_text || `#${x.question_external_id || ''}`);
+                          const qCell = qUrl
+                              ? `<a href="${esc(qUrl)}" target="_blank" rel="noopener" class="q-open-link" title="افتح السؤال في الامتحان"><span>${qLabel}</span><i class="fas fa-external-link-alt" aria-hidden="true"></i></a>`
+                              : qLabel;
+                          return `<tr><td class="miss-meta" dir="auto" title="${esc(x.exam_slug)}">${esc(String(x.exam_slug || '').replace(/\.html$/i, ''))}</td><td>${qCell}</td><td><span class="pill pill-red">${esc(x.wrong_count)} / ${esc(x.total_count)}</span></td></tr>`;
+                      }).join('') +
                       `</tbody></table></div>`
                     : emptyBoxHtml('fa-check-circle', 'تظهر هنا أكثر الأسئلة التي يخطئ فيها الطلاب بمجرد بدء الحل.');
 
@@ -2818,6 +2881,7 @@
                 ` : `<span>${rows.length} سؤال</span>`;
             }
 
+            const curExamId = document.getElementById('eq-exam-select')?.value || '';
             document.getElementById('questions-table').innerHTML = `<table class="data-table q-tbl">
                 <thead><tr><th class="col-q-num">#</th><th class="col-q-type">النوع</th><th>نص السؤال (اضغط للعرض الكامل)</th><th class="col-q-act">إجراءات</th></tr></thead>
                 <tbody>${slice.map(item => {
@@ -2825,6 +2889,8 @@
                     const isExp = String(qExpandedId) === String(item.id);
                     const preview = item.question_text.length > 120 && !isExp ? item.question_text.slice(0, 120) + '...' : item.question_text;
                     const ansText = item.correct_answer || '';
+                    const qUrl = curExamId ? buildQuestionUrl(`exam.html?examId=${curExamId}`, item.external_id || item.sort_order) : '';
+                    const openBtn = qUrl ? `<a href="${esc(qUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-open-q" title="فتح السؤال في الامتحان"><i class="fas fa-external-link-alt"></i> فتح</a>` : '';
                     return `<tr>
                         <td class="col-q-num">${esc(item.external_id || item.sort_order)}</td>
                         <td class="col-q-type"><span class="pill ${cls}">${lbl}</span></td>
@@ -2832,6 +2898,7 @@
                             <div class="mob-q-head">
                                 <span style="display:flex;align-items:center;gap:0.4rem;"><strong>#${esc(item.external_id || item.sort_order)}</strong><span class="pill ${cls}">${lbl}</span></span>
                                 <span class="mob-q-acts">
+                                    ${openBtn}
                                     <button type="button" class="btn btn-sm" onclick="openQuestionById(${item.id})">تعديل</button>
                                     <button type="button" class="btn btn-sm btn-danger" onclick="deleteQuestion(${item.id})">حذف</button>
                                 </span>
@@ -2840,6 +2907,7 @@
                             ${isExp ? `<div class="q-full-meta">${ansText ? `<div><strong>الإجابة:</strong> ${esc(ansText)}</div>` : ''}${item.explanation ? `<div><strong>الشرح:</strong> ${esc(item.explanation)}</div>` : ''}</div>` : ''}
                         </td>
                         <td class="col-q-act" style="white-space:nowrap;">
+                            ${openBtn}
                             <button type="button" class="btn btn-sm" onclick="openQuestionById(${item.id})">تعديل</button>
                             <button type="button" class="btn btn-sm btn-danger" onclick="deleteQuestion(${item.id})">حذف</button>
                         </td>
@@ -3310,6 +3378,16 @@
             }
         }
 
+        function buildQuestionUrl(examSlug, qExtId) {
+            const raw = String(examSlug || '').trim();
+            if (!raw || /^(javascript|data|vbscript):/i.test(raw) || raw.includes('..')) return '';
+            if (/^https?:\/\//i.test(raw)) return '';
+            const cleanPath = raw.replace(/^\/+/, '');
+            const qId = String(qExtId || '').trim();
+            if (!qId || !/^\d+$/.test(qId)) return cleanPath;
+            return `${cleanPath}${cleanPath.includes('?') ? '&' : '?'}q=${encodeURIComponent(qId)}`;
+        }
+
         // TAB 6: REPORTS
         async function loadReports() {
             const box = document.getElementById('reports-table');
@@ -3317,18 +3395,29 @@
             try {
                 const d = await api('reports');
                 const list = d.reports || [];
-                box.innerHTML = list.length ? `<table class="data-table">
+                box.innerHTML = list.length ? `<table class="data-table reports-tbl">
                     <thead><tr><th>الحالة</th><th>الامتحان</th><th>السؤال</th><th>ملاحظة الطالب</th><th>إجراءات</th></tr></thead>
-                    <tbody>${list.map(r => `<tr>
-                        <td><span class="pill ${r.status === 'open' ? 'pill-red' : 'pill-green'}">${r.status === 'open' ? 'مفتوح' : 'تمت المراجعة'}</span></td>
-                        <td>${esc(r.exam_slug || '—')}</td>
-                        <td>${esc((r.question_text || '').slice(0, 80)) || `#${esc(r.question_external_id || '')}`}</td>
-                        <td>${esc(r.note)}</td>
-                        <td style="white-space:nowrap;">
-                            <button type="button" class="btn btn-sm" onclick="setReportStatus(${r.id}, '${r.status === 'open' ? 'resolved' : 'open'}')">${r.status === 'open' ? 'إغلاق' : 'إعادة فتح'}</button>
-                            <button type="button" class="btn btn-sm btn-danger" onclick="setReportStatus(${r.id}, 'delete')">حذف</button>
-                        </td>
-                    </tr>`).join('')}</tbody></table>` : emptyBoxHtml('fa-check-double', 'لا توجد بلاغات حالياً.');
+                    <tbody>${list.map(r => {
+                        const qUrl = buildQuestionUrl(r.exam_slug, r.question_external_id);
+                        const qText = esc((r.question_text || '').slice(0, 120)) || `#${esc(r.question_external_id || '')}`;
+                        const qCell = qUrl
+                            ? `<a href="${esc(qUrl)}" target="_blank" rel="noopener" class="q-open-link" title="اضغط لفتح السؤال في الموقع واختباره"><span>${qText}</span><i class="fas fa-external-link-alt" aria-hidden="true"></i></a>`
+                            : qText;
+                        const openBtn = qUrl
+                            ? `<a href="${esc(qUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-open-q"><i class="fas fa-external-link-alt"></i> فتح السؤال</a>`
+                            : '';
+                        return `<tr>
+                            <td><span class="pill ${r.status === 'open' ? 'pill-red' : 'pill-green'}">${r.status === 'open' ? 'مفتوح' : 'تمت المراجعة'}</span></td>
+                            <td class="rep-meta" dir="ltr" style="text-align:right;">${esc(r.exam_slug || '—')}${r.question_external_id ? ` <span style="color:var(--muted);">#${esc(r.question_external_id)}</span>` : ''}</td>
+                            <td>${qCell}</td>
+                            <td>${esc(r.note)}</td>
+                            <td class="rep-acts" style="white-space:nowrap;">
+                                ${openBtn}
+                                <button type="button" class="btn btn-sm" onclick="setReportStatus(${r.id}, '${r.status === 'open' ? 'resolved' : 'open'}')">${r.status === 'open' ? 'إغلاق' : 'إعادة فتح'}</button>
+                                <button type="button" class="btn btn-sm btn-danger" onclick="setReportStatus(${r.id}, 'delete')">حذف</button>
+                            </td>
+                        </tr>`;
+                    }).join('')}</tbody></table>` : emptyBoxHtml('fa-check-double', 'لا توجد بلاغات حالياً.');
             } catch (err) {
                 box.innerHTML = errorBoxHtml(err.message, 'loadReports()');
             }

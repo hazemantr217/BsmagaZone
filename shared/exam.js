@@ -842,6 +842,39 @@ function initExam() {
     updateProgress();
     updateLiveScore();
     startTimer(loadTime() || 7200);
+    focusQuestionFromQuery();
+}
+
+function focusQuestionFromQuery() {
+    try {
+        const qParam = new URLSearchParams(location.search).get('q');
+        if (!qParam) return;
+        const targetId = String(qParam).trim();
+        if (!/^\d+$/.test(targetId)) return;
+        const card = document.querySelector(`.question-card[data-id="${targetId}"]`);
+        if (!card) return;
+        if (!document.getElementById('bz-q-focus-style')) {
+            const st = document.createElement('style');
+            st.id = 'bz-q-focus-style';
+            st.textContent = `
+                .question-card.bz-q-focus {
+                    border: 2.5px solid #f59e0b !important;
+                    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.24), 0 12px 32px rgba(245, 158, 11, 0.22) !important;
+                    animation: bzQFocusPulse 1.4s ease-in-out 3;
+                }
+                @keyframes bzQFocusPulse {
+                    0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22), 0 10px 28px rgba(245, 158, 11, 0.18); }
+                    50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.34), 0 16px 38px rgba(245, 158, 11, 0.3); }
+                }
+            `;
+            document.head.appendChild(st);
+        }
+        setTimeout(() => {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('bz-q-focus');
+            setTimeout(() => card.classList.remove('bz-q-focus'), 6500);
+        }, 220);
+    } catch {}
 }
 
 // ============================================
