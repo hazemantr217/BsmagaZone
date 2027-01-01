@@ -123,15 +123,22 @@
             position: relative;
         }
 
-        .btn.login-theme-btn {
+        .login-top-actions {
             position: fixed;
             top: 14px;
             left: 14px;
             z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn.login-theme-btn,
+        .btn.login-home-btn {
             min-width: 44px;
             min-height: 44px;
             padding: 0;
             justify-content: center;
+            text-decoration: none;
         }
 
         .login-card {
