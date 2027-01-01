@@ -1398,7 +1398,7 @@ async function syncCodeRemovalToTelegram(row, { kickMember = false } = {}) {
             dimensions: [{ name: 'pagePath' }, { name: 'pageTitle' }],
             metrics: [{ name: 'screenPageViews' }, { name: 'activeUsers' }],
             orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }],
-            limit: 8
+            limit: 20
           })
         }),
         fetch(`${base}:runReport`, {

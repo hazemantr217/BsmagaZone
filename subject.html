@@ -16,7 +16,7 @@
         window.dataLayer = window.dataLayer || [];
         function gtag() { dataLayer.push(arguments); }
         gtag('js', new Date());
-        gtag('config', 'G-N4C1HT27G2');
+        gtag('config', 'G-N4C1HT27G2', { send_page_view: false });
     </script>
 
     <style>
@@ -241,6 +241,12 @@
                 }
 
                 document.title = `${foundSub.title_ar} | بصمجة زون`;
+                if (typeof gtag === 'function') {
+                    gtag('event', 'page_view', {
+                        page_title: document.title,
+                        page_location: location.href
+                    });
+                }
                 titleEl.textContent = foundSub.title_ar;
                 iconEl.className = `fas ${foundSub.icon_class || pickSubjectIcon(foundSub.slug)}`;
 

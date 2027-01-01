@@ -11,7 +11,7 @@
         window.dataLayer = window.dataLayer || [];
         function gtag() { dataLayer.push(arguments); }
         gtag('js', new Date());
-        gtag('config', 'G-N4C1HT27G2');
+        gtag('config', 'G-N4C1HT27G2', { send_page_view: false });
     </script>
     <link rel="icon" type="image/svg+xml" href="shared/favicon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -166,6 +166,12 @@
 
                 window.questions = list;
                 document.title = `${meta.subject_title_ar || 'امتحان'} — ${meta.title_ar || ''}`;
+                if (typeof gtag === 'function') {
+                    gtag('event', 'page_view', {
+                        page_title: document.title,
+                        page_location: location.href
+                    });
+                }
                 if (meta.subject_slug) {
                     const bl = document.getElementById('exam-back-link');
                     if (bl) { bl.href = 'index.html'; bl.innerHTML = `<i class="fas fa-arrow-right"></i> العودة للرئيسية`; }

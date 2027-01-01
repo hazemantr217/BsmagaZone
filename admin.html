@@ -669,6 +669,68 @@
 
         .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
         .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; }
+        .grid-2 > *, .grid-3 > * { min-width: 0; max-width: 100%; }
+
+        .ga-pages-list { display: flex; flex-direction: column; min-width: 0; width: 100%; }
+        .ga-page-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.65rem;
+            padding: 0.55rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.82rem;
+            min-width: 0;
+            width: 100%;
+        }
+        .ga-page-row:last-child { border-bottom: none; }
+        .ga-page-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.22rem; }
+        .ga-page-title {
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .ga-page-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+        .ga-page-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.08rem 0.42rem;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: rgba(148, 163, 184, 0.14);
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .ga-page-tag.t-exam { background: rgba(249, 115, 22, 0.16); color: #fb923c; }
+        .ga-page-tag.t-cap { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+        .ga-page-tag.t-sub { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+        .ga-page-tag.t-home { background: rgba(234, 179, 8, 0.16); color: #facc15; }
+        .ga-page-stats {
+            flex-shrink: 0;
+            text-align: left;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.35;
+        }
+        .ga-dev-list { min-width: 0; width: 100%; }
+        .ga-dev-track {
+            width: 100%;
+            height: 7px;
+            background: var(--surface-2);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .ga-dev-fill { height: 100%; background: var(--accent-strong); border-radius: 999px; max-width: 100%; }
 
         /* Panels & KPIs */
         .panel {
@@ -2230,6 +2292,94 @@
             document.querySelectorAll('#ga-range-chips .filter-chip').forEach(b => b.classList.toggle('active', Number(b.dataset.days) === gaDays));
             loadGaStats();
         }
+        function normalizeGaPages(rows) {
+            const pathMap = {
+                '/': { label: 'الصفحة الرئيسية — منصة الامتحانات', tag: 'الرئيسية', tagClass: 't-home', sub: '' },
+                '/index.html': { label: 'الصفحة الرئيسية — منصة الامتحانات', tag: 'الرئيسية', tagClass: 't-home', sub: '' },
+                '/admin.html': { label: 'لوحة التحكم (الأدمن)', tag: 'إدارة', tagClass: '', sub: '' },
+                '/verify.html': { label: 'تفعيل أكواد المذكرات', tag: 'تفعيل', tagClass: 't-sub', sub: '' },
+                '/subject1.html': { label: 'نماذج ونظريات للعمل مع الأفراد', tag: 'مادة', tagClass: 't-sub', sub: 'ثالثة — ترم 2' },
+                '/subject2.html': { label: 'البحث في الخدمة الاجتماعية 2', tag: 'مادة', tagClass: 't-sub', sub: 'ثالثة — ترم 2' },
+                '/subject3.html': { label: 'نماذج ونظريات للعمل مع المجتمعات', tag: 'مادة', tagClass: 't-sub', sub: 'ثالثة — ترم 2' },
+                '/subject4.html': { label: 'نماذج ونظريات للعمل مع الجماعات', tag: 'مادة', tagClass: 't-sub', sub: 'ثالثة — ترم 2' },
+                '/subject5.html': { label: 'الخدمة الاجتماعية في مجال ذوي الاحتياجات الخاصة', tag: 'مادة', tagClass: 't-sub', sub: 'ثالثة — ترم 2' },
+                '/subject6.html': { label: 'تقويم البرامج والمشروعات الاجتماعية', tag: 'مادة', tagClass: 't-sub', sub: 'ثالثة — ترم 2' },
+                '/subject7.html': { label: 'تنمية المجتمعات المحلية', tag: 'مادة', tagClass: 't-sub', sub: 'ثالثة — ترم 2' },
+                '/subject.html': { label: 'صفحة المادة — اختيار وضع الدراسة', tag: 'مادة', tagClass: 't-sub', sub: 'زيارة قبل تحميل الاسم' },
+                '/exam.html': { label: 'الامتحان التفاعلي', tag: 'امتحان', tagClass: 't-exam', sub: 'زيارة قبل تحميل الاسم' }
+            };
+            const merged = new Map();
+            for (const p of (rows || [])) {
+                let rawPath = String(p.path || '/');
+                try { rawPath = decodeURIComponent(rawPath); } catch {}
+                const cleanPath = rawPath.split('?')[0] || '/';
+                let cleanTitle = String(p.title || '')
+                    .replace(/\s*[|—–-]\s*بصمجة\s*زون\s*$/i, '')
+                    .trim();
+
+                let label = cleanTitle;
+                let tag = 'صفحة';
+                let tagClass = '';
+                let sub = '';
+
+                if (pathMap[cleanPath]) {
+                    const mapped = pathMap[cleanPath];
+                    if (cleanPath === '/subject.html' && cleanTitle && !cleanTitle.includes('اختر الوضع المناسب')) {
+                        label = cleanTitle;
+                        tag = 'مادة';
+                        tagClass = 't-sub';
+                        sub = 'اختيار وضع الدراسة';
+                    } else if (cleanPath === '/exam.html' && cleanTitle && cleanTitle !== 'امتحان تفاعلي') {
+                        label = cleanTitle;
+                        tag = 'امتحان';
+                        tagClass = 't-exam';
+                        sub = '';
+                    } else {
+                        label = mapped.label;
+                        tag = mapped.tag;
+                        tagClass = mapped.tagClass;
+                        sub = mapped.sub;
+                    }
+                } else if (cleanPath.includes('الخريطة_الذهنية') || cleanTitle.includes('كبسولة')) {
+                    tag = 'كبسولة';
+                    tagClass = 't-cap';
+                    if (cleanPath.includes('individuals_practice')) {
+                        label = 'الممارسة المهنية لطريقة العمل مع الأفراد — كبسولة المراجعة';
+                        sub = 'الفرقة الرابعة — ترم 1';
+                    } else if (!label) {
+                        label = cleanPath.replace(/^\/+/, '').replace(/\.html$/i, '');
+                    }
+                } else if (cleanPath.includes('امتحان') || cleanTitle.includes('امتحان')) {
+                    tag = 'امتحان';
+                    tagClass = 't-exam';
+                } else if (cleanPath.startsWith('/term1/')) {
+                    tag = 'مادة';
+                    tagClass = 't-sub';
+                    sub = 'ثالثة — ترم 1';
+                }
+                if (!label) label = cleanPath;
+
+                const key = `${tag}::${label}`;
+                const prev = merged.get(key);
+                if (prev) {
+                    prev.views += Number(p.views) || 0;
+                    prev.users += Number(p.users) || 0;
+                    if (!prev.rawPaths.includes(cleanPath)) prev.rawPaths.push(cleanPath);
+                } else {
+                    merged.set(key, {
+                        label,
+                        tag,
+                        tagClass,
+                        sub,
+                        views: Number(p.views) || 0,
+                        users: Number(p.users) || 0,
+                        rawPaths: [cleanPath]
+                    });
+                }
+            }
+            return [...merged.values()].sort((a, b) => b.views - a.views).slice(0, 10);
+        }
+
         async function loadGaStats() {
             const dot = document.getElementById('ga-status-dot');
             const body = document.getElementById('ga-body');
@@ -2277,34 +2427,43 @@
                                (i % step === 0 || i === daily.length - 1 ? `<text x="${cx.toFixed(2)}" y="44" text-anchor="middle" fill="var(--muted)" font-size="2.6">${esc(String(r.day).slice(5))}</text>` : '');
                     }).join('')}
                 </svg>`;
-                const pages = d.topPages || [];
+                const pages = normalizeGaPages(d.topPages || []);
                 const pagesHtml = pages.length
-                    ? pages.map(p => `<div style="display:flex;justify-content:space-between;gap:0.6rem;padding:0.42rem 0;border-bottom:1px solid var(--border);font-size:0.81rem;">
-                        <span dir="auto" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(p.path)}">${esc(p.title || p.path)}</span>
-                        <span style="white-space:nowrap;font-variant-numeric:tabular-nums;"><strong>${p.views}</strong> <small style="color:var(--muted);">مشاهدة</small></span>
-                    </div>`).join('')
+                    ? `<div class="ga-pages-list">` + pages.map(p => `<div class="ga-page-row">
+                        <div class="ga-page-info">
+                            <span class="ga-page-title" title="${esc(p.rawPaths.join(', '))}">${esc(p.label)}</span>
+                            <span class="ga-page-meta">
+                                <span class="ga-page-tag ${esc(p.tagClass)}">${esc(p.tag)}</span>
+                                ${p.sub ? `<span>${esc(p.sub)}</span>` : ''}
+                            </span>
+                        </div>
+                        <div class="ga-page-stats">
+                            <strong>${p.views}</strong> <small style="color:var(--muted);">مشاهدة</small>
+                            ${p.users > 0 ? `<div style="font-size:0.68rem;color:var(--muted);">${p.users} زائر</div>` : ''}
+                        </div>
+                    </div>`).join('') + `</div>`
                     : '<div style="color:var(--muted);font-size:0.82rem;padding:0.6rem 0;">لا توجد زيارات مسجّلة في هذه الفترة.</div>';
                 const devs = d.devices || [];
                 const devTotal = Math.max(1, devs.reduce((a, b) => a + (Number(b.users) || 0), 0));
                 const devLbl = { mobile: 'موبايل', desktop: 'كمبيوتر', tablet: 'تابلت' };
                 const devHtml = devs.length
-                    ? devs.map(x => {
-                        const pct = Math.round(((Number(x.users) || 0) / devTotal) * 100);
-                        return `<div style="margin-bottom:0.55rem;font-size:0.81rem;">
-                            <div style="display:flex;justify-content:space-between;margin-bottom:0.2rem;"><span>${esc(devLbl[x.device] || x.device)}</span><strong style="font-variant-numeric:tabular-nums;">${pct}% (${x.users})</strong></div>
-                            <div style="height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:var(--accent-strong);border-radius:99px;"></div></div>
+                    ? `<div class="ga-dev-list">` + devs.map(x => {
+                        const pct = Math.max(0, Math.min(100, Math.round(((Number(x.users) || 0) / devTotal) * 100)));
+                        return `<div style="margin-bottom:0.6rem;font-size:0.81rem;min-width:0;width:100%;">
+                            <div style="display:flex;justify-content:space-between;gap:0.5rem;margin-bottom:0.22rem;"><span>${esc(devLbl[x.device] || x.device)}</span><strong style="font-variant-numeric:tabular-nums;white-space:nowrap;">${pct}% (${x.users})</strong></div>
+                            <div class="ga-dev-track"><div class="ga-dev-fill" style="width:${pct}%;"></div></div>
                         </div>`;
-                    }).join('')
+                    }).join('') + `</div>`
                     : '<div style="color:var(--muted);font-size:0.82rem;">—</div>';
 
                 body.innerHTML = `
                     <div class="kpi-strip" style="margin-bottom:0.9rem;">
                         ${kpis.map(([l, v, s]) => `<div class="kpi-quiet"><div class="kpi-quiet-lbl">${esc(l)}</div><div class="kpi-quiet-val">${esc(v)}</div><div class="kpi-quiet-sub">${esc(s)}</div></div>`).join('')}
                     </div>
-                    <div style="margin-bottom:0.95rem;">${chartHtml}</div>
+                    <div style="margin-bottom:0.95rem;min-width:0;width:100%;overflow:hidden;">${chartHtml}</div>
                     <div class="grid-2" style="gap:1rem;">
-                        <div><div style="font-size:0.82rem;font-weight:800;margin-bottom:0.4rem;">أكثر الصفحات زيارةً</div>${pagesHtml}</div>
-                        <div><div style="font-size:0.82rem;font-weight:800;margin-bottom:0.5rem;">توزيع الأجهزة</div>${devHtml}</div>
+                        <div style="min-width:0;"><div style="font-size:0.82rem;font-weight:800;margin-bottom:0.4rem;">أكثر الصفحات زيارةً</div>${pagesHtml}</div>
+                        <div style="min-width:0;"><div style="font-size:0.82rem;font-weight:800;margin-bottom:0.5rem;">توزيع الأجهزة</div>${devHtml}</div>
                     </div>
                 `;
             } catch (err) {
